@@ -210,5 +210,33 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     </nav>
   </div>
 
+  <script>
+    (function () {
+      var params = new URLSearchParams(window.location.search);
+      var token = params.get('token') || window.localStorage.getItem('nb_last_tracking_token_v1');
+      if (!token) return;
+      var main = document.querySelector('main');
+      var pollTimer = null;
+      async function poll() {
+        try {
+          var res = await fetch('/api/track/' + encodeURIComponent(token), { credentials: 'include' });
+          if (res.status === 410) {
+            if (pollTimer) clearInterval(pollTimer);
+            if (main) {
+              main.innerHTML = '<section class="bg-surface rounded-card shadow-raised p-lg flex flex-col gap-md"><h2 class="font-headline text-headline-lg text-on-surface">Order Link Expired - Log in to view history</h2></section>';
+            }
+            return;
+          }
+          if (!res.ok) return;
+          var data = await res.json();
+          if (data.gps_locked || data.status === 'delivered') {
+            if (pollTimer) clearInterval(pollTimer);
+          }
+        } catch (e) {}
+      }
+      poll();
+      pollTimer = setInterval(poll, 5000);
+    })();
+  </script>
 
 </body></html>

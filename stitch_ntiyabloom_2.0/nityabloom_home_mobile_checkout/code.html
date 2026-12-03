@@ -181,8 +181,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
   <!-- Sticky Pay CTA + Bottom Nav -->
   <div class="sticky bottom-0 z-20 bg-surface px-md pt-sm pb-sm flex flex-col gap-xs shadow-floating rounded-t-card">
-    <a href="../home-mobile-tracking/HomeMobileOrderTracking.html" class="min-h-touch-min w-full px-lg py-sm rounded-button btn-primary-shadow bg-primary text-on-primary font-tabular text-tabular-md inline-flex items-center justify-center gap-sm focus-ring">
-      <span>Pay ₹842 with PhonePe</span>
+    <a id="mobile-pay-btn" data-nb-local="true" href="../home-mobile-tracking/HomeMobileOrderTracking.html" class="min-h-touch-min w-full px-lg py-sm rounded-button btn-primary-shadow bg-primary text-on-primary font-tabular text-tabular-md inline-flex items-center justify-center gap-sm focus-ring">
+      <span id="mobile-pay-label">Pay ₹842 with PhonePe</span>
     </a>
 
     <nav aria-label="Home mobile navigation" class="grid grid-cols-3 gap-xs pt-xs">
@@ -201,5 +201,41 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     </nav>
   </div>
 
+  <script>
+    (function () {
+      var payBtn = document.getElementById('mobile-pay-btn');
+      var payLabel = document.getElementById('mobile-pay-label');
+      if (!payBtn || !window.NBState) return;
+      var summary = window.NBState.getPortalSummary('home');
+      if (summary && summary.total > 0) {
+        payLabel.textContent = 'Pay ₹' + (summary.total + 29) + ' with PhonePe';
+      }
+      payBtn.addEventListener('click', async function (e) {
+        e.preventDefault();
+        payLabel.textContent = 'Processing PhonePe payment...';
+        try {
+          var zone = window.NBState.getZone() || {};
+          var items = window.NBState.getPortalItems('home').map(function (it) {
+            return { slug: it.id, qty: Number(it.qty) || 1 };
+          });
+          if (!items.length) items.push({ slug: 'home:jasmine', qty: 1 });
+          var pin = zone.pincode || ((zone.shortArea || '').match(/\d{6}/) || ['560038'])[0];
+          var res = await window.NBState.createOrderAndPay({
+            categoryMode: 'home',
+            zoneId: zone.zoneId || 1,
+            slotId: 1,
+            pincode: pin,
+            address: { line1: zone.address || '12th Main, HAL 2nd Stage, Indiranagar', pincode: pin },
+            items: items
+          });
+          if (res && res.completedMock) {
+            window.NBState.navigateToScreen('nityabloom_home_mobile_order_tracking_nb_10482');
+          }
+        } catch (err) {
+          payLabel.textContent = (err && err.message) || 'Payment failed';
+        }
+      });
+    })();
+  </script>
 
 </body></html>

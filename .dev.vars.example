@@ -1,0 +1,21 @@
+# NityaBloom Local Worker Secrets & Configuration
+# Copy this file to .dev.vars for local development
+
+SESSION_SECRET=replace-with-32-plus-char-random-secret
+
+# WhatsApp Cloud API / BSP
+WHATSAPP_API_URL=https://graph.facebook.com/v21.0
+WHATSAPP_API_TOKEN=
+WHATSAPP_PHONE_NUMBER_ID=
+WHATSAPP_OTP_TEMPLATE=nityabloom_otp
+
+# PhonePe Payment Gateway
+PHONEPE_MERCHANT_ID=
+PHONEPE_SALT_KEY=
+PHONEPE_SALT_INDEX=1
+PHONEPE_BASE_URL=https://api-preprod.phonepe.com/apis/pg-sandbox
+PHONEPE_CALLBACK_URL=http://127.0.0.1:8787/api/webhooks/phonepe
+PHONEPE_REDIRECT_URL=http://127.0.0.1:8787/stitch_ntiyabloom_2.0/nityabloom_home_order_tracking_nb_10482/code.html
+
+# Comma-separated E.164 admin phone numbers
+ADMIN_PHONES=+919900111222

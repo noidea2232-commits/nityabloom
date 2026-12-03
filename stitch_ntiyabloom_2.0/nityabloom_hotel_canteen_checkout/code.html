@@ -312,6 +312,64 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           btn.className = 'hotel-sched-opt text-left p-md rounded-well shadow-pressed bg-leaf-tint text-on-leaf-tint focus-ring cursor-pointer';
         });
       });
+
+      // Live API wiring for Hotel & Canteen Checkout
+      let selectedHotelSlotId = 5;
+      Array.from(document.querySelectorAll('.hotel-sched-opt')).forEach((btn, idx) => {
+        btn.addEventListener('click', () => { selectedHotelSlotId = 5 + idx; });
+      });
+
+      const hotelPinInput = addrForm ? addrForm.querySelector('input[placeholder*="Pincode"]') : null;
+      if (hotelPinInput) {
+        hotelPinInput.addEventListener('blur', async () => {
+          const pin = (hotelPinInput.value || '').trim();
+          if (/^\d{6}$/.test(pin) && window.NBState) {
+            try {
+              const res = await window.NBState.checkPincode(pin);
+              if (!res.serviceable) {
+                zoneFeeEl.textContent = '—';
+                applyState('outside');
+              } else {
+                applyState('ready');
+              }
+            } catch (e) {}
+          }
+        });
+      }
+
+      payBtn.addEventListener('click', async () => {
+        if (payBtn.disabled || !window.NBState) return;
+        applyState('processing');
+        try {
+          const zone = window.NBState.getZone() || {};
+          const cartItems = window.NBState.getPortalItems('hotel').map((it) => ({
+            slug: it.id,
+            qty: Number(it.qty) || 1
+          }));
+          if (!cartItems.length) {
+            cartItems.push({ slug: 'hotel:onion', qty: 1 });
+          }
+          const pincode = (hotelPinInput && /^\d{6}$/.test(hotelPinInput.value.trim()) ? hotelPinInput.value.trim() : null) ||
+            zone.pincode ||
+            ((zone.shortArea || '').match(/\d{6}/) || ['560038'])[0];
+
+          const res = await window.NBState.createOrderAndPay({
+            categoryMode: 'hotel',
+            zoneId: zone.zoneId || 1,
+            slotId: selectedHotelSlotId,
+            pincode: pincode,
+            address: { line1: zone.address || 'Main Kitchen Udupi Grand, Receiving Bay 2', pincode: pincode },
+            items: cartItems
+          });
+
+          if (res && res.completedMock) {
+            window.NBState.navigateToScreen('nityabloom_hotel_canteen_orders');
+          }
+        } catch (err) {
+          applyState('failed');
+          stateBanner.innerHTML = '<span class="font-body text-body-md">' + ((err && err.message) || 'Bulk checkout failed.') + '</span>';
+        }
+      });
     })();
   </script>
 

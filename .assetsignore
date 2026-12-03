@@ -1,0 +1,14 @@
+# Exclude backend source, config, and secrets from static asset uploads
+.git
+.wrangler
+.dev.vars
+.dev.vars.example
+node_modules
+src
+package.json
+package-lock.json
+tsconfig.json
+wrangler.jsonc
+schema.sql
+WORKING.md
+.assetsignore

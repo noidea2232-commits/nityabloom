@@ -324,6 +324,77 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           btn.className = 'home-slot-opt text-left p-md rounded-well shadow-pressed bg-marigold-tint text-on-marigold-tint focus-ring cursor-pointer flex items-center justify-between';
         });
       });
+
+      // Live API wiring for Home Checkout
+      let selectedSlotId = 1;
+      const slotButtons = Array.from(document.querySelectorAll('.home-slot-opt'));
+      slotButtons.forEach((btn, idx) => {
+        btn.addEventListener('click', () => { selectedSlotId = idx + 1; });
+      });
+
+      if (window.NBState) {
+        const cartSummary = window.NBState.getPortalSummary('home');
+        if (cartSummary && cartSummary.items.length > 0 && cartSummary.total > 0) {
+          const fee = Number(zoneSelect.value) || 29;
+          currentTotal = cartSummary.total + fee;
+          totalEl.textContent = '₹' + currentTotal;
+          payLabel.textContent = 'Pay ₹' + currentTotal + ' with PhonePe';
+        }
+      }
+
+      const pinInput = addrForm ? addrForm.querySelector('input[placeholder*="Pincode"]') : null;
+      if (pinInput) {
+        pinInput.addEventListener('blur', async () => {
+          const pin = (pinInput.value || '').trim();
+          if (/^\d{6}$/.test(pin) && window.NBState) {
+            try {
+              const res = await window.NBState.checkPincode(pin);
+              if (!res.serviceable) {
+                zoneFeeEl.textContent = '—';
+                applyState('outside');
+              } else {
+                const fee = Math.round((res.zone.delivery_fee_paise || 2900) / 100);
+                zoneFeeEl.textContent = '₹' + fee;
+                applyState('ready');
+              }
+            } catch (e) {}
+          }
+        });
+      }
+
+      payBtn.addEventListener('click', async () => {
+        if (payBtn.disabled || !window.NBState) return;
+        applyState('processing');
+        try {
+          const zone = window.NBState.getZone() || {};
+          const cartItems = window.NBState.getPortalItems('home').map((it) => ({
+            slug: it.id,
+            qty: Number(it.qty) || 1
+          }));
+          if (!cartItems.length) {
+            cartItems.push({ slug: 'home:jasmine', qty: 1 });
+          }
+          const pincode = (pinInput && /^\d{6}$/.test(pinInput.value.trim()) ? pinInput.value.trim() : null) ||
+            zone.pincode ||
+            ((zone.shortArea || '').match(/\d{6}/) || ['560038'])[0];
+
+          const res = await window.NBState.createOrderAndPay({
+            categoryMode: 'home',
+            zoneId: zone.zoneId || 1,
+            slotId: selectedSlotId,
+            pincode: pincode,
+            address: { line1: zone.address || '12th Main, HAL 2nd Stage, Indiranagar', pincode: pincode },
+            items: cartItems
+          });
+
+          if (res && res.completedMock) {
+            window.NBState.navigateToScreen('nityabloom_home_order_tracking_nb_10482');
+          }
+        } catch (err) {
+          applyState('failed');
+          stateBanner.innerHTML = '<span class="font-body text-body-md">' + ((err && err.message) || 'Checkout failed.') + '</span>';
+        }
+      });
     })();
   </script>
 

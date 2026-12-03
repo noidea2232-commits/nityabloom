@@ -677,6 +677,21 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           return;
         }
         if (e.target.closest('#save-slots-btn')) {
+          if (window.NBState) {
+            (data[currentPortal].slots || []).forEach((sl) => {
+              window.NBState.nbApi('/api/admin/slots', {
+                method: 'POST',
+                body: {
+                  slot_code: currentPortal + '_' + sl.id,
+                  category_mode: currentPortal,
+                  label: sl.name,
+                  window_text: sl.window || sl.name,
+                  fee_paise: Math.round((Number(sl.fee) || 0) * 100),
+                  is_enabled: sl.enabled ? 1 : 0
+                }
+              }).catch(() => {});
+            });
+          }
           showToast('Saved slot settings');
         }
         if (e.target.closest('#save-custom-settings')) {

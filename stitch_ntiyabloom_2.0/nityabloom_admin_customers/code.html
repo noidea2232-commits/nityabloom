@@ -354,6 +354,24 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       document.getElementById('close-customer-drawer').addEventListener('click', () => backdrop.classList.add('hidden'));
       backdrop.addEventListener('click', e => { if (e.target === backdrop) backdrop.classList.add('hidden'); });
 
+      if (window.NBState) {
+        window.NBState.nbApi('/api/admin/customers').then(res => {
+          if (res && Array.isArray(res.customers) && res.customers.length) {
+            customers.splice(0, customers.length, ...res.customers.map(u => ({
+              id: 'u-' + u.id,
+              phone: u.phone_e164,
+              name: u.full_name,
+              area: 'Zone ' + (u.default_zone_id || 1),
+              portals: [u.category_mode === 'hotel' ? 'Hotel & Canteen' : u.category_mode === 'custom' ? 'Custom' : 'Home'],
+              lastOrder: (u.created_at || '').slice(0, 10),
+              totalOrders: u.order_count || 0,
+              groupedOrders: {}
+            })));
+            renderTable();
+          }
+        }).catch(() => {});
+      }
+
       renderTable();
     })();
   </script>

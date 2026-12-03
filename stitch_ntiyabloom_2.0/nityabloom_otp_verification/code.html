@@ -183,11 +183,16 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       var resendBtn = document.getElementById('resend-btn');
 
       var user = window.NityaBloomState ? window.NityaBloomState.getUser() : null;
-      var expectedCode = (user && user.otpCode) || '4829';
+      var expectedCode = (user && user.otpCode) || '';
       if (user && user.phone && user.phone.length === 10) {
         phoneDisplay.textContent = '+91 ' + user.phone.slice(0, 2) + '••• ••' + user.phone.slice(7);
       }
-      demoHint.textContent = expectedCode;
+      if (expectedCode) {
+        demoHint.textContent = expectedCode;
+      } else {
+        demoHint.textContent = 'Sent via WhatsApp';
+        if (autofillBtn) autofillBtn.classList.add('hidden');
+      }
 
       digits.forEach(function (input, idx) {
         input.addEventListener('input', function () {
@@ -221,7 +226,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         window.location.href = '../nityabloom_zone_location/code.html';
       }
 
-      form.addEventListener('submit', function (e) {
+      form.addEventListener('submit', async function (e) {
         e.preventDefault();
         var entered = digits.map(function (d) { return d.value; }).join('');
         if (entered.length < 4) {
@@ -230,19 +235,18 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           digits.forEach(function (d) { if (!d.value) d.setAttribute('aria-invalid', 'true'); });
           return;
         }
-        if (entered !== expectedCode) {
-          errorText.textContent = 'Wrong code. Check WhatsApp (' + expectedCode + ') and try again.';
+
+        var current = (window.NBState && window.NBState.getUser()) || { name: 'Ramesh Nair', phone: '9845012345' };
+        try {
+          if (window.NBState) {
+            await window.NBState.verifyWhatsAppOtp(current.phone_e164 || current.phone, entered, current.name);
+          }
+          goToZoneLocation();
+        } catch (err) {
+          errorText.textContent = (err && err.message) || 'Wrong code. Check WhatsApp and try again.';
           errorEl.classList.remove('hidden');
           digits.forEach(function (d) { d.setAttribute('aria-invalid', 'true'); });
-          return;
         }
-
-        if (window.NityaBloomState) {
-          var current = window.NityaBloomState.getUser() || { name: 'Ramesh Nair', phone: '9845012345' };
-          current.verified = true;
-          window.NityaBloomState.setUser(current);
-        }
-        goToZoneLocation();
       });
 
       var seconds = 24;
@@ -258,9 +262,22 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         }
       }, 1000);
 
-      resendBtn.addEventListener('click', function () {
+      resendBtn.addEventListener('click', async function () {
         if (resendBtn.disabled) return;
-        statusEl.textContent = 'Code ' + expectedCode + ' re-sent on WhatsApp';
+        var current = (window.NBState && window.NBState.getUser()) || {};
+        try {
+          if (window.NBState && (current.phone_e164 || current.phone)) {
+            var res = await window.NBState.sendWhatsAppOtp(current.phone_e164 || current.phone, current.name);
+            if (res && res.dev_otp) {
+              expectedCode = res.dev_otp;
+              demoHint.textContent = expectedCode;
+              if (autofillBtn) autofillBtn.classList.remove('hidden');
+            }
+          }
+          statusEl.textContent = 'Code re-sent on WhatsApp';
+        } catch (err) {
+          statusEl.textContent = (err && err.message) || 'Could not resend OTP';
+        }
         resendBtn.disabled = true;
         resendBtn.className = 'min-h-touch-min px-md py-xs bg-surface-secondary text-on-surface-variant rounded-button shadow-pressed font-label text-label-sm cursor-not-allowed focus-ring shrink-0 whitespace-nowrap';
       });

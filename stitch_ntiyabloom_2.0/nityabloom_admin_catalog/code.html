@@ -1073,7 +1073,30 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       });
 
       // Banner Publish / Discard
-      document.getElementById('publish-btn').addEventListener('click', () => {
+      document.getElementById('publish-btn').addEventListener('click', async () => {
+        if (window.NBState) {
+          const items = catalogData[currentPortal].items || [];
+          for (const item of items.slice(0, 10)) {
+            const basePack = item.packs[0] || { label: 'Standard', price: 100 };
+            try {
+              await window.NBState.nbApi('/api/admin/catalog', {
+                method: 'POST',
+                body: {
+                  slug: currentPortal + ':' + item.id,
+                  name: item.name,
+                  category: item.category,
+                  category_mode: currentPortal,
+                  pack_label: basePack.label,
+                  unit: 'unit',
+                  image_url: item.img,
+                  is_visible: item.vis === 'hidden' ? 0 : 1,
+                  price_paise: Math.round((Number(basePack.price) || 0) * 100),
+                  in_stock: item.stock === 'in' ? 1 : 0
+                }
+              });
+            } catch (e) {}
+          }
+        }
         unpublishedCount = 0;
         unpublishedBanner.classList.add('hidden');
         showToast('Catalog published to live portal');

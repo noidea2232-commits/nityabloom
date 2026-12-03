@@ -437,6 +437,41 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         const row = appendItemRow('', 10, 'kg');
         row.querySelector('.item-name').focus();
       });
+
+      const quoteForm = document.getElementById('quote-request-form');
+      if (quoteForm) {
+        quoteForm.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const rows = Array.from(itemsList.querySelectorAll('.item-row'));
+          const items = rows.map((row) => ({
+            name: (row.querySelector('.item-name').value || '').trim(),
+            qty: Math.max(1, Number(row.querySelector('.item-qty').value) || 1),
+            unit: row.querySelector('.item-unit').value || 'kg'
+          })).filter((it) => it.name);
+
+          const deliveryDate = (document.getElementById('delivery-date')?.value || '2026-12-06').trim();
+          const deliveryAddress = (document.getElementById('delivery-address')?.value || '').trim();
+          const notesEl = quoteForm.querySelector('textarea');
+          const notes = notesEl ? notesEl.value.trim() : '';
+
+          if (!items.length || !deliveryAddress) return;
+          try {
+            if (window.NBState) {
+              const zone = window.NBState.getZone();
+              await window.NBState.submitCustomQuotation({
+                zoneId: zone ? zone.zoneId : null,
+                deliveryDate: deliveryDate,
+                deliveryAddress: deliveryAddress,
+                notes: notes,
+                items: items
+              });
+              window.NBState.navigateToScreen('nityabloom_custom_my_quotations');
+            }
+          } catch (err) {
+            alert((err && err.message) || 'Failed to submit quote request. Please log in first.');
+          }
+        });
+      }
     })();
   </script>
 

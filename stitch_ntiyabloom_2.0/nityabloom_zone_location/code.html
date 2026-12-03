@@ -289,7 +289,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         window.location.href = '../nityabloom_choose_portal/code.html';
       }
 
-      form.addEventListener('submit', function (e) {
+      form.addEventListener('submit', async function (e) {
         e.preventDefault();
         if (!selectedZoneId) {
           errText.textContent = 'Please choose one delivery zone (Zone 1 to Zone 5).';
@@ -304,7 +304,22 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           addr1.focus();
           return;
         }
-        var z = zones.find(function (item) { return item.id === selectedZoneId; });
+        var fullAddr = (l1 ? l1 + ', ' : '') + (l2 || '');
+        var pinMatch = fullAddr.match(/\b(\d{6})\b/);
+        if (pinMatch && window.NBState && window.NBState.checkPincode) {
+          try {
+            var pinRes = await window.NBState.checkPincode(pinMatch[1]);
+            if (pinRes && pinRes.serviceable === false) {
+              errText.textContent = 'Pincode ' + pinMatch[1] + ' is outside our serviceable zones.';
+              errEl.classList.remove('hidden');
+              return;
+            }
+            if (pinRes && pinRes.zone && pinRes.zone.id) {
+              selectedZoneId = pinRes.zone.id;
+            }
+          } catch (err) {}
+        }
+        var z = zones.find(function (item) { return item.id === selectedZoneId; }) || zones[0];
         window.NityaBloomState.setZone({
           zoneId: z.id,
           zoneLabel: z.name + ' · ' + z.area,
@@ -312,10 +327,29 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           line1: l1,
           line2: l2 || z.defaultAddress,
           address: (l1 ? l1 + ', ' : '') + (l2 || z.defaultAddress),
+          pincode: pinMatch ? pinMatch[1] : undefined,
           mode: addressMode
         });
         goToChoosePortal();
       });
+
+      if (window.NBState && window.NBState.fetchZonesAndSlots) {
+        window.NBState.fetchZonesAndSlots().then(function (data) {
+          if (data && Array.isArray(data.zones) && data.zones.length) {
+            zones = data.zones.map(function (z) {
+              return {
+                id: z.id,
+                name: z.name,
+                area: z.area,
+                eta: z.eta_label || z.eta,
+                defaultAddress: z.default_address || z.defaultAddress,
+                shortArea: z.short_area || z.shortArea
+              };
+            });
+            renderZones();
+          }
+        }).catch(function () {});
+      }
 
       renderZones();
     })();

@@ -223,7 +223,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         window.location.href = '../nityabloom_otp_verification/code.html';
       }
 
-      form.addEventListener('submit', function (e) {
+      form.addEventListener('submit', async function (e) {
         e.preventDefault();
         var name = (nameInput.value || '').trim();
         var phone = (mobileInput.value || '').replace(/\D/g, '');
@@ -241,21 +241,23 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           return;
         }
 
-        var otpCode = '4829';
-        if (window.NityaBloomState) {
-          window.NityaBloomState.clearPortalLock();
-          window.NityaBloomState.setUser({
-            name: name,
-            phone: phone,
-            otpCode: otpCode,
-            verified: false
-          });
+        try {
+          if (window.NBState) {
+            window.NBState.clearPortalLock();
+            var res = await window.NBState.sendWhatsAppOtp(phone, name);
+            if (res && res.dev_otp) {
+              waDesc.textContent = 'Namaste ' + name + '! Your 4-digit WhatsApp code for +91 ' + phone.slice(0, 5) + ' ' + phone.slice(5) + ' is:';
+              waCodeEl.textContent = res.dev_otp.split('').join(' ');
+              waPopup.classList.remove('hidden');
+              waContinue.focus();
+            } else {
+              goToOtp();
+            }
+          }
+        } catch (err) {
+          errText.textContent = (err && err.message) || 'Failed to send OTP on WhatsApp.';
+          errEl.classList.remove('hidden');
         }
-
-        waDesc.textContent = 'Namaste ' + name + '! Your 4-digit WhatsApp code for +91 ' + phone.slice(0, 5) + ' ' + phone.slice(5) + ' is:';
-        waCodeEl.textContent = otpCode.split('').join(' ');
-        waPopup.classList.remove('hidden');
-        waContinue.focus();
       });
 
       waContinue.addEventListener('click', goToOtp);

@@ -301,6 +301,53 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           otpCard.classList.toggle('hidden', mode === 'delivered');
         });
       });
+
+      // Live tracking poller (/api/track/:token)
+      const params = new URLSearchParams(window.location.search);
+      const token = params.get('token') || window.localStorage.getItem('nb_last_track_token_v1') || window.localStorage.getItem('nb_last_tracking_token_v1');
+      if (token && window.NBState) {
+        let pollTimer = null;
+        const setMode = (mode) => {
+          const btn = document.querySelector('.track-tab[data-track="' + mode + '"]');
+          if (btn) btn.click();
+        };
+
+        const poll = async () => {
+          try {
+            const res = await fetch('/api/track/' + encodeURIComponent(token), { credentials: 'include' });
+            if (res.status === 410) {
+              if (pollTimer) clearInterval(pollTimer);
+              setMode('delivered');
+              if (delivPanel) {
+                delivPanel.innerHTML =
+                  '<span class="inline-flex items-center gap-xs px-md py-xs rounded-pill bg-warning text-on-warning font-label text-label-sm">Link Expired</span>' +
+                  '<h2 class="font-headline text-headline-lg text-on-surface">Order Link Expired - Log in to view history</h2>' +
+                  '<p class="font-body text-body-lg text-on-surface-variant">This 24-hour live tracking link has expired for your privacy.</p>';
+              }
+              return;
+            }
+            if (!res.ok) return;
+            const data = await res.json();
+            if (data.gps_locked || data.status === 'delivered') {
+              if (pollTimer) clearInterval(pollTimer);
+              setMode('delivered');
+              return;
+            }
+            if (data.status === 'accepted' || data.status === 'out_for_delivery') {
+              setMode('out');
+              const etaBadge = mapPanel ? mapPanel.querySelector('span[data-design-text-token="label-sm"]') : null;
+              if (etaBadge && data.current_lat != null && data.current_lng != null) {
+                etaBadge.textContent = 'Live GPS · ' + Number(data.current_lat).toFixed(4) + ', ' + Number(data.current_lng).toFixed(4);
+              }
+            } else {
+              setMode('waiting');
+            }
+          } catch (e) {}
+        };
+
+        poll();
+        pollTimer = setInterval(poll, 5000);
+      }
     })();
   </script>
 

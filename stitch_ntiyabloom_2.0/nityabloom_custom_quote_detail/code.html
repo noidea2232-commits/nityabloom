@@ -313,6 +313,28 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       if (window.location.search.indexOf('state=pending') !== -1) {
         showState(true);
       }
+
+      const approveBtn = panelQuoted ? panelQuoted.querySelector('[data-component-id="button-primary"]') : null;
+      if (approveBtn) {
+        approveBtn.setAttribute('data-nb-local', 'true');
+        approveBtn.addEventListener('click', async () => {
+          if (!window.NBState) return;
+          try {
+            const listRes = await window.NBState.nbApi('/api/quotations');
+            const quoted = (listRes.quotations || []).find((q) => q.status === 'quoted' || q.status === 'approved');
+            if (quoted) {
+              const res = await window.NBState.approveAndPayQuotation(quoted.quote_number);
+              if (res && res.completedMock) {
+                window.NBState.navigateToScreen('nityabloom_custom_my_quotations');
+              }
+              return;
+            }
+            window.NBState.navigateToScreen('nityabloom_custom_my_quotations');
+          } catch (err) {
+            alert((err && err.message) || 'Please log in and ensure quotation is ready.');
+          }
+        });
+      }
     })();
   </script>
 

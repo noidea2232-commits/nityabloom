@@ -453,19 +453,31 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         const ridersList = document.getElementById('riders-list');
         ridersList.innerHTML = riders.map(r => {
           const onDuty = r.duty === 'on';
+          const approval = r.approval_status || 'approved';
+          const isApproved = approval === 'approved';
+          const approvalBadge = isApproved
+            ? 'bg-leaf-tint text-on-leaf-tint'
+            : approval === 'suspended'
+              ? 'bg-error text-on-error'
+              : 'bg-marigold-tint text-on-marigold-tint';
+          const approvalLabel = approval.charAt(0).toUpperCase() + approval.slice(1);
           return `
             <div class="p-md rounded-button shadow-raised-sm bg-surface flex items-center justify-between gap-sm">
               <div class="flex flex-col gap-xs">
-                <div class="flex items-center gap-sm">
+                <div class="flex flex-wrap items-center gap-sm">
                   <span class="font-title text-body-md text-on-surface">${r.name}</span>
                   <span class="inline-flex items-center gap-xs px-sm py-xs rounded-pill font-label text-label-sm whitespace-nowrap ${onDuty ? 'bg-leaf-tint text-on-leaf-tint' : 'bg-surface-secondary text-on-surface-variant'}">
                     <span class="w-2 h-2 rounded-full ${onDuty ? 'bg-success' : 'bg-on-surface-variant'}" aria-hidden="true"></span>
                     <span>${onDuty ? 'On duty' : 'Off duty'}</span>
                   </span>
+                  <span class="inline-flex items-center px-sm py-xs rounded-pill font-label text-label-sm whitespace-nowrap ${approvalBadge}">${approvalLabel}</span>
                 </div>
                 <span class="font-label text-label-sm text-on-surface-variant">${r.hub} &middot; ${r.load}</span>
               </div>
-              <button type="button" data-assign-rider="${r.id}" ${onDuty && unassignedOrders.length ? '' : 'disabled'} class="min-h-touch-min px-md py-xs rounded-button font-tabular text-tabular-md whitespace-nowrap focus-ring ${onDuty && unassignedOrders.length ? 'bg-primary text-on-primary btn-primary-shadow btn-tactile cursor-pointer' : 'bg-surface-secondary text-on-surface-variant shadow-pressed cursor-not-allowed'}">Assign</button>
+              <div class="flex items-center gap-xs">
+                <button type="button" data-rider-approval="${r.id}" data-next-status="${isApproved ? 'suspended' : 'approved'}" class="min-h-touch-min px-md py-xs rounded-button font-label text-label-sm whitespace-nowrap focus-ring shadow-raised-sm bg-surface text-on-surface btn-tactile cursor-pointer">${isApproved ? 'Suspend' : 'Approve'}</button>
+                <button type="button" data-assign-rider="${r.id}" ${isApproved && onDuty && unassignedOrders.length ? '' : 'disabled'} class="min-h-touch-min px-md py-xs rounded-button font-tabular text-tabular-md whitespace-nowrap focus-ring ${isApproved && onDuty && unassignedOrders.length ? 'bg-primary text-on-primary btn-primary-shadow btn-tactile cursor-pointer' : 'bg-surface-secondary text-on-surface-variant shadow-pressed cursor-not-allowed'}">Assign</button>
+              </div>
             </div>
           `;
         }).join('');
@@ -555,13 +567,41 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         }
       });
 
-      document.getElementById('riders-list').addEventListener('click', e => {
+      document.getElementById('riders-list').addEventListener('click', async e => {
+        const approvalBtn = e.target.closest('[data-rider-approval]');
+        if (approvalBtn) {
+          const rider = riders.find(r => String(r.id) === String(approvalBtn.dataset.riderApproval));
+          const nextStatus = approvalBtn.dataset.nextStatus;
+          if (rider && nextStatus) {
+            if (window.NBState) {
+              const numericRiderId = Number(String(rider.id).replace(/\D/g, '')) || 1;
+              try {
+                await window.NBState.nbApi('/api/admin/riders/' + numericRiderId + '/approval', {
+                  method: 'POST',
+                  body: { approval_status: nextStatus }
+                });
+              } catch (err) {}
+            }
+            rider.approval_status = nextStatus;
+            if (nextStatus !== 'approved') rider.duty = 'off';
+            renderDispatch();
+            showToast(rider.name + ' marked ' + nextStatus);
+          }
+          return;
+        }
         const btn = e.target.closest('[data-assign-rider]');
         if (!btn || btn.disabled) return;
         const rider = riders.find(r => r.id === btn.dataset.assignRider);
         const orderIdx = unassignedOrders.findIndex(o => o.id === selectedOrderId);
         if (rider && orderIdx > -1) {
           const [order] = unassignedOrders.splice(orderIdx, 1);
+          if (window.NBState) {
+            const numericRiderId = Number(String(rider.id).replace(/\D/g, '')) || 1;
+            window.NBState.nbApi('/api/admin/orders/' + encodeURIComponent(order.id) + '/assign-rider', {
+              method: 'POST',
+              body: { rider_id: numericRiderId }
+            }).catch(() => {});
+          }
           activeTrips.unshift({
             id: order.id,
             portal: order.portal,
@@ -575,6 +615,46 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           showToast('Assigned ' + order.id + ' to ' + rider.name);
         }
       });
+
+      const sendQuoteBtn = document.getElementById('send-quote-btn');
+      if (sendQuoteBtn) {
+        sendQuoteBtn.addEventListener('click', async () => {
+          if (!window.NBState || !activeQuoteId) return;
+          const qObj = quoteRequests.find((x) => x.id === activeQuoteId);
+          if (!qObj) return;
+          try {
+            await window.NBState.nbApi('/api/admin/quotations/' + encodeURIComponent(qObj.id) + '/send-quote', {
+              method: 'POST',
+              body: {
+                items: (qObj.items || []).map((it) => ({
+                  name: it.name,
+                  qty: Number(it.qty) || 1,
+                  unit: it.unit || 'kg',
+                  rate_paise: Math.round((Number(it.rate) || 0) * 100)
+                })),
+                delivery_fee_paise: Math.round((Number(qObj.deliveryFee) || 0) * 100),
+                notes: qObj.notes || ''
+              }
+            });
+          } catch (e) {}
+        });
+      }
+
+      if (window.NBState) {
+        window.NBState.nbApi('/api/admin/riders').then(res => {
+          if (res && Array.isArray(res.riders) && res.riders.length) {
+            riders.splice(0, riders.length, ...res.riders.map(r => ({
+              id: 'r' + r.id,
+              name: r.full_name,
+              hub: r.hub_name,
+              duty: r.is_on_duty ? 'on' : 'off',
+              approval_status: r.approval_status || 'approved',
+              load: (r.active_orders_count || 0) + ' active'
+            })));
+            renderDispatch();
+          }
+        }).catch(() => {});
+      }
 
       renderQuoteList();
       renderQuoteDetail();

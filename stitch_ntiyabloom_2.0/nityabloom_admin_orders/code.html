@@ -389,7 +389,46 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       });
 
       closeBtn.addEventListener('click', () => backdrop.classList.add('hidden'));
-      assignBtn.addEventListener('click', () => backdrop.classList.add('hidden'));
+      assignBtn.addEventListener('click', async () => {
+        const orderId = document.getElementById('drawer-order-id').textContent.trim();
+        const riderSel = document.getElementById('d-rider-select');
+        const riderId = riderSel && riderSel.selectedIndex > 0 ? riderSel.selectedIndex : null;
+        if (orderId && riderId && window.NBState) {
+          try {
+            await window.NBState.nbApi('/api/admin/orders/' + encodeURIComponent(orderId) + '/assign-rider', {
+              method: 'POST',
+              body: { rider_id: riderId }
+            });
+          } catch (e) {}
+        }
+        backdrop.classList.add('hidden');
+      });
+
+      if (window.NBState) {
+        window.NBState.nbApi('/api/admin/orders').then((res) => {
+          if (res && Array.isArray(res.orders) && res.orders.length) {
+            const tbody = document.querySelector('tbody');
+            if (tbody) {
+              tbody.innerHTML = res.orders.map((o) => `
+                <tr tabindex="0" class="admin-order-row row-divider hover:bg-surface-secondary/70 cursor-pointer focus-ring" data-portal="${o.category_mode}" data-id="${o.order_number}" data-addr="${o.pincode || ''}" data-zone="Zone ${o.zone_id || 1}" data-items="Order ${o.order_number}" data-bill="₹${Math.round((o.total_paise || 0) / 100)}" data-phonepe="${o.payment_status}" data-rider="${o.rider_name || 'Unassigned'}" data-otp="${o.status === 'delivered' ? 'Verified' : 'Pending'}">
+                  <td class="py-md px-md font-tabular text-tabular-md text-on-surface tabular-nums whitespace-nowrap">${o.order_number}</td>
+                  <td class="py-md px-sm font-tabular text-tabular-md text-on-surface-variant tabular-nums whitespace-nowrap">${o.customer_phone || ''}</td>
+                  <td class="py-md px-sm"><span class="inline-block whitespace-nowrap px-sm py-xs rounded-pill bg-marigold-tint text-on-marigold-tint font-label text-label-sm">${o.category_mode}</span></td>
+                  <td class="py-md px-sm font-body text-body-md text-on-surface whitespace-nowrap">${o.pincode || ''}</td>
+                  <td class="py-md px-sm font-label text-label-sm text-on-surface-variant">Slot #${o.slot_id || 1}</td>
+                  <td class="py-md px-sm font-label text-label-sm text-on-surface whitespace-nowrap">${o.payment_status}</td>
+                  <td class="py-md px-sm font-body text-body-md text-on-surface whitespace-nowrap">${o.rider_name || 'Unassigned'}</td>
+                  <td class="py-md px-sm font-label text-label-sm text-on-surface whitespace-nowrap">${o.status === 'delivered' ? 'Verified' : 'Pending'}</td>
+                  <td class="py-md px-md text-right"><span class="inline-block whitespace-nowrap px-sm py-xs rounded-pill bg-surface-secondary text-on-surface font-label text-label-sm">${o.status}</span></td>
+                </tr>
+              `).join('');
+              tbody.querySelectorAll('.admin-order-row').forEach((row) => {
+                row.addEventListener('click', () => openDrawer(row));
+              });
+            }
+          }
+        }).catch(() => {});
+      }
     })();
   </script>
 
