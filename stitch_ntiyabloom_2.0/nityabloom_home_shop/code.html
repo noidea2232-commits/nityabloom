@@ -1,0 +1,453 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NityaBloom Home — Shop</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#C74A17',
+        'on-primary': '#FFFFFF',
+        'surface': '#E8E4DD',
+        'on-surface': '#2B2622',
+        'surface-secondary': '#EFEBE4',
+        'on-surface-secondary': '#2B2622',
+        'on-surface-variant': '#5C554D',
+        'dark-bar': '#2B2622',
+        'on-dark-bar': '#FFFFFF',
+        'success': '#4F7A3A',
+        'on-success': '#FFFFFF',
+        'warning': '#8A5300',
+        'on-warning': '#FFFFFF',
+        'error': '#B3261E',
+        'on-error': '#FFFFFF',
+        'marigold-tint': '#EFC7A4',
+        'on-marigold-tint': '#2B2622',
+        'leaf-tint': '#DCE8CC',
+        'on-leaf-tint': '#2B2622',
+        'sand-tint': '#EADFC8',
+        'on-sand-tint': '#2B2622',
+        'shadow-dark': '#CBC5BA',
+        'shadow-light': '#FFFFFF',
+      },
+      borderRadius: {
+        'well': '20px',
+        'button': '22px',
+        'pill': '22px',
+        'card': '28px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        '2xl': '48px',
+        'touch-min': '44px',
+      },
+      fontFamily: {
+        'display': ['"Fraunces"', 'sans-serif'],
+        'headline': ['"Fraunces"', 'sans-serif'],
+        'price': ['"Fraunces"', 'sans-serif'],
+        'title': ['"Nunito"', 'sans-serif'],
+        'body': ['"Nunito"', 'sans-serif'],
+        'tabular': ['"Nunito"', 'sans-serif'],
+        'label': ['"Nunito"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'price-lg': ['28px', { lineHeight: '34px', fontWeight: '600' }],
+        'title-lg': ['20px', { lineHeight: '28px', fontWeight: '800' }],
+        'body-lg': ['16px', { lineHeight: '24px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '22px', fontWeight: '600' }],
+        'tabular-md': ['14px', { lineHeight: '20px', fontWeight: '700' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '700' }],
+      },
+      transitionDuration: {
+        'hover-lift': '150ms',
+        'press-in': '150ms',
+        'drawer-enter': '250ms',
+        'drawer-exit': '150ms',
+      },
+      transitionDelay: {
+        'hover-lift': '0ms',
+        'press-in': '0ms',
+        'drawer-enter': '0ms',
+        'drawer-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'hover-lift': 'ease',
+        'press-in': 'ease',
+        'drawer-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'drawer-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&amp;family=Nunito:wght@600;700;800&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../shared/tactile-interactions.css">
+  <link rel="stylesheet" href="../../shared/AddToCart.css">
+  <script src="https://cdn.jsdelivr.net/npm/lucide@latest/dist/umd/lucide.min.js"></script>
+  <script>document.addEventListener('DOMContentLoaded', () => lucide.createIcons());</script>
+  <script src="../../shared/nityabloom-state.js"></script>
+  <script src="../../shared/AddToCartButton.js"></script>
+  <style>
+    .shadow-raised { box-shadow: 8px 8px 18px #CBC5BA, -8px -8px 18px #FFFFFF; }
+    .shadow-raised-sm { box-shadow: 4px 4px 9px #CBC5BA, -4px -4px 9px #FFFFFF; }
+    .shadow-pressed { box-shadow: inset 4px 4px 9px #CBC5BA, inset -4px -4px 9px #FFFFFF; }
+    .shadow-floating { box-shadow: 16px 16px 36px rgba(120, 110, 95, 0.35), -8px -8px 24px #FFFFFF; }
+    .btn-primary-shadow { box-shadow: 6px 6px 14px #CBC5BA, -6px -6px 14px #FFFFFF; }
+    .btn-tactile { transition: transform 150ms ease, box-shadow 150ms ease; }
+    .btn-tactile:hover:not(:disabled) { transform: translateY(-1px); }
+    .btn-tactile:active:not(:disabled) { transform: translateY(1px); box-shadow: inset 4px 4px 9px #CBC5BA, inset -4px -4px 9px #FFFFFF; }
+    .btn-primary-tactile:active:not(:disabled) { transform: translateY(1px); box-shadow: inset 3px 3px 8px rgba(43, 38, 34, 0.35); }
+    .focus-ring:focus-visible { outline: 2px solid #C74A17; outline-offset: 2px; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .cart-btn-anim { transition: transform 150ms ease, box-shadow 150ms ease; }
+    .cart-btn-pressed { transform: scale(0.92); box-shadow: inset 4px 4px 9px #CBC5BA, inset -4px -4px 9px #FFFFFF !important; }
+    @keyframes countRollUp {
+      0% { transform: translateY(6px); opacity: 0; }
+      100% { transform: translateY(0); opacity: 1; }
+    }
+    .count-roll { animation: countRollUp 150ms ease-out; }
+    @media (prefers-reduced-motion: reduce) {
+      .cart-btn-anim, .btn-tactile { transition: none !important; }
+      .count-roll { animation: none !important; }
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <div class="w-full max-w-[1200px] mx-auto px-md md:px-xl py-lg flex-1 flex flex-col gap-xl">
+
+    <!-- Home Portal Header -->
+    <header class="bg-surface rounded-card shadow-raised px-lg py-md flex flex-wrap items-center justify-between gap-md">
+      <div class="flex items-center gap-md">
+        <a href="HomeShop.html" class="focus-ring rounded-well inline-flex items-center shrink-0">
+          <img src="../../images/logo.svg" alt="NityaBloom" class="h-10 w-auto object-contain">
+        </a>
+        <!-- Non-clickable marigold Home badge -->
+        <span class="px-md py-xs rounded-pill bg-marigold-tint text-on-marigold-tint inline-flex items-center gap-xs shrink-0">
+          <i data-lucide="home" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Home</span>
+        </span>
+        <!-- Primary Navigation: Shop, Orders -->
+        <nav aria-label="Home portal" class="flex items-center gap-sm pl-sm">
+          <a href="HomeShop.html" aria-current="page" class="min-h-touch-min px-md py-xs rounded-pill shadow-pressed bg-marigold-tint text-on-marigold-tint focus-ring inline-flex items-center">
+            <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Shop</span>
+          </a>
+          <a href="HomeDeliverySlots.html" class="min-h-touch-min px-md py-xs rounded-pill shadow-raised-sm bg-surface text-on-surface btn-tactile focus-ring inline-flex items-center">
+            <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Orders</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-md flex-1 justify-end">
+        <!-- Search -->
+        <label class="min-h-touch-min px-md bg-surface rounded-well shadow-pressed flex items-center gap-sm w-full sm:w-56 focus-within:outline focus-within:outline-2 focus-within:outline-primary focus-within:outline-offset-2">
+          <i data-lucide="search" class="w-4 h-4 text-on-surface-variant shrink-0" stroke-width="2" aria-hidden="true"></i>
+          <input type="search" placeholder="Search flowers, produce" aria-label="Search flowers or produce" class="w-full bg-transparent text-on-surface placeholder:text-on-surface-variant border-0 focus:ring-0 p-0 font-body text-body-md">
+        </label>
+
+        <!-- Delivery Area -->
+        <div class="min-h-touch-min px-md py-xs rounded-pill shadow-pressed bg-surface-secondary inline-flex items-center gap-xs shrink-0">
+          <i data-lucide="map-pin" class="w-4 h-4 text-on-surface-variant" stroke-width="2" aria-hidden="true"></i>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">Indiranagar, 560038</span>
+        </div>
+
+        <!-- Cart with count -->
+        <a id="header-cart-btn" href="HomeDeliverySlots.html" class="min-h-touch-min px-md py-xs rounded-button shadow-raised-sm bg-surface text-on-surface btn-tactile cart-btn-anim focus-ring inline-flex items-center gap-sm shrink-0">
+          <i id="header-cart-icon" data-lucide="shopping-basket" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
+          <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Cart</span>
+          <span id="header-cart-count" data-design-text-token="label-sm" class="px-sm py-xs rounded-pill bg-marigold-tint text-on-marigold-tint font-label text-label-sm tabular-nums inline-block">1</span>
+        </a>
+
+        <!-- Account menu -->
+        <details class="relative">
+          <summary class="min-h-touch-min px-md py-xs rounded-button shadow-raised-sm bg-surface text-on-surface btn-tactile focus-ring inline-flex items-center gap-xs cursor-pointer list-none">
+            <i data-lucide="user" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
+            <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Kavitha</span>
+            <i data-lucide="chevron-down" class="w-4 h-4 text-on-surface-variant" stroke-width="2" aria-hidden="true"></i>
+          </summary>
+          <div class="absolute right-0 mt-sm w-48 bg-surface rounded-card shadow-floating p-sm flex flex-col gap-xs z-20">
+            <a href="HomeDeliverySlots.html" class="min-h-touch-min px-md py-xs rounded-well hover:bg-surface-secondary focus-ring flex items-center gap-sm">
+              <i data-lucide="package" class="w-4 h-4 text-on-surface-variant" stroke-width="2" aria-hidden="true"></i>
+              <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Orders</span>
+            </a>
+            <a href="#addresses" class="min-h-touch-min px-md py-xs rounded-well hover:bg-surface-secondary focus-ring flex items-center gap-sm">
+              <i data-lucide="map-pin" class="w-4 h-4 text-on-surface-variant" stroke-width="2" aria-hidden="true"></i>
+              <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Saved addresses</span>
+            </a>
+            <a href="../login/Login.html" class="min-h-touch-min px-md py-xs rounded-well hover:bg-surface-secondary focus-ring flex items-center gap-sm">
+              <i data-lucide="log-out" class="w-4 h-4 text-on-surface-variant" stroke-width="2" aria-hidden="true"></i>
+              <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Log out</span>
+            </a>
+          </div>
+        </details>
+      </div>
+    </header>
+
+    <main class="flex flex-col gap-xl">
+      <!-- Raised Banner: Today's fresh picks -->
+      <section aria-labelledby="fresh-picks-title" data-portal-vibe="marigold" class="section-tactile bg-surface rounded-card shadow-raised p-lg md:p-xl grid grid-cols-1 lg:grid-cols-12 gap-xl items-center">
+        <div class="lg:col-span-7 flex flex-col items-start gap-md">
+          <span data-design-text-token="label-sm" class="px-md py-xs rounded-pill bg-marigold-tint text-on-marigold-tint font-label text-label-sm">Morning Harvest · KR Market</span>
+          <h1 id="fresh-picks-title" data-design-text-token="display-lg" class="font-display text-display-lg-mobile md:text-display-lg text-on-surface text-balance">Today&#39;s fresh picks</h1>
+          <p data-design-text-token="body-lg" class="font-body text-body-lg text-on-surface-variant max-w-prose">Cut at dawn and packed in breathable banana leaves for morning pooja and kitchen prep.</p>
+          <a href="HomeDeliverySlots.html" class="min-h-touch-min px-lg py-sm bg-surface text-on-surface rounded-button shadow-raised-sm btn-tactile focus-ring inline-flex items-center gap-sm">
+            <i data-lucide="clock" class="w-4 h-4 text-on-surface-variant" stroke-width="2" aria-hidden="true"></i>
+            <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Express slot available: 30-40 min</span>
+          </a>
+        </div>
+        <div class="lg:col-span-5">
+          <div class="rounded-well shadow-pressed bg-surface-secondary p-sm overflow-hidden">
+            <img src="../../images/home_shop_hero.jpg" alt="Fresh orange and yellow marigold garlands in a brass urli" class="w-full h-56 md:h-64 object-cover rounded-well">
+          </div>
+        </div>
+      </section>
+
+      <!-- Category Row -->
+      <section aria-label="Categories" class="flex flex-wrap items-center gap-md">
+        <button type="button" class="min-h-touch-min px-lg py-sm rounded-pill shadow-pressed bg-marigold-tint text-on-marigold-tint focus-ring inline-flex items-center gap-sm cursor-pointer">
+          <i data-lucide="flower-2" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
+          <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Flowers</span>
+        </button>
+        <button type="button" class="min-h-touch-min px-lg py-sm rounded-pill shadow-raised-sm bg-surface text-on-surface btn-tactile focus-ring inline-flex items-center gap-sm cursor-pointer">
+          <i data-lucide="carrot" class="w-4 h-4 text-on-surface-variant" stroke-width="2" aria-hidden="true"></i>
+          <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Vegetables</span>
+        </button>
+        <button type="button" class="min-h-touch-min px-lg py-sm rounded-pill shadow-raised-sm bg-surface text-on-surface btn-tactile focus-ring inline-flex items-center gap-sm cursor-pointer">
+          <i data-lucide="apple" class="w-4 h-4 text-on-surface-variant" stroke-width="2" aria-hidden="true"></i>
+          <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Fruits</span>
+        </button>
+        <button type="button" class="min-h-touch-min px-lg py-sm rounded-pill shadow-raised-sm bg-surface text-on-surface btn-tactile focus-ring inline-flex items-center gap-sm cursor-pointer">
+          <i data-lucide="flame" class="w-4 h-4 text-on-surface-variant" stroke-width="2" aria-hidden="true"></i>
+          <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Pooja essentials</span>
+        </button>
+      </section>
+
+      <!-- 4-Column Grid of Tall Raised Product Cards -->
+      <section aria-label="Fresh products" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-lg items-stretch">
+        <!-- Card 1: Marigold -->
+        <article data-product-id="home:marigold" data-product-name="Gendu Marigold" data-cat="Flowers" data-portal-vibe="marigold" data-component-id="card-action" data-component-type="card" data-component-variant="action" class="card-wake bg-surface rounded-card shadow-raised p-lg flex flex-col justify-between gap-md h-full">
+          <div class="flex flex-col gap-md">
+            <a href="../home-product/HomeProductDetail.html" class="block rounded-well shadow-pressed bg-surface-secondary p-sm overflow-hidden focus-ring">
+              <img src="../../images/home_shop_marigold.jpg" alt="Fresh orange Gendu Marigold flowers" class="w-full h-48 object-cover rounded-well">
+            </a>
+            <div class="flex flex-col gap-xs">
+              <a href="../home-product/HomeProductDetail.html" class="focus-ring rounded-well">
+                <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Gendu Marigold</h2>
+              </a>
+              <p data-design-text-token="price-lg" class="card-price font-price text-price-lg text-on-surface tabular-nums">₹65</p>
+            </div>
+            <div class="flex flex-wrap gap-xs" aria-label="Pack size">
+              <button type="button" data-nb-local="true" data-pack="250g" data-price="35" class="pack-chip px-sm py-xs rounded-pill shadow-raised-sm bg-surface text-on-surface font-label text-label-sm focus-ring cursor-pointer">250 g</button>
+              <button type="button" data-nb-local="true" data-pack="500g" data-price="65" data-selected="true" class="pack-chip px-sm py-xs rounded-pill shadow-pressed bg-marigold-tint text-on-marigold-tint font-label text-label-sm focus-ring cursor-pointer">500 g</button>
+              <button type="button" data-nb-local="true" data-pack="1kg" data-price="120" class="pack-chip px-sm py-xs rounded-pill shadow-raised-sm bg-surface text-on-surface font-label text-label-sm focus-ring cursor-pointer">1 kg</button>
+              <button type="button" data-nb-local="true" data-pack="2kg" data-price="230" class="pack-chip px-sm py-xs rounded-pill shadow-raised-sm bg-surface text-on-surface font-label text-label-sm focus-ring cursor-pointer">2 kg</button>
+            </div>
+          </div>
+          <footer class="pt-sm atc-mount"></footer>
+        </article>
+
+        <!-- Card 2: Jasmine string (Active Stepper) -->
+        <article data-product-id="home:jasmine" data-product-name="Madurai Malli Jasmine String" data-cat="Flowers" data-portal-vibe="marigold" data-component-id="card-action" data-component-type="card" data-component-variant="action" class="card-wake bg-surface rounded-card shadow-raised p-lg flex flex-col justify-between gap-md h-full">
+          <div class="flex flex-col gap-md">
+            <a href="../home-product/HomeProductDetail.html" class="block rounded-well shadow-pressed bg-surface-secondary p-sm overflow-hidden focus-ring">
+              <img src="../../images/home_shop_jasmine.jpg" alt="Fresh Madurai Malli Jasmine String" class="w-full h-48 object-cover rounded-well">
+            </a>
+            <div class="flex flex-col gap-xs">
+              <a href="../home-product/HomeProductDetail.html" class="focus-ring rounded-well">
+                <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Jasmine string</h2>
+              </a>
+              <p data-design-text-token="price-lg" class="card-price font-price text-price-lg text-on-surface tabular-nums">₹120</p>
+            </div>
+            <div class="flex flex-wrap gap-xs" aria-label="Pack size">
+              <button type="button" data-nb-local="true" data-pack="1m String" data-price="120" data-selected="true" class="pack-chip px-sm py-xs rounded-pill shadow-pressed bg-marigold-tint text-on-marigold-tint font-label text-label-sm focus-ring cursor-pointer">String</button>
+              <button type="button" data-nb-local="true" data-pack="250g" data-price="185" class="pack-chip px-sm py-xs rounded-pill shadow-raised-sm bg-surface text-on-surface font-label text-label-sm focus-ring cursor-pointer">250 g</button>
+              <button type="button" data-nb-local="true" data-pack="500g" data-price="350" class="pack-chip px-sm py-xs rounded-pill shadow-raised-sm bg-surface text-on-surface font-label text-label-sm focus-ring cursor-pointer">500 g</button>
+            </div>
+          </div>
+          <footer class="pt-sm atc-mount"></footer>
+        </article>
+
+        <!-- Card 3: Tomato -->
+        <article data-product-id="home:tomato" data-product-name="Nati Tomato" data-cat="Vegetables" data-portal-vibe="marigold" data-component-id="card-action" data-component-type="card" data-component-variant="action" class="card-wake bg-surface rounded-card shadow-raised p-lg flex flex-col justify-between gap-md h-full">
+          <div class="flex flex-col gap-md">
+            <a href="../home-product/HomeProductDetail.html" class="block rounded-well shadow-pressed bg-surface-secondary p-sm overflow-hidden focus-ring">
+              <img src="../../images/home_shop_tomato.jpg" alt="Ripe red Nati Tomatoes" class="w-full h-48 object-cover rounded-well">
+            </a>
+            <div class="flex flex-col gap-xs">
+              <a href="../home-product/HomeProductDetail.html" class="focus-ring rounded-well">
+                <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Nati Tomato</h2>
+              </a>
+              <p data-design-text-token="price-lg" class="card-price font-price text-price-lg text-on-surface tabular-nums">₹42</p>
+            </div>
+            <div class="flex flex-wrap gap-xs" aria-label="Pack size">
+              <button type="button" data-nb-local="true" data-pack="500g" data-price="24" class="pack-chip px-sm py-xs rounded-pill shadow-raised-sm bg-surface text-on-surface font-label text-label-sm focus-ring cursor-pointer">500 g</button>
+              <button type="button" data-nb-local="true" data-pack="1kg" data-price="42" data-selected="true" class="pack-chip px-sm py-xs rounded-pill shadow-pressed bg-marigold-tint text-on-marigold-tint font-label text-label-sm focus-ring cursor-pointer">1 kg</button>
+              <button type="button" data-nb-local="true" data-pack="2kg" data-price="80" class="pack-chip px-sm py-xs rounded-pill shadow-raised-sm bg-surface text-on-surface font-label text-label-sm focus-ring cursor-pointer">2 kg</button>
+            </div>
+          </div>
+          <footer class="pt-sm atc-mount"></footer>
+        </article>
+
+        <!-- Card 4: Banana -->
+        <article data-product-id="home:banana" data-product-name="Yelakki Banana" data-cat="Fruits" data-portal-vibe="marigold" data-component-id="card-action" data-component-type="card" data-component-variant="action" class="card-wake bg-surface rounded-card shadow-raised p-lg flex flex-col justify-between gap-md h-full">
+          <div class="flex flex-col gap-md">
+            <a href="../home-product/HomeProductDetail.html" class="block rounded-well shadow-pressed bg-surface-secondary p-sm overflow-hidden focus-ring">
+              <img src="../../images/home_shop_banana.jpg" alt="Fresh Yelakki Banana bunch" class="w-full h-48 object-cover rounded-well">
+            </a>
+            <div class="flex flex-col gap-xs">
+              <a href="../home-product/HomeProductDetail.html" class="focus-ring rounded-well">
+                <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Yelakki Banana</h2>
+              </a>
+              <p data-design-text-token="price-lg" class="card-price font-price text-price-lg text-on-surface tabular-nums">₹88</p>
+            </div>
+            <div class="flex flex-wrap gap-xs" aria-label="Pack size">
+              <button type="button" data-nb-local="true" data-pack="Bunch" data-price="88" data-selected="true" class="pack-chip px-sm py-xs rounded-pill shadow-pressed bg-marigold-tint text-on-marigold-tint font-label text-label-sm focus-ring cursor-pointer">Bunch</button>
+              <button type="button" data-nb-local="true" data-pack="500g" data-price="52" class="pack-chip px-sm py-xs rounded-pill shadow-raised-sm bg-surface text-on-surface font-label text-label-sm focus-ring cursor-pointer">500 g</button>
+              <button type="button" data-nb-local="true" data-pack="1kg" data-price="95" class="pack-chip px-sm py-xs rounded-pill shadow-raised-sm bg-surface text-on-surface font-label text-label-sm focus-ring cursor-pointer">1 kg</button>
+            </div>
+          </div>
+          <footer class="pt-sm atc-mount"></footer>
+        </article>
+
+        <!-- Card 5: Camphor (Out of stock state) -->
+        <article data-product-id="home:camphor" data-product-name="Bhimseni Camphor" data-cat="Pooja essentials" data-disabled="true" data-portal-vibe="marigold" data-component-id="card-action" data-component-type="card" data-component-variant="action" class="card-wake bg-surface rounded-card shadow-raised p-lg flex flex-col justify-between gap-md h-full">
+          <div class="flex flex-col gap-md">
+            <a href="../home-product/HomeProductDetail.html" class="block rounded-well shadow-pressed bg-surface-secondary p-sm overflow-hidden focus-ring">
+              <img src="../../images/home_shop_camphor.jpg" alt="Pure Bhimseni Camphor in brass bowl" class="w-full h-48 object-cover rounded-well opacity-75">
+            </a>
+            <div class="flex flex-col gap-xs">
+              <a href="../home-product/HomeProductDetail.html" class="focus-ring rounded-well">
+                <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Bhimseni Camphor</h2>
+              </a>
+              <p data-design-text-token="price-lg" class="card-price font-price text-price-lg text-on-surface tabular-nums">₹145</p>
+            </div>
+            <div class="flex flex-wrap gap-xs" aria-label="Pack size">
+              <button type="button" disabled class="px-sm py-xs rounded-pill shadow-pressed bg-surface-secondary text-on-surface-variant font-label text-label-sm cursor-not-allowed">250 g</button>
+              <button type="button" disabled class="px-sm py-xs rounded-pill shadow-pressed bg-surface-secondary text-on-surface-variant font-label text-label-sm cursor-not-allowed">500 g</button>
+            </div>
+          </div>
+          <footer class="pt-sm atc-mount"></footer>
+        </article>
+      </section>
+    </main>
+
+    <!-- Cart Total Bar -->
+    <div id="sticky-cart-bar" class="section-tactile bg-surface rounded-card shadow-floating px-lg py-md flex flex-wrap items-center justify-between gap-md">
+      <div class="flex items-center gap-md">
+        <span class="min-h-touch-min min-w-touch-min rounded-well shadow-pressed bg-surface-secondary inline-flex items-center justify-center text-on-surface">
+          <i data-lucide="shopping-basket" class="w-5 h-5" stroke-width="2" aria-hidden="true"></i>
+        </span>
+        <div class="flex flex-col">
+          <span id="sticky-cart-items" data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant tabular-nums">1 item in basket</span>
+          <span id="sticky-cart-total" data-design-text-token="price-lg" class="font-price text-price-lg text-on-surface tabular-nums">₹120</span>
+        </div>
+      </div>
+      <a href="HomeDeliverySlots.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="min-h-touch-min px-lg py-sm bg-primary text-on-primary rounded-button btn-primary-shadow btn-tactile btn-primary-tactile focus-ring inline-flex items-center gap-sm shrink-0">
+        <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Choose delivery slot</span>
+        <i data-lucide="arrow-right" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
+      </a>
+    </div>
+
+  </div>
+
+  <script>
+    (function () {
+      var stickyItemsEl = document.getElementById('sticky-cart-items');
+      var stickyTotalEl = document.getElementById('sticky-cart-total');
+      var cartCountEl = document.getElementById('header-cart-count');
+
+      function syncStickySummary() {
+        var summary = window.NityaBloomState.getPortalSummary('home');
+        if (cartCountEl) {
+          cartCountEl.setAttribute('aria-live', 'polite');
+          cartCountEl.textContent = String(summary.count);
+        }
+        if (stickyItemsEl) {
+          stickyItemsEl.textContent = summary.count === 1 ? '1 item in basket' : summary.count + ' items in basket';
+        }
+        if (stickyTotalEl) {
+          stickyTotalEl.textContent = window.NityaBloomState.formatINR(summary.total);
+        }
+      }
+
+      function navigateToCart(e) {
+        try {
+          if (window.parent && window.parent !== window && typeof window.parent.nbGo === 'function') {
+            e.preventDefault();
+            window.parent.nbGo('nityabloom_home_cart_drawer');
+          }
+        } catch (err) {}
+      }
+
+      document.querySelectorAll('article[data-product-id]').forEach(function (card) {
+        var productId = card.getAttribute('data-product-id');
+        var productName = card.getAttribute('data-product-name');
+        var isDisabled = card.getAttribute('data-disabled') === 'true';
+        var imgEl = card.querySelector('img');
+        var priceEl = card.querySelector('.card-price');
+        var mountEl = card.querySelector('.atc-mount');
+        var chips = Array.from(card.querySelectorAll('.pack-chip'));
+
+        function getSelectedPack() {
+          var active = chips.find(function (c) { return c.getAttribute('data-selected') === 'true'; }) || chips[0];
+          if (!active) return { pack: '250g', price: 145 };
+          return {
+            pack: active.getAttribute('data-pack'),
+            price: Number(active.getAttribute('data-price')) || 0
+          };
+        }
+
+        chips.forEach(function (chip) {
+          chip.addEventListener('click', function () {
+            chips.forEach(function (c) {
+              c.removeAttribute('data-selected');
+              c.className = 'pack-chip px-sm py-xs rounded-pill shadow-raised-sm bg-surface text-on-surface font-label text-label-sm focus-ring cursor-pointer';
+            });
+            chip.setAttribute('data-selected', 'true');
+            chip.className = 'pack-chip px-sm py-xs rounded-pill shadow-pressed bg-marigold-tint text-on-marigold-tint font-label text-label-sm focus-ring cursor-pointer';
+            var p = Number(chip.getAttribute('data-price')) || 0;
+            if (priceEl) priceEl.textContent = window.NityaBloomState.formatINR(p);
+          });
+        });
+
+        window.AddToCartButton.mount(mountEl, {
+          productId: productId,
+          portal: 'home',
+          name: productName,
+          img: imgEl ? imgEl.getAttribute('src') : '',
+          disabled: isDisabled,
+          disabledLabel: 'Out of stock',
+          viewCartUrl: '../nityabloom_home_cart_drawer/code.html',
+          onViewCart: navigateToCart,
+          resolveMeta: function () {
+            var sel = getSelectedPack();
+            return {
+              pack: sel.pack,
+              price: sel.price
+            };
+          },
+          onChange: syncStickySummary
+        });
+      });
+
+      window.addEventListener('nb:cart-changed', syncStickySummary);
+      syncStickySummary();
+    })();
+  </script>
+
+
+
+</body></html>

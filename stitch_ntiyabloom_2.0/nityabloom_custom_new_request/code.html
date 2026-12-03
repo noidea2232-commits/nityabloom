@@ -1,0 +1,445 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NityaBloom Custom — New Request</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#C74A17',
+        'on-primary': '#FFFFFF',
+        'surface': '#E8E4DD',
+        'on-surface': '#2B2622',
+        'surface-secondary': '#EFEBE4',
+        'on-surface-secondary': '#2B2622',
+        'on-surface-variant': '#5C554D',
+        'dark-bar': '#2B2622',
+        'on-dark-bar': '#FFFFFF',
+        'success': '#4F7A3A',
+        'on-success': '#FFFFFF',
+        'warning': '#8A5300',
+        'on-warning': '#FFFFFF',
+        'error': '#B3261E',
+        'on-error': '#FFFFFF',
+        'marigold-tint': '#EFC7A4',
+        'on-marigold-tint': '#2B2622',
+        'leaf-tint': '#DCE8CC',
+        'on-leaf-tint': '#2B2622',
+        'sand-tint': '#EADFC8',
+        'on-sand-tint': '#2B2622',
+        'shadow-dark': '#CBC5BA',
+        'shadow-light': '#FFFFFF',
+      },
+      borderRadius: {
+        'well': '20px',
+        'button': '22px',
+        'pill': '22px',
+        'card': '28px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        '2xl': '48px',
+        'touch-min': '44px',
+      },
+      fontFamily: {
+        'display': ['"Fraunces"', 'sans-serif'],
+        'headline': ['"Fraunces"', 'sans-serif'],
+        'price': ['"Fraunces"', 'sans-serif'],
+        'title': ['"Nunito"', 'sans-serif'],
+        'body': ['"Nunito"', 'sans-serif'],
+        'tabular': ['"Nunito"', 'sans-serif'],
+        'label': ['"Nunito"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'price-lg': ['28px', { lineHeight: '34px', fontWeight: '600' }],
+        'title-lg': ['20px', { lineHeight: '28px', fontWeight: '800' }],
+        'body-lg': ['16px', { lineHeight: '24px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '22px', fontWeight: '600' }],
+        'tabular-md': ['14px', { lineHeight: '20px', fontWeight: '700' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '700' }],
+      },
+      transitionDuration: {
+        'hover-lift': '150ms',
+        'press-in': '150ms',
+        'drawer-enter': '250ms',
+        'drawer-exit': '150ms',
+      },
+      transitionDelay: {
+        'hover-lift': '0ms',
+        'press-in': '0ms',
+        'drawer-enter': '0ms',
+        'drawer-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'hover-lift': 'ease',
+        'press-in': 'ease',
+        'drawer-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'drawer-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&amp;family=Nunito:wght@600;700;800&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../shared/tactile-interactions.css">
+  <link rel="stylesheet" href="../../shared/AddToCart.css">
+  <script src="https://cdn.jsdelivr.net/npm/lucide@latest/dist/umd/lucide.min.js"></script>
+  <script>document.addEventListener('DOMContentLoaded', () => lucide.createIcons());</script>
+  <script src="../../shared/nityabloom-state.js"></script>
+  <script src="../../shared/AddToCartButton.js"></script>
+  <style>
+    .shadow-raised { box-shadow: 8px 8px 18px #CBC5BA, -8px -8px 18px #FFFFFF; }
+    .shadow-raised-sm { box-shadow: 4px 4px 9px #CBC5BA, -4px -4px 9px #FFFFFF; }
+    .shadow-pressed { box-shadow: inset 4px 4px 9px #CBC5BA, inset -4px -4px 9px #FFFFFF; }
+    .shadow-floating { box-shadow: 16px 16px 36px rgba(120, 110, 95, 0.35), -8px -8px 24px #FFFFFF; }
+    .btn-primary-shadow { box-shadow: 6px 6px 14px #CBC5BA, -6px -6px 14px #FFFFFF; }
+    .btn-tactile { transition: transform 150ms ease, box-shadow 150ms ease; }
+    .btn-tactile:hover:not(:disabled) { transform: translateY(-1px); }
+    .btn-primary-tactile:active:not(:disabled) { transform: translateY(1px); box-shadow: inset 3px 3px 8px rgba(43, 38, 34, 0.35); }
+    .focus-ring:focus-visible { outline: 2px solid #C74A17; outline-offset: 2px; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <div class="w-full max-w-[1200px] mx-auto px-md md:px-xl py-lg flex-1 flex flex-col gap-xl">
+
+    <!-- Custom Portal Header -->
+    <header class="bg-surface rounded-card shadow-raised px-lg py-md flex flex-wrap items-center justify-between gap-md">
+      <div class="flex items-center gap-md">
+        <a href="CustomNewRequest.html" class="focus-ring rounded-well inline-flex items-center shrink-0">
+          <img src="../../images/logo.svg" alt="NityaBloom" class="h-10 w-auto object-contain">
+        </a>
+        <!-- Non-clickable sand Custom badge -->
+        <span class="px-md py-xs rounded-pill bg-sand-tint text-on-sand-tint inline-flex items-center gap-xs shrink-0">
+          <i data-lucide="clipboard-list" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Custom</span>
+        </span>
+        <!-- Primary Navigation: New request, My quotations -->
+        <nav aria-label="Custom portal" class="flex items-center gap-sm pl-sm">
+          <a href="CustomNewRequest.html" aria-current="page" class="min-h-touch-min px-md py-xs rounded-pill shadow-pressed bg-sand-tint text-on-sand-tint focus-ring inline-flex items-center">
+            <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">New request</span>
+          </a>
+          <a href="../custom-quotations/CustomQuotations.html" class="min-h-touch-min px-md py-xs rounded-pill shadow-raised-sm bg-surface text-on-surface btn-tactile focus-ring inline-flex items-center">
+            <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">My quotations</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="flex items-center gap-md">
+        <details class="relative">
+          <summary class="min-h-touch-min px-md py-xs rounded-button shadow-raised-sm bg-surface text-on-surface btn-tactile focus-ring inline-flex items-center gap-xs cursor-pointer list-none">
+            <i data-lucide="user" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
+            <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Ramesh Nair</span>
+            <i data-lucide="chevron-down" class="w-4 h-4 text-on-surface-variant" stroke-width="2" aria-hidden="true"></i>
+          </summary>
+          <div class="absolute right-0 mt-sm w-48 bg-surface rounded-card shadow-floating p-sm flex flex-col gap-xs z-20">
+            <a href="#addresses" class="min-h-touch-min px-md py-xs rounded-well hover:bg-surface-secondary focus-ring flex items-center gap-sm">
+              <i data-lucide="map-pin" class="w-4 h-4 text-on-surface-variant" stroke-width="2" aria-hidden="true"></i>
+              <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Saved addresses</span>
+            </a>
+            <a href="../login/Login.html" class="min-h-touch-min px-md py-xs rounded-well hover:bg-surface-secondary focus-ring flex items-center gap-sm">
+              <i data-lucide="log-out" class="w-4 h-4 text-on-surface-variant" stroke-width="2" aria-hidden="true"></i>
+              <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Log out</span>
+            </a>
+          </div>
+        </details>
+      </div>
+    </header>
+
+    <div class="flex flex-col gap-xs">
+      <h1 data-design-text-token="display-lg" class="font-display text-display-lg-mobile md:text-display-lg text-on-surface">Request a custom quotation</h1>
+      <p data-design-text-token="body-lg" class="font-body text-body-lg text-on-surface-variant">Specify quantities for weddings, temple festivals, or bulk events. Rates are confirmed within 2 hours.</p>
+    </div>
+
+    <!-- Form-led Single Column + Sticky Right Summary -->
+    <main class="grid grid-cols-1 lg:grid-cols-12 gap-xl items-start">
+      <form id="quote-request-form" action="../custom-quotations/CustomQuotations.html" method="get" class="lg:col-span-8 flex flex-col gap-xl">
+
+        <!-- Step 1: Items -->
+        <section aria-labelledby="step-1-heading" data-portal-vibe="sand" class="section-tactile card-wake bg-surface rounded-card shadow-raised p-lg md:p-xl flex flex-col gap-lg">
+          <div class="flex items-center justify-between gap-sm">
+            <span data-design-text-token="label-sm" class="px-md py-xs rounded-pill bg-sand-tint text-on-sand-tint font-label text-label-sm">Step 1</span>
+            <h2 id="step-1-heading" data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface flex-1">Items</h2>
+          </div>
+
+          <datalist id="catalog-items">
+            <option value="Gendu Marigold Garland (2m)"></option>
+            <option value="Madurai Malli Jasmine String"></option>
+            <option value="Banana Leaves (Whole)"></option>
+            <option value="Bhimseni Camphor"></option>
+            <option value="Paneer Rose Petals"></option>
+          </datalist>
+
+          <div id="items-list" class="flex flex-col gap-md">
+            <!-- Row 1 -->
+            <div class="item-row bg-surface-secondary rounded-well shadow-pressed p-md grid grid-cols-1 sm:grid-cols-12 gap-md items-end">
+              <label class="sm:col-span-5 flex flex-col gap-xs">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Item name or catalog pick</span>
+                <input type="text" list="catalog-items" value="Gendu Marigold Garland (2m)" placeholder="e.g. Marigold garland" class="item-name min-h-touch-min px-md py-xs bg-surface text-on-surface rounded-well shadow-pressed border-0 focus:ring-0 focus-ring font-body text-body-md">
+              </label>
+              <label class="sm:col-span-2 flex flex-col gap-xs">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Quantity</span>
+                <input type="number" min="1" value="25" inputmode="numeric" class="item-qty min-h-touch-min px-md py-xs bg-surface text-on-surface rounded-well shadow-pressed border-0 focus:ring-0 focus-ring font-tabular text-tabular-md tabular-nums">
+              </label>
+              <label class="sm:col-span-2 flex flex-col gap-xs">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Unit</span>
+                <select class="item-unit min-h-touch-min px-sm py-xs bg-surface text-on-surface rounded-well shadow-pressed border-0 focus:ring-0 focus-ring font-body text-body-md">
+                  <option selected>garland</option>
+                  <option>kg</option>
+                  <option>m</option>
+                  <option>bunch</option>
+                  <option>crate</option>
+                </select>
+              </label>
+              <label class="sm:col-span-3 flex flex-col gap-xs">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Notes</span>
+                <input type="text" value="Bright orange only" placeholder="Optional grade or colour" class="min-h-touch-min px-md py-xs bg-surface text-on-surface rounded-well shadow-pressed border-0 focus:ring-0 focus-ring font-body text-body-md">
+              </label>
+            </div>
+
+            <!-- Row 2 -->
+            <div class="item-row bg-surface-secondary rounded-well shadow-pressed p-md grid grid-cols-1 sm:grid-cols-12 gap-md items-end">
+              <label class="sm:col-span-5 flex flex-col gap-xs">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Item name or catalog pick</span>
+                <input type="text" list="catalog-items" value="Madurai Malli Jasmine String" placeholder="e.g. Jasmine string" class="item-name min-h-touch-min px-md py-xs bg-surface text-on-surface rounded-well shadow-pressed border-0 focus:ring-0 focus-ring font-body text-body-md">
+              </label>
+              <label class="sm:col-span-2 flex flex-col gap-xs">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Quantity</span>
+                <input type="number" min="1" value="40" inputmode="numeric" class="item-qty min-h-touch-min px-md py-xs bg-surface text-on-surface rounded-well shadow-pressed border-0 focus:ring-0 focus-ring font-tabular text-tabular-md tabular-nums">
+              </label>
+              <label class="sm:col-span-2 flex flex-col gap-xs">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Unit</span>
+                <select class="item-unit min-h-touch-min px-sm py-xs bg-surface text-on-surface rounded-well shadow-pressed border-0 focus:ring-0 focus-ring font-body text-body-md">
+                  <option>garland</option>
+                  <option>kg</option>
+                  <option selected>m</option>
+                  <option>bunch</option>
+                  <option>crate</option>
+                </select>
+              </label>
+              <label class="sm:col-span-3 flex flex-col gap-xs">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Notes</span>
+                <input type="text" value="Tight buds for 6 AM" placeholder="Optional grade or colour" class="min-h-touch-min px-md py-xs bg-surface text-on-surface rounded-well shadow-pressed border-0 focus:ring-0 focus-ring font-body text-body-md">
+              </label>
+            </div>
+          </div>
+
+          <div class="bg-surface-secondary rounded-well shadow-pressed p-md grid grid-cols-1 sm:grid-cols-12 gap-md items-end">
+            <label class="sm:col-span-6 flex flex-col gap-xs">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Quick-add catalog item</span>
+              <select id="quick-catalog-select" class="min-h-touch-min px-md py-xs bg-surface text-on-surface rounded-well shadow-pressed border-0 focus:ring-0 focus-ring font-body text-body-md">
+                <option value="Banana Leaves (Whole)" data-unit="bunch" data-price="180">Banana Leaves (Whole) · ₹180/bunch</option>
+                <option value="Paneer Rose Petals" data-unit="kg" data-price="240">Paneer Rose Petals · ₹240/kg</option>
+                <option value="Bhimseni Camphor" data-unit="kg" data-price="650">Bhimseni Camphor · ₹650/kg</option>
+                <option value="Gendu Marigold Garland (2m)" data-unit="garland" data-price="140">Gendu Marigold Garland (2m) · ₹140/garland</option>
+              </select>
+            </label>
+            <label class="sm:col-span-3 flex flex-col gap-xs">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Quantity</span>
+              <input id="quick-catalog-qty" type="number" min="1" value="10" inputmode="numeric" class="min-h-touch-min px-md py-xs bg-surface text-on-surface rounded-well shadow-pressed border-0 focus:ring-0 focus-ring font-tabular text-tabular-md tabular-nums">
+            </label>
+            <div id="custom-add-mount" class="sm:col-span-3"></div>
+          </div>
+
+          <div>
+            <button id="add-row-btn" type="button" data-nb-local="true" class="min-h-touch-min px-lg py-sm bg-surface text-on-surface rounded-button shadow-raised-sm btn-tactile focus-ring inline-flex items-center gap-sm cursor-pointer">
+              <i data-lucide="plus" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
+              <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Add blank row</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Step 2: Delivery date and address -->
+        <section aria-labelledby="step-2-heading" data-portal-vibe="sand" class="section-tactile card-wake bg-surface rounded-card shadow-raised p-lg md:p-xl flex flex-col gap-lg">
+          <div class="flex items-center justify-between gap-sm">
+            <span data-design-text-token="label-sm" class="px-md py-xs rounded-pill bg-sand-tint text-on-sand-tint font-label text-label-sm">Step 2</span>
+            <h2 id="step-2-heading" data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface flex-1">Delivery date and address</h2>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-lg">
+            <label class="flex flex-col gap-xs">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">Delivery date</span>
+              <input id="delivery-date" type="date" value="2026-12-06" class="min-h-touch-min px-md py-sm bg-surface text-on-surface rounded-well shadow-pressed border-0 focus:ring-0 focus-ring font-tabular text-tabular-md tabular-nums">
+            </label>
+            <label class="flex flex-col gap-xs">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">Preferred arrival window</span>
+              <select class="min-h-touch-min px-md py-sm bg-surface text-on-surface rounded-well shadow-pressed border-0 focus:ring-0 focus-ring font-body text-body-md">
+                <option selected>5:30 AM – 6:30 AM</option>
+                <option>7:00 AM – 9:00 AM</option>
+                <option>4:00 PM – 6:00 PM</option>
+              </select>
+            </label>
+          </div>
+
+          <label class="flex flex-col gap-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">Delivery address</span>
+            <input id="delivery-address" type="text" value="Sri Lakshmi Temple Hall, 8th Cross, Malleswaram, Bengaluru 560003" class="min-h-touch-min px-md py-sm bg-surface text-on-surface rounded-well shadow-pressed border-0 focus:ring-0 focus-ring font-body text-body-md">
+          </label>
+        </section>
+
+        <!-- Step 3: Notes -->
+        <section aria-labelledby="step-3-heading" data-portal-vibe="sand" class="section-tactile card-wake bg-surface rounded-card shadow-raised p-lg md:p-xl flex flex-col gap-lg">
+          <div class="flex items-center justify-between gap-sm">
+            <span data-design-text-token="label-sm" class="px-md py-xs rounded-pill bg-sand-tint text-on-sand-tint font-label text-label-sm">Step 3</span>
+            <h2 id="step-3-heading" data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface flex-1">Notes</h2>
+          </div>
+
+          <label class="flex flex-col gap-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Packing or gate instructions</span>
+            <textarea rows="3" class="px-md py-sm bg-surface text-on-surface rounded-well shadow-pressed border-0 focus:ring-0 focus-ring font-body text-body-md">Call temple manager Anand on arrival at east gate. Pack garlands in damp cotton cloth.</textarea>
+          </label>
+        </section>
+
+      </form>
+
+      <!-- Sticky Right Summary -->
+      <aside id="request-summary" data-portal-vibe="sand" class="section-tactile card-wake lg:col-span-4 bg-surface rounded-card shadow-raised p-lg flex flex-col gap-lg sticky top-lg">
+        <div class="flex items-center justify-between gap-sm">
+          <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Request summary</h2>
+          <span id="summary-item-count" data-design-text-token="label-sm" class="px-md py-xs rounded-pill bg-sand-tint text-on-sand-tint font-label text-label-sm tabular-nums">2 items</span>
+        </div>
+
+        <ul id="summary-items-list" class="flex flex-col gap-sm">
+          <li class="flex items-baseline justify-between gap-sm">
+            <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Gendu Marigold Garland (2m)</span>
+            <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md text-on-surface-variant tabular-nums shrink-0">25 garland</span>
+          </li>
+          <li class="flex items-baseline justify-between gap-sm">
+            <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Madurai Malli Jasmine String</span>
+            <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md text-on-surface-variant tabular-nums shrink-0">40 m</span>
+          </li>
+        </ul>
+
+        <div class="bg-surface-secondary rounded-well shadow-pressed p-md flex flex-col gap-xs">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Delivery target</span>
+          <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">6 Dec 2026 · Malleswaram</span>
+        </div>
+
+        <button type="submit" form="quote-request-form" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="min-h-touch-min w-full px-lg py-md bg-primary text-on-primary rounded-button btn-primary-shadow btn-tactile btn-primary-tactile focus-ring inline-flex items-center justify-center gap-sm cursor-pointer">
+          <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Submit quote request</span>
+        </button>
+      </aside>
+    </main>
+
+  </div>
+
+  <script>
+    (function () {
+      const itemsList = document.getElementById('items-list');
+      const addRowBtn = document.getElementById('add-row-btn');
+      const summaryList = document.getElementById('summary-items-list');
+      const summaryCount = document.getElementById('summary-item-count');
+      const quickSelect = document.getElementById('quick-catalog-select');
+      const quickQty = document.getElementById('quick-catalog-qty');
+      const customAddMount = document.getElementById('custom-add-mount');
+
+      function appendItemRow(nameVal, qtyVal, unitVal) {
+        const row = document.createElement('div');
+        row.className = 'item-row bg-surface-secondary rounded-well shadow-pressed p-md grid grid-cols-1 sm:grid-cols-12 gap-md items-end';
+        row.innerHTML = `
+          <label class="sm:col-span-5 flex flex-col gap-xs">
+            <span class="font-label text-label-sm text-on-surface-variant">Item name or catalog pick</span>
+            <input type="text" list="catalog-items" placeholder="e.g. Banana Leaves (Whole)" class="item-name min-h-touch-min px-md py-xs bg-surface text-on-surface rounded-well shadow-pressed border-0 focus:ring-0 focus-ring font-body text-body-md">
+          </label>
+          <label class="sm:col-span-2 flex flex-col gap-xs">
+            <span class="font-label text-label-sm text-on-surface-variant">Quantity</span>
+            <input type="number" min="1" value="10" inputmode="numeric" class="item-qty min-h-touch-min px-md py-xs bg-surface text-on-surface rounded-well shadow-pressed border-0 focus:ring-0 focus-ring font-tabular text-tabular-md tabular-nums">
+          </label>
+          <label class="sm:col-span-2 flex flex-col gap-xs">
+            <span class="font-label text-label-sm text-on-surface-variant">Unit</span>
+            <select class="item-unit min-h-touch-min px-sm py-xs bg-surface text-on-surface rounded-well shadow-pressed border-0 focus:ring-0 focus-ring font-body text-body-md">
+              <option>garland</option>
+              <option>kg</option>
+              <option>m</option>
+              <option>bunch</option>
+              <option>crate</option>
+            </select>
+          </label>
+          <label class="sm:col-span-3 flex flex-col gap-xs">
+            <span class="font-label text-label-sm text-on-surface-variant">Notes</span>
+            <input type="text" placeholder="Optional grade or colour" class="min-h-touch-min px-md py-xs bg-surface text-on-surface rounded-well shadow-pressed border-0 focus:ring-0 focus-ring font-body text-body-md">
+          </label>
+        `;
+        if (nameVal) row.querySelector('.item-name').value = nameVal;
+        if (qtyVal) row.querySelector('.item-qty').value = String(qtyVal);
+        if (unitVal) row.querySelector('.item-unit').value = unitVal;
+        itemsList.appendChild(row);
+        syncSummary();
+        return row;
+      }
+
+      window.AddToCartButton.mount(customAddMount, {
+        productId: 'custom:quick-item',
+        portal: 'custom',
+        name: 'Banana Leaves (Whole)',
+        showStepperOnCart: false,
+        viewCartUrl: '#request-summary',
+        actionLabel: 'View Cart',
+        resolveMeta: function () {
+          const opt = quickSelect.options[quickSelect.selectedIndex];
+          const qty = Math.max(1, Number(quickQty.value) || 1);
+          const unit = opt.getAttribute('data-unit') || 'kg';
+          const unitPrice = Number(opt.getAttribute('data-price')) || 0;
+          return {
+            productId: 'custom:' + opt.value.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
+            name: opt.value,
+            pack: qty + ' ' + unit,
+            price: qty * unitPrice
+          };
+        },
+        onChange: function (qty, meta) {
+          const opt = quickSelect.options[quickSelect.selectedIndex];
+          const qtyVal = Math.max(1, Number(quickQty.value) || 1);
+          const unitVal = opt.getAttribute('data-unit') || 'kg';
+          appendItemRow(opt.value, qtyVal, unitVal);
+        }
+      });
+
+      function syncSummary() {
+        const rows = Array.from(itemsList.querySelectorAll('.item-row'));
+        summaryList.innerHTML = '';
+        let validCount = 0;
+        rows.forEach((row) => {
+          const name = (row.querySelector('.item-name').value || '').trim();
+          const qty = row.querySelector('.item-qty').value || '1';
+          const unit = row.querySelector('.item-unit').value || 'kg';
+          if (name) {
+            validCount += 1;
+            const li = document.createElement('li');
+            li.className = 'flex items-baseline justify-between gap-sm';
+            li.innerHTML = '<span class="font-body text-body-md text-on-surface"></span><span class="font-tabular text-tabular-md text-on-surface-variant tabular-nums shrink-0"></span>';
+            li.children[0].textContent = name;
+            li.children[1].textContent = qty + ' ' + unit;
+            summaryList.appendChild(li);
+          }
+        });
+        summaryCount.textContent = validCount === 1 ? '1 item' : validCount + ' items';
+      }
+
+      itemsList.addEventListener('input', syncSummary);
+      itemsList.addEventListener('change', syncSummary);
+
+      addRowBtn.addEventListener('click', () => {
+        const row = appendItemRow('', 10, 'kg');
+        row.querySelector('.item-name').focus();
+      });
+    })();
+  </script>
+
+
+
+</body></html>

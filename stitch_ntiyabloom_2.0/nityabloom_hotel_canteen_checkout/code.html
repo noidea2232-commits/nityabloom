@@ -1,0 +1,319 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NityaBloom Hotel &amp; Canteen — Checkout</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#C74A17',
+        'on-primary': '#FFFFFF',
+        'surface': '#E8E4DD',
+        'on-surface': '#2B2622',
+        'surface-secondary': '#EFEBE4',
+        'on-surface-secondary': '#2B2622',
+        'on-surface-variant': '#5C554D',
+        'dark-bar': '#2B2622',
+        'on-dark-bar': '#FFFFFF',
+        'success': '#4F7A3A',
+        'on-success': '#FFFFFF',
+        'warning': '#8A5300',
+        'on-warning': '#FFFFFF',
+        'error': '#B3261E',
+        'on-error': '#FFFFFF',
+        'marigold-tint': '#EFC7A4',
+        'on-marigold-tint': '#2B2622',
+        'leaf-tint': '#DCE8CC',
+        'on-leaf-tint': '#2B2622',
+        'sand-tint': '#EADFC8',
+        'on-sand-tint': '#2B2622',
+        'shadow-dark': '#CBC5BA',
+        'shadow-light': '#FFFFFF',
+      },
+      borderRadius: {
+        'well': '20px',
+        'button': '22px',
+        'pill': '22px',
+        'card': '28px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        '2xl': '48px',
+        'touch-min': '44px',
+      },
+      fontFamily: {
+        'display': ['"Fraunces"', 'sans-serif'],
+        'headline': ['"Fraunces"', 'sans-serif'],
+        'price': ['"Fraunces"', 'sans-serif'],
+        'title': ['"Nunito"', 'sans-serif'],
+        'body': ['"Nunito"', 'sans-serif'],
+        'tabular': ['"Nunito"', 'sans-serif'],
+        'label': ['"Nunito"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'price-lg': ['28px', { lineHeight: '34px', fontWeight: '600' }],
+        'title-lg': ['20px', { lineHeight: '28px', fontWeight: '800' }],
+        'body-lg': ['16px', { lineHeight: '24px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '22px', fontWeight: '600' }],
+        'tabular-md': ['14px', { lineHeight: '20px', fontWeight: '700' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '700' }],
+      },
+      transitionDuration: {
+        'hover-lift': '150ms',
+        'press-in': '150ms',
+        'drawer-enter': '250ms',
+        'drawer-exit': '150ms',
+      },
+      transitionDelay: {
+        'hover-lift': '0ms',
+        'press-in': '0ms',
+        'drawer-enter': '0ms',
+        'drawer-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'hover-lift': 'ease',
+        'press-in': 'ease',
+        'drawer-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'drawer-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&amp;family=Nunito:wght@600;700;800&amp;display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/lucide@latest/dist/umd/lucide.min.js"></script>
+  <script>document.addEventListener('DOMContentLoaded', () => lucide.createIcons());</script>
+  <style>
+    .shadow-raised { box-shadow: 8px 8px 18px #CBC5BA, -8px -8px 18px #FFFFFF; }
+    .shadow-raised-sm { box-shadow: 4px 4px 9px #CBC5BA, -4px -4px 9px #FFFFFF; }
+    .shadow-pressed { box-shadow: inset 4px 4px 9px #CBC5BA, inset -4px -4px 9px #FFFFFF; }
+    .btn-primary-shadow { box-shadow: 6px 6px 14px #CBC5BA, -6px -6px 14px #FFFFFF; }
+    .btn-tactile { transition: transform 150ms ease, box-shadow 150ms ease; }
+    .btn-tactile:hover:not(:disabled) { transform: translateY(-1px); }
+    .btn-primary-tactile:active:not(:disabled) { transform: translateY(1px); box-shadow: inset 3px 3px 8px rgba(43, 38, 34, 0.35); }
+    .focus-ring:focus-visible { outline: 2px solid #C74A17; outline-offset: 2px; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <div class="w-full max-w-[1200px] mx-auto px-md md:px-xl py-lg flex-1 flex flex-col gap-xl">
+
+    <!-- Hotel & Canteen Header (Portal Badge Stays) -->
+    <header class="bg-surface rounded-card shadow-raised px-lg py-md flex flex-wrap items-center justify-between gap-md">
+      <div class="flex items-center gap-md">
+        <a href="../hotel-bulk-shop/HotelBulkShop.html" class="focus-ring rounded-well inline-flex items-center shrink-0">
+          <img src="../../images/logo.svg" alt="NityaBloom" class="h-10 w-auto object-contain">
+        </a>
+        <span class="px-md py-xs rounded-pill bg-leaf-tint text-on-leaf-tint inline-flex items-center gap-xs shrink-0">
+          <i data-lucide="building-2" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Hotel &amp; Canteen</span>
+        </span>
+      </div>
+      <a href="../hotel-bulk-shop/HotelBulkShop.html" class="min-h-touch-min px-md py-sm bg-surface text-on-surface rounded-button shadow-raised-sm btn-tactile focus-ring inline-flex items-center gap-xs">
+        <i data-lucide="arrow-left" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
+        <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Back to bulk shop</span>
+      </a>
+    </header>
+
+    <div class="flex flex-wrap items-center justify-between gap-md">
+      <h1 data-design-text-token="display-lg" class="font-display text-display-lg-mobile md:text-display-lg text-on-surface">Commercial Checkout</h1>
+      <div class="flex flex-wrap items-center gap-xs" aria-label="Checkout state preview">
+        <button type="button" data-state="ready" class="state-pill min-h-touch-min px-md py-xs rounded-pill shadow-pressed bg-leaf-tint text-on-leaf-tint font-label text-label-sm focus-ring cursor-pointer">Ready</button>
+        <button type="button" data-state="processing" class="state-pill min-h-touch-min px-md py-xs rounded-pill shadow-raised-sm bg-surface text-on-surface font-label text-label-sm focus-ring cursor-pointer">Processing</button>
+        <button type="button" data-state="failed" class="state-pill min-h-touch-min px-md py-xs rounded-pill shadow-raised-sm bg-surface text-on-surface font-label text-label-sm focus-ring cursor-pointer">Failed</button>
+        <button type="button" data-state="pending" class="state-pill min-h-touch-min px-md py-xs rounded-pill shadow-raised-sm bg-surface text-on-surface font-label text-label-sm focus-ring cursor-pointer">Pending</button>
+        <button type="button" data-state="outside" class="state-pill min-h-touch-min px-md py-xs rounded-pill shadow-raised-sm bg-surface text-on-surface font-label text-label-sm focus-ring cursor-pointer">Outside zone</button>
+      </div>
+    </div>
+
+    <main class="grid grid-cols-1 lg:grid-cols-12 gap-xl items-start">
+      <!-- Left Column -->
+      <div class="lg:col-span-8 flex flex-col gap-xl">
+
+        <!-- Kitchen Receiving Addresses -->
+        <section aria-labelledby="hotel-addr-heading" class="bg-surface rounded-card shadow-raised p-lg flex flex-col gap-lg">
+          <div class="flex items-center justify-between gap-sm">
+            <h2 id="hotel-addr-heading" data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Kitchen receiving addresses</h2>
+            <button id="hotel-toggle-addr" type="button" class="min-h-touch-min px-md py-xs bg-surface text-on-surface rounded-button shadow-raised-sm btn-tactile focus-ring inline-flex items-center gap-xs cursor-pointer">
+              <i data-lucide="plus" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
+              <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Add address</span>
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-md">
+            <button type="button" class="text-left p-md rounded-well shadow-pressed bg-surface-secondary focus-ring cursor-pointer flex flex-col gap-xs">
+              <span data-design-text-token="label-sm" class="self-start px-sm py-xs rounded-pill bg-leaf-tint text-on-leaf-tint font-label text-label-sm">Main Kitchen</span>
+              <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Udupi Grand · Receiving Bay 2</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">80 Feet Road, Koramangala, Bengaluru 560034</span>
+            </button>
+            <button type="button" class="text-left p-md rounded-well shadow-raised-sm bg-surface focus-ring cursor-pointer flex flex-col gap-xs">
+              <span data-design-text-token="label-sm" class="self-start px-sm py-xs rounded-pill bg-surface-secondary text-on-surface-variant font-label text-label-sm">Canteen Annex</span>
+              <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Udupi Grand Tech Park Canteen</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Outer Ring Road, Bellandur, Bengaluru 560103</span>
+            </button>
+          </div>
+
+          <div id="hotel-add-addr-form" class="hidden bg-surface-secondary rounded-well shadow-pressed p-md grid grid-cols-1 sm:grid-cols-2 gap-md">
+            <input type="text" placeholder="Kitchen / Bay Name &amp; Street" class="min-h-touch-min px-md py-xs bg-surface rounded-well shadow-pressed border-0 focus:ring-0 focus-ring font-body text-body-md">
+            <input type="text" placeholder="6-digit Pincode" inputmode="numeric" class="min-h-touch-min px-md py-xs bg-surface rounded-well shadow-pressed border-0 focus:ring-0 focus-ring font-tabular text-tabular-md tabular-nums">
+          </div>
+
+          <label class="flex flex-col gap-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">Commercial van zone</span>
+            <select id="hotel-zone-select" class="min-h-touch-min px-md py-sm bg-surface text-on-surface rounded-well shadow-pressed border-0 focus:ring-0 focus-ring font-body text-body-md">
+              <option value="92" selected>Zone 1: Koramangala &amp; HSR (+₹92)</option>
+              <option value="140">Zone 2: Bellandur &amp; Whitefield (+₹140)</option>
+              <option value="outside">Zone 4: Peenya Industrial (Outside delivery zone)</option>
+            </select>
+          </label>
+
+          <div id="hotel-zone-alert" role="alert" class="hidden px-md py-sm rounded-well bg-error text-on-error flex items-center gap-sm">
+            <i data-lucide="alert-circle" class="w-5 h-5 shrink-0" stroke-width="2" aria-hidden="true"></i>
+            <span data-design-text-token="body-md" class="font-body text-body-md">Address outside delivery zone. Select an active commercial dispatch zone.</span>
+          </div>
+        </section>
+
+        <!-- Hotel Schedule Choice (Leaf Theme) -->
+        <section aria-labelledby="hotel-sched-heading" class="bg-surface rounded-card shadow-raised p-lg flex flex-col gap-md">
+          <h2 id="hotel-sched-heading" data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Dispatch schedule</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-md" role="radiogroup" aria-label="Hotel dispatch schedules">
+            <button type="button" class="hotel-sched-opt text-left p-md rounded-well shadow-pressed bg-leaf-tint text-on-leaf-tint focus-ring cursor-pointer">
+              <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Within 24 hours</span>
+            </button>
+            <button type="button" class="hotel-sched-opt text-left p-md rounded-well shadow-raised-sm bg-surface text-on-surface btn-tactile focus-ring cursor-pointer">
+              <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Within 48 hours</span>
+            </button>
+            <button type="button" class="hotel-sched-opt text-left p-md rounded-well shadow-raised-sm bg-surface text-on-surface btn-tactile focus-ring cursor-pointer">
+              <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Scheduled 3-day window</span>
+            </button>
+          </div>
+        </section>
+
+      </div>
+
+      <!-- Right Column: Sticky Bill Summary -->
+      <aside class="lg:col-span-4 bg-surface rounded-card shadow-raised p-lg flex flex-col gap-lg sticky top-lg">
+        <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Bill summary</h2>
+        <div class="flex flex-col gap-sm">
+          <div class="flex items-center justify-between">
+            <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Wholesale crate subtotal</span>
+            <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md text-on-surface tabular-nums">₹750</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Commercial van fee</span>
+            <span id="hotel-zone-fee" data-design-text-token="tabular-md" class="font-tabular text-tabular-md text-on-surface tabular-nums">₹92</span>
+          </div>
+        </div>
+        <div class="flex items-baseline justify-between pt-sm">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Total payable</span>
+          <span id="hotel-bill-total" data-design-text-token="price-lg" class="font-price text-price-lg text-on-surface tabular-nums">₹842</span>
+        </div>
+
+        <div id="hotel-state-banner" class="hidden px-md py-sm rounded-well flex items-center gap-sm"></div>
+
+        <button id="hotel-pay-btn" type="button" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="min-h-touch-min w-full px-lg py-md bg-primary text-on-primary rounded-button btn-primary-shadow btn-tactile btn-primary-tactile focus-ring inline-flex items-center justify-center gap-sm cursor-pointer">
+          <span id="hotel-pay-label" data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Pay ₹842 with PhonePe</span>
+        </button>
+      </aside>
+    </main>
+
+  </div>
+
+  <script>
+    (function () {
+      const subtotal = 750;
+      const zoneSelect = document.getElementById('hotel-zone-select');
+      const zoneFeeEl = document.getElementById('hotel-zone-fee');
+      const totalEl = document.getElementById('hotel-bill-total');
+      const payBtn = document.getElementById('hotel-pay-btn');
+      const payLabel = document.getElementById('hotel-pay-label');
+      const zoneAlert = document.getElementById('hotel-zone-alert');
+      const stateBanner = document.getElementById('hotel-state-banner');
+      const toggleAddr = document.getElementById('hotel-toggle-addr');
+      const addrForm = document.getElementById('hotel-add-addr-form');
+
+      let currentTotal = 842;
+
+      toggleAddr.addEventListener('click', () => addrForm.classList.toggle('hidden'));
+
+      function applyState(state) {
+        document.querySelectorAll('.state-pill').forEach((p) => {
+          const active = p.getAttribute('data-state') === state;
+          p.className = active
+            ? 'state-pill min-h-touch-min px-md py-xs rounded-pill shadow-pressed bg-leaf-tint text-on-leaf-tint font-label text-label-sm focus-ring cursor-pointer'
+            : 'state-pill min-h-touch-min px-md py-xs rounded-pill shadow-raised-sm bg-surface text-on-surface font-label text-label-sm focus-ring cursor-pointer';
+        });
+
+        zoneAlert.classList.add('hidden');
+        stateBanner.classList.add('hidden');
+        payBtn.disabled = false;
+        payBtn.className = 'min-h-touch-min w-full px-lg py-md bg-primary text-on-primary rounded-button btn-primary-shadow btn-tactile btn-primary-tactile focus-ring inline-flex items-center justify-center gap-sm cursor-pointer';
+        payLabel.textContent = 'Pay ₹' + currentTotal + ' with PhonePe';
+
+        if (state === 'processing') {
+          payBtn.disabled = true;
+          payBtn.classList.add('opacity-90', 'cursor-wait');
+          payLabel.textContent = 'Processing PhonePe payment...';
+        } else if (state === 'failed') {
+          stateBanner.className = 'px-md py-sm rounded-well bg-error text-on-error flex items-center gap-sm';
+          stateBanner.innerHTML = '<span class="font-body text-body-md">Payment failed at bank. No amount debited.</span>';
+          payLabel.textContent = 'Retry ₹' + currentTotal + ' with PhonePe';
+        } else if (state === 'pending') {
+          stateBanner.className = 'px-md py-sm rounded-well bg-warning text-on-warning flex items-center gap-sm';
+          stateBanner.innerHTML = '<span class="font-body text-body-md">Pending confirmation from PhonePe UPI.</span>';
+          payBtn.disabled = true;
+          payBtn.className = 'min-h-touch-min w-full px-lg py-md bg-surface-secondary text-on-surface-variant rounded-button shadow-pressed inline-flex items-center justify-center cursor-not-allowed';
+          payLabel.textContent = 'Awaiting confirmation';
+        } else if (state === 'outside') {
+          zoneAlert.classList.remove('hidden');
+          payBtn.disabled = true;
+          payBtn.className = 'min-h-touch-min w-full px-lg py-md bg-surface-secondary text-on-surface-variant rounded-button shadow-pressed inline-flex items-center justify-center cursor-not-allowed';
+          payLabel.textContent = 'Outside delivery zone';
+        }
+      }
+
+      zoneSelect.addEventListener('change', () => {
+        if (zoneSelect.value === 'outside') {
+          zoneFeeEl.textContent = '—';
+          applyState('outside');
+        } else {
+          const fee = Number(zoneSelect.value);
+          currentTotal = subtotal + fee;
+          zoneFeeEl.textContent = '₹' + fee;
+          totalEl.textContent = '₹' + currentTotal;
+          applyState('ready');
+        }
+      });
+
+      document.querySelectorAll('.state-pill').forEach((pill) => {
+        pill.addEventListener('click', () => applyState(pill.getAttribute('data-state')));
+      });
+
+      document.querySelectorAll('.hotel-sched-opt').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.hotel-sched-opt').forEach((b) => {
+            b.className = 'hotel-sched-opt text-left p-md rounded-well shadow-raised-sm bg-surface text-on-surface btn-tactile focus-ring cursor-pointer';
+          });
+          btn.className = 'hotel-sched-opt text-left p-md rounded-well shadow-pressed bg-leaf-tint text-on-leaf-tint focus-ring cursor-pointer';
+        });
+      });
+    })();
+  </script>
+
+
+
+</body></html>

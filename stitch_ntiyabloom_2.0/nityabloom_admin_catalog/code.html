@@ -1,0 +1,1092 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NityaBloom Admin — Catalog</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#C74A17',
+        'on-primary': '#FFFFFF',
+        'surface': '#E8E4DD',
+        'on-surface': '#2B2622',
+        'surface-secondary': '#EFEBE4',
+        'on-surface-secondary': '#2B2622',
+        'on-surface-variant': '#5C554D',
+        'dark-bar': '#2B2622',
+        'on-dark-bar': '#FFFFFF',
+        'success': '#4F7A3A',
+        'on-success': '#FFFFFF',
+        'warning': '#8A5300',
+        'on-warning': '#FFFFFF',
+        'error': '#B3261E',
+        'on-error': '#FFFFFF',
+        'marigold-tint': '#EFC7A4',
+        'on-marigold-tint': '#2B2622',
+        'leaf-tint': '#DCE8CC',
+        'on-leaf-tint': '#2B2622',
+        'sand-tint': '#EADFC8',
+        'on-sand-tint': '#2B2622',
+        'shadow-dark': '#CBC5BA',
+        'shadow-light': '#FFFFFF',
+      },
+      borderRadius: {
+        'well': '20px',
+        'button': '22px',
+        'pill': '22px',
+        'card': '28px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        '2xl': '48px',
+        'touch-min': '44px',
+      },
+      fontFamily: {
+        'display': ['"Fraunces"', 'sans-serif'],
+        'headline': ['"Fraunces"', 'sans-serif'],
+        'price': ['"Fraunces"', 'sans-serif'],
+        'title': ['"Nunito"', 'sans-serif'],
+        'body': ['"Nunito"', 'sans-serif'],
+        'tabular': ['"Nunito"', 'sans-serif'],
+        'label': ['"Nunito"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'price-lg': ['28px', { lineHeight: '34px', fontWeight: '600' }],
+        'title-lg': ['20px', { lineHeight: '28px', fontWeight: '800' }],
+        'body-lg': ['16px', { lineHeight: '24px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '22px', fontWeight: '600' }],
+        'tabular-md': ['14px', { lineHeight: '20px', fontWeight: '700' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '700' }],
+      },
+      transitionDuration: {
+        'hover-lift': '150ms',
+        'press-in': '150ms',
+        'drawer-enter': '250ms',
+        'drawer-exit': '150ms',
+      },
+      transitionDelay: {
+        'hover-lift': '0ms',
+        'press-in': '0ms',
+        'drawer-enter': '0ms',
+        'drawer-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'hover-lift': 'ease',
+        'press-in': 'ease',
+        'drawer-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'drawer-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&amp;family=Nunito:wght@600;700;800&amp;display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/lucide@latest/dist/umd/lucide.min.js"></script>
+  <script>document.addEventListener('DOMContentLoaded', () => lucide.createIcons());</script>
+  <style>
+    .shadow-raised { box-shadow: 8px 8px 18px #CBC5BA, -8px -8px 18px #FFFFFF; }
+    .shadow-raised-sm { box-shadow: 4px 4px 9px #CBC5BA, -4px -4px 9px #FFFFFF; }
+    .shadow-pressed { box-shadow: inset 4px 4px 9px #CBC5BA, inset -4px -4px 9px #FFFFFF; }
+    .shadow-floating { box-shadow: 16px 16px 36px rgba(120, 110, 95, 0.35), -8px -8px 24px #FFFFFF; }
+    .btn-primary-shadow { box-shadow: 6px 6px 14px #CBC5BA, -6px -6px 14px #FFFFFF; }
+    .btn-tactile { transition: transform 150ms ease, box-shadow 150ms ease; }
+    .btn-tactile:hover:not(:disabled) { transform: translateY(-1px); }
+    .btn-primary-tactile:active:not(:disabled) { transform: translateY(1px); box-shadow: inset 3px 3px 8px rgba(43, 38, 34, 0.35); }
+    .focus-ring:focus-visible { outline: 2px solid #C74A17; outline-offset: 2px; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .row-divider { border-bottom: 1px solid #CBC5BA; }
+    @media (prefers-reduced-motion: reduce) {
+      .btn-tactile { transition: none; }
+      .btn-tactile:hover:not(:disabled) { transform: none; }
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body min-h-[1024px] flex" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- Fixed Raised Left Sidebar (Reused Verbatim from AdminOrders) -->
+  <aside class="w-60 shrink-0 hidden md:flex flex-col justify-between bg-surface rounded-r-card shadow-raised p-lg sticky top-0 min-h-[1024px]" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <div class="flex flex-col gap-xl">
+      <div class="flex flex-col gap-xs">
+        <img src="../../images/logo.svg" alt="NityaBloom" class="h-10 w-auto object-contain self-start">
+        <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Owner Operations</span>
+      </div>
+
+      <nav aria-label="Admin navigation" class="flex flex-col gap-sm">
+        <a href="../admin-orders/AdminOrders.html" class="min-h-touch-min px-md py-sm rounded-button bg-surface text-on-surface-variant hover:text-on-surface focus-ring flex items-center gap-sm">
+          <i data-lucide="package" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
+          <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Orders</span>
+        </a>
+        <a href="AdminCatalog.html" aria-current="page" class="min-h-touch-min px-md py-sm rounded-button shadow-pressed bg-surface-secondary text-on-surface focus-ring flex items-center gap-sm">
+          <i data-lucide="flower-2" class="w-4 h-4 text-on-surface" stroke-width="2" aria-hidden="true"></i>
+          <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Catalog</span>
+        </a>
+        <a href="#pricing" class="min-h-touch-min px-md py-sm rounded-button bg-surface text-on-surface-variant hover:text-on-surface focus-ring flex items-center gap-sm">
+          <i data-lucide="tags" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
+          <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Pricing &amp; slots</span>
+        </a>
+        <a href="#quotes" class="min-h-touch-min px-md py-sm rounded-button bg-surface text-on-surface-variant hover:text-on-surface focus-ring flex items-center gap-sm">
+          <i data-lucide="clipboard-list" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
+          <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Quotes &amp; dispatch</span>
+        </a>
+        <a href="#customers" class="min-h-touch-min px-md py-sm rounded-button bg-surface text-on-surface-variant hover:text-on-surface focus-ring flex items-center gap-sm">
+          <i data-lucide="users" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
+          <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Customers</span>
+        </a>
+      </nav>
+    </div>
+
+    <div class="flex flex-col gap-xs pt-lg">
+      <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Sourcing Desk · Bengaluru</span>
+      <a href="../login/Login.html" class="min-h-touch-min px-md py-xs rounded-button shadow-raised-sm bg-surface text-on-surface btn-tactile focus-ring inline-flex items-center gap-xs">
+        <i data-lucide="log-out" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Log out</span>
+      </a>
+    </div>
+  </aside>
+
+  <!-- Main Workspace -->
+  <div class="flex-1 min-w-0 px-md md:px-xl py-lg flex flex-col gap-lg max-w-[1200px] mx-auto">
+
+    <!-- Top Bar: Title & Pressed Portal Selector -->
+    <header class="flex flex-wrap items-center justify-between gap-md">
+      <div class="flex items-center gap-md">
+        <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Catalog</h1>
+        <span id="portal-badge" class="inline-flex items-center gap-xs px-md py-xs rounded-pill bg-marigold-tint text-on-marigold-tint font-label text-label-sm whitespace-nowrap">Home catalog</span>
+      </div>
+
+      <!-- Pressed Portal Selector: Home, Hotel & Canteen, Custom -->
+      <div class="p-xs rounded-pill shadow-pressed bg-surface-secondary inline-flex flex-wrap items-center gap-xs" role="tablist" aria-label="Portal catalog selector">
+        <button type="button" data-portal="home" class="portal-tab min-h-touch-min px-md py-xs rounded-pill shadow-raised-sm bg-surface text-on-surface font-tabular text-tabular-md focus-ring cursor-pointer whitespace-nowrap">Home</button>
+        <button type="button" data-portal="hotel" class="portal-tab min-h-touch-min px-md py-xs rounded-pill bg-transparent text-on-surface-variant font-tabular text-tabular-md focus-ring cursor-pointer whitespace-nowrap">Hotel &amp; Canteen</button>
+        <button type="button" data-portal="custom" class="portal-tab min-h-touch-min px-md py-xs rounded-pill bg-transparent text-on-surface-variant font-tabular text-tabular-md focus-ring cursor-pointer whitespace-nowrap">Custom</button>
+      </div>
+    </header>
+
+    <!-- Unpublished Changes Banner -->
+    <section id="unpublished-banner" aria-live="polite" class="bg-surface-secondary rounded-card shadow-raised-sm px-lg py-md flex flex-wrap items-center justify-between gap-md">
+      <div class="flex items-center gap-sm">
+        <span class="w-2.5 h-2.5 rounded-full bg-warning shrink-0" aria-hidden="true"></span>
+        <span id="unpublished-text" data-design-text-token="tabular-md" class="font-tabular text-tabular-md text-on-surface tabular-nums">Unpublished changes: 4</span>
+        <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant hidden sm:inline">Draft edits are saved locally until published to customers.</span>
+      </div>
+      <div class="flex items-center gap-sm">
+        <button id="discard-btn" type="button" class="min-h-touch-min px-md py-xs rounded-button shadow-raised-sm bg-surface text-on-surface btn-tactile focus-ring font-tabular text-tabular-md cursor-pointer whitespace-nowrap">Discard</button>
+        <button id="publish-btn" type="button" class="min-h-touch-min px-lg py-xs rounded-button shadow-raised-sm bg-dark-bar text-on-dark-bar btn-tactile focus-ring font-tabular text-tabular-md cursor-pointer whitespace-nowrap">Publish</button>
+      </div>
+    </section>
+
+    <!-- Two-Column Catalog Workspace: Left Category Panel + Main Item Table -->
+    <div class="grid grid-cols-1 lg:grid-cols-[232px_1fr] gap-lg items-start">
+
+      <!-- Left Column: Category List (Add, Rename, Reorder, Delete) -->
+      <aside aria-label="Portal categories" class="bg-surface rounded-card shadow-raised p-md flex flex-col gap-md">
+        <div class="flex items-center justify-between gap-sm">
+          <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Categories</h2>
+          <button id="add-cat-btn" type="button" aria-label="Add category" class="min-h-touch-min px-md py-xs rounded-button shadow-raised-sm bg-surface text-on-surface btn-tactile focus-ring inline-flex items-center gap-xs font-label text-label-sm cursor-pointer whitespace-nowrap">
+            <i data-lucide="plus" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
+            <span>Add</span>
+          </button>
+        </div>
+
+        <!-- Inline Add Category Row (toggled by Add button) -->
+        <form id="add-cat-form" class="hidden flex flex-col gap-xs">
+          <input id="new-cat-input" type="text" placeholder="New category name" aria-label="New category name" class="min-h-touch-min px-md py-xs bg-surface text-on-surface placeholder:text-on-surface-variant rounded-well shadow-pressed border-0 focus:ring-0 focus-ring font-body text-body-md">
+          <div class="flex items-center gap-xs">
+            <button type="submit" class="min-h-touch-min flex-1 px-sm py-xs rounded-button shadow-raised-sm bg-dark-bar text-on-dark-bar font-label text-label-sm cursor-pointer focus-ring">Save</button>
+            <button id="cancel-cat-btn" type="button" class="min-h-touch-min px-sm py-xs rounded-button shadow-raised-sm bg-surface text-on-surface-variant font-label text-label-sm cursor-pointer focus-ring">Cancel</button>
+          </div>
+        </form>
+
+        <ul id="category-list" class="flex flex-col gap-xs" role="listbox" aria-label="Filter by category">
+          <!-- Rendered by JS per portal -->
+        </ul>
+      </aside>
+
+      <!-- Main Area: Toolbar, Bulk Actions, and Item Table -->
+      <main class="min-w-0 flex flex-col gap-md">
+
+        <!-- Search, Filters & Primary "Add item" Action -->
+        <section aria-label="Catalog controls" class="flex flex-wrap items-center justify-between gap-md">
+          <div class="flex flex-wrap items-center gap-sm flex-1 min-w-0">
+            <label class="min-h-touch-min px-md bg-surface rounded-well shadow-pressed flex items-center gap-sm w-full sm:w-56 focus-within:outline focus-within:outline-2 focus-within:outline-primary focus-within:outline-offset-2">
+              <i data-lucide="search" class="w-4 h-4 text-on-surface-variant shrink-0" stroke-width="2" aria-hidden="true"></i>
+              <input id="item-search" type="search" placeholder="Search items or packs" aria-label="Search items or packs" class="w-full bg-transparent text-on-surface placeholder:text-on-surface-variant border-0 focus:ring-0 p-0 font-body text-body-md">
+            </label>
+
+            <select id="stock-filter" aria-label="Filter by stock status" class="min-h-touch-min px-md py-xs bg-surface text-on-surface rounded-well shadow-pressed border-0 focus:ring-0 focus-ring font-label text-label-sm cursor-pointer">
+              <option value="all">All stock</option>
+              <option value="in">In stock</option>
+              <option value="out">Out of stock</option>
+            </select>
+
+            <select id="vis-filter" aria-label="Filter by visibility" class="min-h-touch-min px-md py-xs bg-surface text-on-surface rounded-well shadow-pressed border-0 focus:ring-0 focus-ring font-label text-label-sm cursor-pointer">
+              <option value="all">All visibility</option>
+              <option value="visible">Visible</option>
+              <option value="hidden">Hidden</option>
+            </select>
+          </div>
+
+          <button id="add-item-btn" type="button" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="min-h-touch-min px-lg py-sm bg-primary text-on-primary rounded-button btn-primary-shadow btn-tactile btn-primary-tactile focus-ring inline-flex items-center gap-sm cursor-pointer whitespace-nowrap">
+            <i data-lucide="plus" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
+            <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Add item</span>
+          </button>
+        </section>
+
+        <!-- Bulk Actions Bar (shown when >= 1 item is selected) -->
+        <section id="bulk-bar" aria-label="Bulk actions" class="bg-surface-secondary rounded-well shadow-pressed px-md py-sm flex flex-wrap items-center justify-between gap-sm">
+          <div class="flex items-center gap-sm">
+            <span id="bulk-count" data-design-text-token="tabular-md" class="font-tabular text-tabular-md text-on-surface tabular-nums">1 selected</span>
+            <button id="clear-selection-btn" type="button" class="min-h-touch-min px-sm py-xs font-label text-label-sm text-on-surface-variant hover:text-on-surface focus-ring cursor-pointer">Clear</button>
+          </div>
+          <div class="flex flex-wrap items-center gap-xs">
+            <button id="bulk-hide-btn" type="button" class="min-h-touch-min px-md py-xs rounded-button shadow-raised-sm bg-surface text-on-surface btn-tactile focus-ring inline-flex items-center gap-xs font-label text-label-sm cursor-pointer whitespace-nowrap">
+              <i data-lucide="eye-off" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
+              <span>Hide</span>
+            </button>
+            <button id="bulk-price-btn" type="button" class="min-h-touch-min px-md py-xs rounded-button shadow-raised-sm bg-surface text-on-surface btn-tactile focus-ring inline-flex items-center gap-xs font-label text-label-sm cursor-pointer whitespace-nowrap">
+              <i data-lucide="indian-rupee" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
+              <span>Change price</span>
+            </button>
+            <button id="bulk-delete-btn" type="button" class="min-h-touch-min px-md py-xs rounded-button shadow-raised-sm bg-surface text-error btn-tactile focus-ring inline-flex items-center gap-xs font-label text-label-sm cursor-pointer whitespace-nowrap">
+              <i data-lucide="trash-2" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
+              <span>Delete</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Flat Item Table with Pressed Header Well and Thin Row Dividers -->
+        <section aria-label="Catalog items" class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-surface-secondary shadow-pressed">
+                <th scope="col" class="py-sm pl-sm pr-xs rounded-l-well w-9">
+                  <input id="select-all-cb" type="checkbox" aria-label="Select all items" class="w-4 h-4 rounded bg-surface border-on-surface-variant text-primary focus:ring-primary cursor-pointer">
+                </th>
+                <th scope="col" class="py-sm px-xs w-6 font-label text-label-sm text-on-surface-variant" aria-label="Reorder"></th>
+                <th scope="col" class="py-sm px-xs font-label text-label-sm text-on-surface-variant">Item</th>
+                <th scope="col" class="py-sm px-xs font-label text-label-sm text-on-surface-variant">Category</th>
+                <th scope="col" class="py-sm px-xs font-label text-label-sm text-on-surface-variant">Packs</th>
+                <th scope="col" class="py-sm px-xs font-label text-label-sm text-on-surface-variant whitespace-nowrap">Base price</th>
+                <th scope="col" class="py-sm px-xs font-label text-label-sm text-on-surface-variant">Stock</th>
+                <th scope="col" class="py-sm pr-sm pl-xs text-right rounded-r-well font-label text-label-sm text-on-surface-variant">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="catalog-tbody">
+              <!-- Rendered by JS per portal & filter -->
+            </tbody>
+          </table>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- Wide Right Floating Drawer: Add / Edit Item -->
+  <div id="item-drawer-backdrop" class="hidden fixed inset-0 bg-on-surface/25 z-40 flex justify-end p-md md:p-lg">
+    <aside role="dialog" aria-modal="true" aria-labelledby="item-drawer-title" class="w-full max-w-2xl bg-surface rounded-card shadow-floating p-lg md:p-xl flex flex-col justify-between gap-lg overflow-y-auto">
+      <div class="flex flex-col gap-lg">
+        <header class="flex items-center justify-between gap-md">
+          <div class="flex items-center gap-sm">
+            <h2 id="item-drawer-title" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Add item</h2>
+            <span id="drawer-portal-chip" class="px-sm py-xs rounded-pill bg-marigold-tint text-on-marigold-tint font-label text-label-sm whitespace-nowrap">Home</span>
+          </div>
+          <button id="close-item-drawer" type="button" aria-label="Close item drawer" class="min-h-touch-min min-w-touch-min bg-surface text-on-surface rounded-button shadow-raised-sm btn-tactile focus-ring inline-flex items-center justify-center cursor-pointer">
+            <i data-lucide="x" class="w-5 h-5" stroke-width="2" aria-hidden="true"></i>
+          </button>
+        </header>
+
+        <!-- Image Upload with Preview, Replace & Remove -->
+        <div class="flex flex-wrap items-center gap-md">
+          <div id="drawer-img-well" class="w-24 h-24 rounded-well shadow-pressed bg-surface-secondary p-xs shrink-0 flex items-center justify-center overflow-hidden">
+            <img id="drawer-img-preview" src="../../images/prod_marigold.jpg" alt="Item preview" class="w-full h-full object-cover rounded-well">
+            <i id="drawer-img-empty" data-lucide="image" class="hidden w-8 h-8 text-on-surface-variant" stroke-width="2" aria-hidden="true"></i>
+          </div>
+          <div class="flex flex-col gap-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">Product photo</span>
+            <div class="flex flex-wrap items-center gap-xs">
+              <label class="min-h-touch-min px-md py-xs rounded-button shadow-raised-sm bg-surface text-on-surface btn-tactile focus-within:outline focus-within:outline-2 focus-within:outline-primary inline-flex items-center gap-xs font-label text-label-sm cursor-pointer">
+                <i data-lucide="upload" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
+                <span>Replace</span>
+                <input id="drawer-img-input" type="file" accept="image/*" class="sr-only">
+              </label>
+              <button id="drawer-img-remove" type="button" class="min-h-touch-min px-md py-xs rounded-button shadow-raised-sm bg-surface text-error btn-tactile focus-ring inline-flex items-center gap-xs font-label text-label-sm cursor-pointer">
+                <i data-lucide="trash-2" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
+                <span>Remove</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Name & Category -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-md">
+          <label class="flex flex-col gap-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">Item name</span>
+            <input id="drawer-name" type="text" placeholder="e.g., Gendu Marigold" class="min-h-touch-min px-md py-sm bg-surface text-on-surface placeholder:text-on-surface-variant rounded-well shadow-pressed border-0 focus:ring-0 focus-ring font-body text-body-md">
+            <span id="drawer-name-error" class="hidden font-label text-label-sm text-error">Item name is required.</span>
+          </label>
+
+          <label class="flex flex-col gap-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">Category</span>
+            <select id="drawer-category" class="min-h-touch-min px-md py-sm bg-surface text-on-surface rounded-well shadow-pressed border-0 focus:ring-0 focus-ring font-body text-body-md"></select>
+          </label>
+        </div>
+
+        <!-- Description -->
+        <label class="flex flex-col gap-xs">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">Description</span>
+          <textarea id="drawer-desc" rows="2" placeholder="Fresh morning harvest, packed in breathable paper." class="px-md py-sm bg-surface text-on-surface placeholder:text-on-surface-variant rounded-well shadow-pressed border-0 focus:ring-0 focus-ring font-body text-body-md"></textarea>
+        </label>
+
+        <!-- Repeatable Pack Variants with Price -->
+        <div class="flex flex-col gap-sm">
+          <div class="flex items-center justify-between gap-sm">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">Pack variants &amp; prices</span>
+            <button id="add-pack-btn" type="button" class="min-h-touch-min px-md py-xs rounded-button shadow-raised-sm bg-surface text-on-surface btn-tactile focus-ring inline-flex items-center gap-xs font-label text-label-sm cursor-pointer">
+              <i data-lucide="plus" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
+              <span>Add pack</span>
+            </button>
+          </div>
+          <div id="pack-rows" class="flex flex-col gap-xs">
+            <!-- Rendered by JS -->
+          </div>
+          <span id="drawer-packs-error" class="hidden font-label text-label-sm text-error">Add at least one pack with a valid price.</span>
+        </div>
+
+        <!-- Stock Status & Visibility -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-md">
+          <div class="flex flex-col gap-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">Stock status</span>
+            <div class="p-xs rounded-pill shadow-pressed bg-surface-secondary inline-flex items-center gap-xs">
+              <button type="button" data-stock="in" class="drawer-stock-btn flex-1 min-h-touch-min px-md py-xs rounded-pill shadow-raised-sm bg-surface text-on-surface font-label text-label-sm focus-ring cursor-pointer">In stock</button>
+              <button type="button" data-stock="out" class="drawer-stock-btn flex-1 min-h-touch-min px-md py-xs rounded-pill bg-transparent text-on-surface-variant font-label text-label-sm focus-ring cursor-pointer">Out of stock</button>
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">Visibility</span>
+            <div class="p-xs rounded-pill shadow-pressed bg-surface-secondary inline-flex items-center gap-xs">
+              <button type="button" data-vis="visible" class="drawer-vis-btn flex-1 min-h-touch-min px-md py-xs rounded-pill shadow-raised-sm bg-surface text-on-surface font-label text-label-sm focus-ring cursor-pointer">Visible</button>
+              <button type="button" data-vis="hidden" class="drawer-vis-btn flex-1 min-h-touch-min px-md py-xs rounded-pill bg-transparent text-on-surface-variant font-label text-label-sm focus-ring cursor-pointer">Hidden</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Drawer Footer: Copy to another portal + Save -->
+      <footer class="flex flex-wrap items-center justify-between gap-sm pt-md row-divider border-b-0 border-t border-shadow-dark">
+        <button id="drawer-copy-portal-btn" type="button" class="min-h-touch-min px-md py-sm rounded-button shadow-raised-sm bg-surface text-on-surface btn-tactile focus-ring inline-flex items-center gap-xs font-label text-label-sm cursor-pointer">
+          <i data-lucide="copy" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
+          <span>Copy to another portal</span>
+        </button>
+
+        <div class="flex items-center gap-sm ml-auto">
+          <button id="cancel-item-drawer" type="button" class="min-h-touch-min px-md py-sm rounded-button shadow-raised-sm bg-surface text-on-surface-variant btn-tactile focus-ring font-tabular text-tabular-md cursor-pointer">Cancel</button>
+          <button id="save-item-btn" type="button" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="min-h-touch-min px-xl py-sm bg-primary text-on-primary rounded-button btn-primary-shadow btn-tactile btn-primary-tactile focus-ring inline-flex items-center justify-center gap-sm cursor-pointer">
+            <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Save item</span>
+          </button>
+        </div>
+      </footer>
+    </aside>
+  </div>
+
+  <!-- Copy to Another Portal Dialog -->
+  <div id="copy-dialog-backdrop" class="hidden fixed inset-0 bg-on-surface/25 z-50 flex items-center justify-center p-md">
+    <div role="dialog" aria-modal="true" aria-labelledby="copy-dialog-title" class="w-full max-w-md bg-surface rounded-card shadow-floating p-lg flex flex-col gap-md">
+      <div class="flex items-center justify-between gap-sm">
+        <h3 id="copy-dialog-title" data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Copy to another portal</h3>
+        <button id="close-copy-dialog" type="button" aria-label="Close copy dialog" class="min-h-touch-min min-w-touch-min bg-surface text-on-surface rounded-button shadow-raised-sm focus-ring inline-flex items-center justify-center cursor-pointer">
+          <i data-lucide="x" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
+        </button>
+      </div>
+      <p id="copy-item-label" data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Duplicate item with its own portal price.</p>
+      <label class="flex flex-col gap-xs">
+        <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">Target portal</span>
+        <select id="copy-target-portal" class="min-h-touch-min px-md py-sm bg-surface text-on-surface rounded-well shadow-pressed border-0 focus:ring-0 focus-ring font-body text-body-md">
+          <option value="hotel">Hotel &amp; Canteen</option>
+          <option value="custom">Custom</option>
+          <option value="home">Home</option>
+        </select>
+      </label>
+      <label class="flex flex-col gap-xs">
+        <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">New portal base price (₹)</span>
+        <input id="copy-new-price" type="number" min="1" value="1150" class="min-h-touch-min px-md py-sm bg-surface text-on-surface rounded-well shadow-pressed border-0 focus:ring-0 focus-ring font-tabular text-tabular-md tabular-nums">
+      </label>
+      <div class="flex items-center justify-end gap-sm pt-xs">
+        <button id="cancel-copy-dialog" type="button" class="min-h-touch-min px-md py-sm rounded-button shadow-raised-sm bg-surface text-on-surface-variant font-tabular text-tabular-md cursor-pointer focus-ring">Cancel</button>
+        <button id="confirm-copy-dialog" type="button" class="min-h-touch-min px-lg py-sm rounded-button btn-primary-shadow bg-primary text-on-primary font-tabular text-tabular-md cursor-pointer focus-ring">Duplicate item</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bulk Change Price Dialog -->
+  <div id="price-dialog-backdrop" class="hidden fixed inset-0 bg-on-surface/25 z-50 flex items-center justify-center p-md">
+    <div role="dialog" aria-modal="true" aria-labelledby="price-dialog-title" class="w-full max-w-sm bg-surface rounded-card shadow-floating p-lg flex flex-col gap-md">
+      <h3 id="price-dialog-title" data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Bulk change price</h3>
+      <label class="flex flex-col gap-xs">
+        <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">Adjust base price by (₹)</span>
+        <input id="bulk-price-delta" type="number" value="10" class="min-h-touch-min px-md py-sm bg-surface text-on-surface rounded-well shadow-pressed border-0 focus:ring-0 focus-ring font-tabular text-tabular-md tabular-nums">
+      </label>
+      <div class="flex items-center justify-end gap-sm">
+        <button id="cancel-price-dialog" type="button" class="min-h-touch-min px-md py-sm rounded-button shadow-raised-sm bg-surface text-on-surface-variant font-tabular text-tabular-md cursor-pointer focus-ring">Cancel</button>
+        <button id="confirm-price-dialog" type="button" class="min-h-touch-min px-lg py-sm rounded-button btn-primary-shadow bg-primary text-on-primary font-tabular text-tabular-md cursor-pointer focus-ring">Apply price</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Delete Confirmation Dialog -->
+  <div id="delete-dialog-backdrop" class="hidden fixed inset-0 bg-on-surface/25 z-50 flex items-center justify-center p-md">
+    <div role="dialog" aria-modal="true" aria-labelledby="delete-dialog-title" class="w-full max-w-sm bg-surface rounded-card shadow-floating p-lg flex flex-col gap-md">
+      <div class="flex items-center gap-sm">
+        <i data-lucide="alert-triangle" class="w-5 h-5 text-error shrink-0" stroke-width="2" aria-hidden="true"></i>
+        <h3 id="delete-dialog-title" data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Delete item?</h3>
+      </div>
+      <p id="delete-dialog-desc" data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">This removes the item from the draft catalog until you publish or discard.</p>
+      <div class="flex items-center justify-end gap-sm">
+        <button id="cancel-delete-dialog" type="button" class="min-h-touch-min px-md py-sm rounded-button shadow-raised-sm bg-surface text-on-surface font-tabular text-tabular-md cursor-pointer focus-ring">Cancel</button>
+        <button id="confirm-delete-dialog" type="button" class="min-h-touch-min px-lg py-sm rounded-button shadow-raised-sm bg-error text-on-error font-tabular text-tabular-md cursor-pointer focus-ring">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Saved Toast -->
+  <div id="saved-toast" role="status" aria-live="polite" class="hidden fixed bottom-lg right-lg z-50 bg-dark-bar text-on-dark-bar rounded-pill shadow-floating px-lg py-sm flex items-center gap-sm">
+    <i data-lucide="check" class="w-4 h-4 text-on-dark-bar shrink-0" stroke-width="2" aria-hidden="true"></i>
+    <span id="saved-toast-text" data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Saved to draft catalog</span>
+  </div>
+
+  <script data-stitch-original-script="1121a407b16015c6===../../images/prod_marigold.jpg|||199002bfd70a3308===../../images/prod_jasmine.jpg|||2bc193c62b179847===../../images/prod_tomato.jpg|||331758f3318a7a99===../../images/prod_banana.jpg|||7eee0b00b56d620d===../../images/prod_camphor.jpg|||19799ef20797cbd2===../../images/prod_onion.jpg|||d3e085d2117ea0f6===../../images/prod_potato.jpg|||2bc193c62b179847===../../images/prod_tomato.jpg|||331758f3318a7a99===../../images/prod_banana.jpg|||cf8eeb5172259c45===../../images/prod_rice_flowers.jpg|||1121a407b16015c6===../../images/prod_marigold.jpg|||199002bfd70a3308===../../images/prod_jasmine.jpg|||7eee0b00b56d620d===../../images/prod_camphor.jpg|||1121a407b16015c6===../../images/prod_marigold.jpg|||1121a407b16015c6===../../images/prod_marigold.jpg|||1121a407b16015c6===../../images/prod_marigold.jpg|||1121a407b16015c6===../../images/prod_marigold.jpg">
+    (function () {
+      const portalMeta = {
+        home: { label: 'Home catalog', chip: 'Home', badgeClass: 'bg-marigold-tint text-on-marigold-tint' },
+        hotel: { label: 'Hotel & Canteen catalog', chip: 'Hotel & Canteen', badgeClass: 'bg-leaf-tint text-on-leaf-tint' },
+        custom: { label: 'Custom catalog', chip: 'Custom', badgeClass: 'bg-sand-tint text-on-sand-tint' }
+      };
+
+      const catalogData = {
+        home: {
+          categories: ['Flowers', 'Vegetables', 'Fruits', 'Pooja essentials'],
+          items: [
+            { id: 'h1', name: 'Gendu Marigold', category: 'Flowers', img: '../../images/prod_marigold.jpg', desc: 'Fresh morning harvest orange marigold.', packs: [{ label: '250 g', price: 35 }, { label: '500 g', price: 65 }, { label: '1 kg', price: 120 }, { label: '2 kg', price: 230 }], stock: 'in', vis: 'visible' },
+            { id: 'h2', name: 'Madurai Malli Jasmine String', category: 'Flowers', img: '../../images/prod_jasmine.jpg', desc: 'Hand-tied fragrant jasmine string.', packs: [{ label: '1 m String', price: 120 }, { label: '3 m String', price: 340 }], stock: 'in', vis: 'visible' },
+            { id: 'h3', name: 'Nati Tomato', category: 'Vegetables', img: '../../images/prod_tomato.jpg', desc: 'Farm-fresh local nati tomatoes.', packs: [{ label: '500 g', price: 26 }, { label: '1 kg', price: 48 }, { label: '2 kg', price: 92 }], stock: 'in', vis: 'visible' },
+            { id: 'h4', name: 'Yelakki Banana', category: 'Fruits', img: '../../images/prod_banana.jpg', desc: 'Sweet small-bunch Yelakki bananas.', packs: [{ label: 'Bunch', price: 88 }, { label: '1 kg', price: 95 }], stock: 'in', vis: 'visible' },
+            { id: 'h5', name: 'Bhimseni Camphor', category: 'Pooja essentials', img: '../../images/prod_camphor.jpg', desc: 'Pure crystal camphor for daily aarti.', packs: [{ label: '100 g', price: 145 }, { label: '250 g', price: 330 }], stock: 'out', vis: 'visible' }
+          ]
+        },
+        hotel: {
+          categories: ['Kitchen Vegetables', 'Bulk Flowers', 'Bulk Fruits'],
+          items: [
+            { id: 'hc1', name: 'Nashik Red Onion', category: 'Kitchen Vegetables', img: '../../images/prod_onion.jpg', desc: 'Graded dry red onions for commercial kitchens.', packs: [{ label: '25 kg bag', price: 1150 }, { label: '30 kg bag', price: 1350 }], stock: 'in', vis: 'visible' },
+            { id: 'hc2', name: 'Agra Potato', category: 'Kitchen Vegetables', img: '../../images/prod_potato.jpg', desc: 'Washed medium-large cooking potatoes.', packs: [{ label: '25 kg bag', price: 980 }, { label: '30 kg bag', price: 1140 }], stock: 'in', vis: 'visible' },
+            { id: 'hc3', name: 'Nati Tomato Crate', category: 'Kitchen Vegetables', img: '../../images/prod_tomato.jpg', desc: '25 kg vented crate for kitchen prep.', packs: [{ label: 'Bulk crate', price: 1080 }], stock: 'in', vis: 'visible' },
+            { id: 'hc4', name: 'Banana Bunches', category: 'Bulk Fruits', img: '../../images/prod_banana.jpg', desc: '10-dozen ripening-graded bunches.', packs: [{ label: 'Bulk crate', price: 1450 }], stock: 'in', vis: 'visible' },
+            { id: 'hc5', name: 'Rice Flowers', category: 'Bulk Flowers', img: '../../images/prod_rice_flowers.jpg', desc: 'Fresh temple & reception decor blooms.', packs: [{ label: 'Bulk crate', price: 920 }], stock: 'in', vis: 'hidden' }
+          ]
+        },
+        custom: {
+          categories: ['Event Garlands', 'Bulk Pooja Kits', 'Produce Hampers'],
+          items: [
+            { id: 'c1', name: 'Gendu Marigold Garland (2m)', category: 'Event Garlands', img: '../../images/prod_marigold.jpg', desc: 'Thick 2-meter event garlands made to order.', packs: [{ label: '10 pcs', price: 2200 }, { label: '25 pcs', price: 5200 }], stock: 'in', vis: 'visible' },
+            { id: 'c2', name: 'Madurai Jasmine String (Bulk)', category: 'Event Garlands', img: '../../images/prod_jasmine.jpg', desc: 'Event-grade fresh jasmine strands.', packs: [{ label: '20 m', price: 2100 }, { label: '40 m', price: 3900 }], stock: 'in', vis: 'visible' },
+            { id: 'c3', name: 'Bhimseni Camphor Bulk Pack', category: 'Bulk Pooja Kits', img: '../../images/prod_camphor.jpg', desc: 'Temple & festival camphor tins.', packs: [{ label: '1 kg', price: 1320 }, { label: '3 kg', price: 3750 }], stock: 'in', vis: 'visible' }
+          ]
+        }
+      };
+
+      let currentPortal = 'home';
+      let activeCategory = 'all';
+      let unpublishedCount = 4;
+      let selectedIds = new Set(['h1']);
+      let editingItemId = null;
+      let drawerStock = 'in';
+      let drawerVis = 'visible';
+      let drawerImgSrc = '../../images/prod_marigold.jpg';
+      let drawerPacks = [];
+      let copySourceItem = null;
+      let pendingDelete = null;
+      let draggedItemId = null;
+
+      const portalTabs = document.querySelectorAll('.portal-tab');
+      const portalBadge = document.getElementById('portal-badge');
+      const categoryList = document.getElementById('category-list');
+      const tbody = document.getElementById('catalog-tbody');
+      const searchInput = document.getElementById('item-search');
+      const stockFilter = document.getElementById('stock-filter');
+      const visFilter = document.getElementById('vis-filter');
+      const bulkBar = document.getElementById('bulk-bar');
+      const bulkCount = document.getElementById('bulk-count');
+      const selectAllCb = document.getElementById('select-all-cb');
+      const unpublishedBanner = document.getElementById('unpublished-banner');
+      const unpublishedText = document.getElementById('unpublished-text');
+
+      function showToast(msg) {
+        const toast = document.getElementById('saved-toast');
+        document.getElementById('saved-toast-text').textContent = msg;
+        toast.classList.remove('hidden');
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => toast.classList.add('hidden'), 2600);
+      }
+
+      function markUnpublished(delta = 1) {
+        unpublishedCount += delta;
+        unpublishedText.textContent = 'Unpublished changes: ' + unpublishedCount;
+        unpublishedBanner.classList.remove('hidden');
+      }
+
+      function renderCategories() {
+        const cats = catalogData[currentPortal].categories;
+        const items = catalogData[currentPortal].items;
+        let html = `
+          <li>
+            <button type="button" data-cat="all" class="cat-filter-btn w-full min-h-touch-min px-md py-xs rounded-button flex items-center justify-between gap-xs text-left focus-ring cursor-pointer ${activeCategory === 'all' ? 'shadow-pressed bg-surface-secondary text-on-surface' : 'bg-surface text-on-surface-variant hover:text-on-surface'}">
+              <span class="font-tabular text-tabular-md">All items</span>
+              <span class="font-label text-label-sm tabular-nums">${items.length}</span>
+            </button>
+          </li>
+        `;
+        cats.forEach((cat, idx) => {
+          const count = items.filter(i => i.category === cat).length;
+          const isActive = activeCategory === cat;
+          html += `
+            <li class="flex items-center gap-xs">
+              <button type="button" data-cat="${cat}" class="cat-filter-btn flex-1 min-w-0 min-h-touch-min px-md py-xs rounded-button flex items-center justify-between gap-xs text-left focus-ring cursor-pointer ${isActive ? 'shadow-pressed bg-surface-secondary text-on-surface' : 'bg-surface text-on-surface-variant hover:text-on-surface'}">
+                <span class="font-body text-body-md truncate">${cat}</span>
+                <span class="font-label text-label-sm tabular-nums shrink-0">${count}</span>
+              </button>
+              <div class="flex items-center shrink-0">
+                <button type="button" data-cat-up="${idx}" aria-label="Move ${cat} up" class="min-h-touch-min px-xs text-on-surface-variant hover:text-on-surface focus-ring cursor-pointer"><i data-lucide="chevron-up" class="w-4 h-4" stroke-width="2"></i></button>
+                <button type="button" data-cat-rename="${idx}" aria-label="Rename ${cat}" class="min-h-touch-min px-xs text-on-surface-variant hover:text-on-surface focus-ring cursor-pointer"><i data-lucide="pencil" class="w-3.5 h-3.5" stroke-width="2"></i></button>
+                <button type="button" data-cat-del="${idx}" aria-label="Delete ${cat}" class="min-h-touch-min px-xs text-on-surface-variant hover:text-error focus-ring cursor-pointer"><i data-lucide="trash-2" class="w-3.5 h-3.5" stroke-width="2"></i></button>
+              </div>
+            </li>
+          `;
+        });
+        categoryList.innerHTML = html;
+        if (window.lucide) lucide.createIcons();
+      }
+
+      function renderItems() {
+        const q = searchInput.value.trim().toLowerCase();
+        const sf = stockFilter.value;
+        const vf = visFilter.value;
+        const items = catalogData[currentPortal].items.filter(item => {
+          if (activeCategory !== 'all' && item.category !== activeCategory) return false;
+          if (sf !== 'all' && item.stock !== sf) return false;
+          if (vf !== 'all' && item.vis !== vf) return false;
+          if (q) {
+            const hay = (item.name + ' ' + item.category + ' ' + item.packs.map(p => p.label).join(' ')).toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+
+        if (!items.length) {
+          tbody.innerHTML = `<tr><td colspan="8" class="py-xl text-center font-body text-body-md text-on-surface-variant">No items match these filters in ${portalMeta[currentPortal].chip}.</td></tr>`;
+          updateBulkBar();
+          return;
+        }
+
+        tbody.innerHTML = items.map(item => {
+          const checked = selectedIds.has(item.id) ? 'checked' : '';
+          const basePrice = item.packs[0] ? item.packs[0].price : 0;
+          const packSummary = item.packs.map(p => p.label).join(', ');
+          const inStock = item.stock === 'in';
+          const isHidden = item.vis === 'hidden';
+          return `
+            <tr draggable="true" data-item-id="${item.id}" class="catalog-row row-divider hover:bg-surface-secondary/70 transition-colors">
+              <td class="py-sm pl-sm pr-xs">
+                <input type="checkbox" data-select-id="${item.id}" ${checked} aria-label="Select ${item.name}" class="row-cb w-4 h-4 rounded bg-surface border-on-surface-variant text-primary focus:ring-primary cursor-pointer">
+              </td>
+              <td class="py-sm px-xs text-on-surface-variant cursor-grab" title="Drag to reorder">
+                <i data-lucide="grip-vertical" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
+              </td>
+              <td class="py-sm px-xs">
+                <div class="flex items-center gap-sm">
+                  <div class="w-10 h-10 rounded-well shadow-pressed bg-surface-secondary p-xs shrink-0 overflow-hidden">
+                    <img src="${item.img}" alt="${item.name}" class="w-full h-full object-cover rounded-lg">
+                  </div>
+                  <div class="flex flex-col min-w-0">
+                    <span class="font-title text-body-md text-on-surface">${item.name}</span>
+                    ${isHidden ? '<span class="font-label text-label-sm text-on-surface-variant">Hidden</span>' : ''}
+                  </div>
+                </div>
+              </td>
+              <td class="py-sm px-xs font-body text-body-md text-on-surface-variant whitespace-nowrap">${item.category}</td>
+              <td class="py-sm px-xs font-label text-label-sm text-on-surface-variant">${packSummary}</td>
+              <td class="py-sm px-xs font-tabular text-tabular-md text-on-surface tabular-nums whitespace-nowrap">₹${basePrice.toLocaleString('en-IN')}</td>
+              <td class="py-sm px-xs">
+                <button type="button" data-toggle-stock="${item.id}" class="min-h-touch-min px-sm py-xs rounded-pill shadow-raised-sm bg-surface text-on-surface btn-tactile focus-ring inline-flex items-center gap-xs font-label text-label-sm cursor-pointer whitespace-nowrap">
+                  <span class="w-2 h-2 rounded-full ${inStock ? 'bg-success' : 'bg-error'}" aria-hidden="true"></span>
+                  <span>${inStock ? 'In stock' : 'Out of stock'}</span>
+                </button>
+              </td>
+              <td class="py-sm pr-sm pl-xs text-right">
+                <div class="inline-flex items-center justify-end gap-xs">
+                  <button type="button" data-edit-id="${item.id}" aria-label="Edit ${item.name}" title="Edit item" class="min-h-touch-min min-w-touch-min rounded-button shadow-raised-sm bg-surface text-on-surface btn-tactile focus-ring inline-flex items-center justify-center cursor-pointer">
+                    <i data-lucide="pencil" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
+                  </button>
+                  <button type="button" data-copy-id="${item.id}" aria-label="Copy ${item.name} to another portal" title="Copy to another portal" class="min-h-touch-min min-w-touch-min rounded-button shadow-raised-sm bg-surface text-on-surface btn-tactile focus-ring inline-flex items-center justify-center cursor-pointer">
+                    <i data-lucide="copy" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
+                  </button>
+                  <button type="button" data-del-id="${item.id}" aria-label="Delete ${item.name}" title="Delete item" class="min-h-touch-min min-w-touch-min rounded-button shadow-raised-sm bg-surface text-error btn-tactile focus-ring inline-flex items-center justify-center cursor-pointer">
+                    <i data-lucide="trash-2" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join('');
+
+        if (window.lucide) lucide.createIcons();
+        updateBulkBar();
+      }
+
+      function updateBulkBar() {
+        const count = selectedIds.size;
+        if (count > 0) {
+          bulkBar.classList.remove('hidden');
+          bulkCount.textContent = count + ' selected';
+        } else {
+          bulkBar.classList.add('hidden');
+        }
+      }
+
+      function renderDrawerPacks() {
+        const container = document.getElementById('pack-rows');
+        container.innerHTML = drawerPacks.map((p, idx) => `
+          <div class="grid grid-cols-[1fr_120px_auto] gap-sm items-center">
+            <input type="text" data-pack-label="${idx}" value="${p.label}" placeholder="Pack (e.g., 500 g)" aria-label="Pack variant label" class="min-h-touch-min px-md py-xs bg-surface text-on-surface rounded-well shadow-pressed border-0 focus:ring-0 focus-ring font-body text-body-md">
+            <input type="number" min="1" data-pack-price="${idx}" value="${p.price}" placeholder="₹ Price" aria-label="Pack variant price" class="min-h-touch-min px-md py-xs bg-surface text-on-surface rounded-well shadow-pressed border-0 focus:ring-0 focus-ring font-tabular text-tabular-md tabular-nums">
+            <button type="button" data-remove-pack="${idx}" aria-label="Remove pack" class="min-h-touch-min min-w-touch-min rounded-button shadow-raised-sm bg-surface text-error focus-ring inline-flex items-center justify-center cursor-pointer">
+              <i data-lucide="trash-2" class="w-4 h-4" stroke-width="2"></i>
+            </button>
+          </div>
+        `).join('');
+        if (window.lucide) lucide.createIcons();
+      }
+
+      function syncDrawerToggles() {
+        document.querySelectorAll('.drawer-stock-btn').forEach(b => {
+          const active = b.dataset.stock === drawerStock;
+          b.classList.toggle('shadow-raised-sm', active);
+          b.classList.toggle('bg-surface', active);
+          b.classList.toggle('text-on-surface', active);
+          b.classList.toggle('bg-transparent', !active);
+          b.classList.toggle('text-on-surface-variant', !active);
+        });
+        document.querySelectorAll('.drawer-vis-btn').forEach(b => {
+          const active = b.dataset.vis === drawerVis;
+          b.classList.toggle('shadow-raised-sm', active);
+          b.classList.toggle('bg-surface', active);
+          b.classList.toggle('text-on-surface', active);
+          b.classList.toggle('bg-transparent', !active);
+          b.classList.toggle('text-on-surface-variant', !active);
+        });
+      }
+
+      function syncDrawerImage() {
+        const img = document.getElementById('drawer-img-preview');
+        const empty = document.getElementById('drawer-img-empty');
+        if (drawerImgSrc) {
+          img.src = drawerImgSrc;
+          img.classList.remove('hidden');
+          empty.classList.add('hidden');
+        } else {
+          img.classList.add('hidden');
+          empty.classList.remove('hidden');
+        }
+      }
+
+      function openItemDrawer(item = null) {
+        editingItemId = item ? item.id : null;
+        document.getElementById('item-drawer-title').textContent = item ? 'Edit item' : 'Add item';
+        const chip = document.getElementById('drawer-portal-chip');
+        chip.textContent = portalMeta[currentPortal].chip;
+        chip.className = 'px-sm py-xs rounded-pill font-label text-label-sm whitespace-nowrap ' + portalMeta[currentPortal].badgeClass;
+
+        const catSelect = document.getElementById('drawer-category');
+        catSelect.innerHTML = catalogData[currentPortal].categories.map(c => `<option value="${c}">${c}</option>`).join('');
+
+        document.getElementById('drawer-name').value = item ? item.name : '';
+        document.getElementById('drawer-desc').value = item ? item.desc : '';
+        catSelect.value = item ? item.category : catalogData[currentPortal].categories[0];
+        drawerImgSrc = item ? item.img : '../../images/prod_marigold.jpg';
+        drawerPacks = item ? item.packs.map(p => ({ ...p })) : [{ label: '500 g', price: 65 }];
+        drawerStock = item ? item.stock : 'in';
+        drawerVis = item ? item.vis : 'visible';
+
+        document.getElementById('drawer-name-error').classList.add('hidden');
+        document.getElementById('drawer-packs-error').classList.add('hidden');
+
+        syncDrawerImage();
+        renderDrawerPacks();
+        syncDrawerToggles();
+        document.getElementById('item-drawer-backdrop').classList.remove('hidden');
+      }
+
+      function openCopyDialog(item) {
+        copySourceItem = item;
+        document.getElementById('copy-item-label').textContent = 'Duplicate "' + item.name + '" into another portal with its own base price.';
+        const select = document.getElementById('copy-target-portal');
+        const options = ['home', 'hotel', 'custom'].filter(p => p !== currentPortal);
+        select.innerHTML = options.map(p => `<option value="${p}">${portalMeta[p].chip}</option>`).join('');
+        document.getElementById('copy-new-price').value = item.packs[0] ? item.packs[0].price : 100;
+        document.getElementById('copy-dialog-backdrop').classList.remove('hidden');
+      }
+
+      // Portal Switching
+      portalTabs.forEach(tab => {
+        tab.addEventListener('click', () => {
+          currentPortal = tab.dataset.portal;
+          activeCategory = 'all';
+          selectedIds.clear();
+          portalTabs.forEach(t => {
+            const active = t.dataset.portal === currentPortal;
+            t.classList.toggle('shadow-raised-sm', active);
+            t.classList.toggle('bg-surface', active);
+            t.classList.toggle('text-on-surface', active);
+            t.classList.toggle('bg-transparent', !active);
+            t.classList.toggle('text-on-surface-variant', !active);
+          });
+          portalBadge.textContent = portalMeta[currentPortal].label;
+          portalBadge.className = 'inline-flex items-center gap-xs px-md py-xs rounded-pill font-label text-label-sm whitespace-nowrap ' + portalMeta[currentPortal].badgeClass;
+          renderCategories();
+          renderItems();
+        });
+      });
+
+      // Category Actions
+      categoryList.addEventListener('click', e => {
+        const filterBtn = e.target.closest('[data-cat]');
+        if (filterBtn) {
+          activeCategory = filterBtn.dataset.cat;
+          renderCategories();
+          renderItems();
+          return;
+        }
+        const upBtn = e.target.closest('[data-cat-up]');
+        if (upBtn) {
+          const i = Number(upBtn.dataset.catUp);
+          const cats = catalogData[currentPortal].categories;
+          if (i > 0) {
+            [cats[i - 1], cats[i]] = [cats[i], cats[i - 1]];
+            markUnpublished();
+            renderCategories();
+            showToast('Category reordered');
+          }
+          return;
+        }
+        const renBtn = e.target.closest('[data-cat-rename]');
+        if (renBtn) {
+          const i = Number(renBtn.dataset.catRename);
+          const cats = catalogData[currentPortal].categories;
+          const oldName = cats[i];
+          const nextName = prompt('Rename category:', oldName);
+          if (nextName && nextName.trim()) {
+            cats[i] = nextName.trim();
+            catalogData[currentPortal].items.forEach(it => { if (it.category === oldName) it.category = nextName.trim(); });
+            if (activeCategory === oldName) activeCategory = nextName.trim();
+            markUnpublished();
+            renderCategories();
+            renderItems();
+            showToast('Category renamed');
+          }
+          return;
+        }
+        const delBtn = e.target.closest('[data-cat-del]');
+        if (delBtn) {
+          const i = Number(delBtn.dataset.catDel);
+          const catName = catalogData[currentPortal].categories[i];
+          pendingDelete = { type: 'category', index: i, label: catName };
+          document.getElementById('delete-dialog-title').textContent = 'Delete "' + catName + '"?';
+          document.getElementById('delete-dialog-desc').textContent = 'Items in this category will remain in the catalog under the first remaining category.';
+          document.getElementById('delete-dialog-backdrop').classList.remove('hidden');
+        }
+      });
+
+      document.getElementById('add-cat-btn').addEventListener('click', () => {
+        document.getElementById('add-cat-form').classList.remove('hidden');
+        document.getElementById('new-cat-input').focus();
+      });
+      document.getElementById('cancel-cat-btn').addEventListener('click', () => {
+        document.getElementById('add-cat-form').classList.add('hidden');
+      });
+      document.getElementById('add-cat-form').addEventListener('submit', e => {
+        e.preventDefault();
+        const val = document.getElementById('new-cat-input').value.trim();
+        if (!val) return;
+        catalogData[currentPortal].categories.push(val);
+        document.getElementById('new-cat-input').value = '';
+        document.getElementById('add-cat-form').classList.add('hidden');
+        markUnpublished();
+        renderCategories();
+        showToast('Category added');
+      });
+
+      // Table Events (Select, Stock Toggle, Edit, Copy, Delete, Drag Reorder)
+      tbody.addEventListener('change', e => {
+        if (e.target.matches('[data-select-id]')) {
+          const id = e.target.dataset.selectId;
+          if (e.target.checked) selectedIds.add(id);
+          else selectedIds.delete(id);
+          updateBulkBar();
+        }
+      });
+
+      tbody.addEventListener('click', e => {
+        const stockBtn = e.target.closest('[data-toggle-stock]');
+        if (stockBtn) {
+          const item = catalogData[currentPortal].items.find(i => i.id === stockBtn.dataset.toggleStock);
+          if (item) {
+            item.stock = item.stock === 'in' ? 'out' : 'in';
+            markUnpublished();
+            renderItems();
+            showToast(item.name + ' marked ' + (item.stock === 'in' ? 'In stock' : 'Out of stock'));
+          }
+          return;
+        }
+        const editBtn = e.target.closest('[data-edit-id]');
+        if (editBtn) {
+          const item = catalogData[currentPortal].items.find(i => i.id === editBtn.dataset.editId);
+          if (item) openItemDrawer(item);
+          return;
+        }
+        const copyBtn = e.target.closest('[data-copy-id]');
+        if (copyBtn) {
+          const item = catalogData[currentPortal].items.find(i => i.id === copyBtn.dataset.copyId);
+          if (item) openCopyDialog(item);
+          return;
+        }
+        const delBtn = e.target.closest('[data-del-id]');
+        if (delBtn) {
+          const item = catalogData[currentPortal].items.find(i => i.id === delBtn.dataset.delId);
+          if (item) {
+            pendingDelete = { type: 'item', id: item.id };
+            document.getElementById('delete-dialog-title').textContent = 'Delete "' + item.name + '"?';
+            document.getElementById('delete-dialog-desc').textContent = 'This removes the item from the draft catalog until you publish or discard.';
+            document.getElementById('delete-dialog-backdrop').classList.remove('hidden');
+          }
+        }
+      });
+
+      tbody.addEventListener('dragstart', e => {
+        const row = e.target.closest('.catalog-row');
+        if (row) draggedItemId = row.dataset.itemId;
+      });
+      tbody.addEventListener('dragover', e => e.preventDefault());
+      tbody.addEventListener('drop', e => {
+        e.preventDefault();
+        const targetRow = e.target.closest('.catalog-row');
+        if (!targetRow || !draggedItemId || targetRow.dataset.itemId === draggedItemId) return;
+        const list = catalogData[currentPortal].items;
+        const fromIdx = list.findIndex(i => i.id === draggedItemId);
+        const toIdx = list.findIndex(i => i.id === targetRow.dataset.itemId);
+        if (fromIdx > -1 && toIdx > -1) {
+          const [moved] = list.splice(fromIdx, 1);
+          list.splice(toIdx, 0, moved);
+          markUnpublished();
+          renderItems();
+          showToast('Order updated');
+        }
+      });
+
+      // Filters & Select All
+      searchInput.addEventListener('input', renderItems);
+      stockFilter.addEventListener('change', renderItems);
+      visFilter.addEventListener('change', renderItems);
+      selectAllCb.addEventListener('change', () => {
+        if (selectAllCb.checked) catalogData[currentPortal].items.forEach(i => selectedIds.add(i.id));
+        else selectedIds.clear();
+        renderItems();
+      });
+      document.getElementById('clear-selection-btn').addEventListener('click', () => {
+        selectedIds.clear();
+        selectAllCb.checked = false;
+        renderItems();
+      });
+
+      // Bulk Actions
+      document.getElementById('bulk-hide-btn').addEventListener('click', () => {
+        catalogData[currentPortal].items.forEach(i => { if (selectedIds.has(i.id)) i.vis = 'hidden'; });
+        markUnpublished();
+        renderItems();
+        showToast('Selected items hidden');
+      });
+      document.getElementById('bulk-price-btn').addEventListener('click', () => {
+        document.getElementById('price-dialog-backdrop').classList.remove('hidden');
+      });
+      document.getElementById('cancel-price-dialog').addEventListener('click', () => {
+        document.getElementById('price-dialog-backdrop').classList.add('hidden');
+      });
+      document.getElementById('confirm-price-dialog').addEventListener('click', () => {
+        const delta = Number(document.getElementById('bulk-price-delta').value) || 0;
+        catalogData[currentPortal].items.forEach(i => {
+          if (selectedIds.has(i.id) && i.packs[0]) i.packs[0].price = Math.max(1, i.packs[0].price + delta);
+        });
+        document.getElementById('price-dialog-backdrop').classList.add('hidden');
+        markUnpublished();
+        renderItems();
+        showToast('Prices updated for selected items');
+      });
+      document.getElementById('bulk-delete-btn').addEventListener('click', () => {
+        pendingDelete = { type: 'bulk' };
+        document.getElementById('delete-dialog-title').textContent = 'Delete ' + selectedIds.size + ' selected items?';
+        document.getElementById('delete-dialog-desc').textContent = 'These items will be removed from the draft catalog.';
+        document.getElementById('delete-dialog-backdrop').classList.remove('hidden');
+      });
+
+      // Delete Dialog
+      document.getElementById('cancel-delete-dialog').addEventListener('click', () => {
+        document.getElementById('delete-dialog-backdrop').classList.add('hidden');
+      });
+      document.getElementById('confirm-delete-dialog').addEventListener('click', () => {
+        if (pendingDelete) {
+          if (pendingDelete.type === 'item') {
+            catalogData[currentPortal].items = catalogData[currentPortal].items.filter(i => i.id !== pendingDelete.id);
+            selectedIds.delete(pendingDelete.id);
+          } else if (pendingDelete.type === 'bulk') {
+            catalogData[currentPortal].items = catalogData[currentPortal].items.filter(i => !selectedIds.has(i.id));
+            selectedIds.clear();
+          } else if (pendingDelete.type === 'category') {
+            const cats = catalogData[currentPortal].categories;
+            if (cats.length > 1) {
+              const removed = cats.splice(pendingDelete.index, 1)[0];
+              catalogData[currentPortal].items.forEach(it => { if (it.category === removed) it.category = cats[0]; });
+              if (activeCategory === removed) activeCategory = 'all';
+            }
+          }
+          markUnpublished();
+          renderCategories();
+          renderItems();
+          showToast('Deleted from draft catalog');
+        }
+        document.getElementById('delete-dialog-backdrop').classList.add('hidden');
+      });
+
+      // Item Drawer Controls
+      document.getElementById('add-item-btn').addEventListener('click', () => openItemDrawer(null));
+      document.getElementById('close-item-drawer').addEventListener('click', () => document.getElementById('item-drawer-backdrop').classList.add('hidden'));
+      document.getElementById('cancel-item-drawer').addEventListener('click', () => document.getElementById('item-drawer-backdrop').classList.add('hidden'));
+
+      document.getElementById('drawer-img-input').addEventListener('change', e => {
+        const file = e.target.files[0];
+        if (file) {
+          drawerImgSrc = URL.createObjectURL(file);
+          syncDrawerImage();
+        }
+      });
+      document.getElementById('drawer-img-remove').addEventListener('click', () => {
+        drawerImgSrc = '';
+        syncDrawerImage();
+      });
+
+      document.getElementById('add-pack-btn').addEventListener('click', () => {
+        drawerPacks.push({ label: '', price: '' });
+        renderDrawerPacks();
+      });
+      document.getElementById('pack-rows').addEventListener('input', e => {
+        if (e.target.matches('[data-pack-label]')) drawerPacks[e.target.dataset.packLabel].label = e.target.value;
+        if (e.target.matches('[data-pack-price]')) drawerPacks[e.target.dataset.packPrice].price = Number(e.target.value) || 0;
+      });
+      document.getElementById('pack-rows').addEventListener('click', e => {
+        const rm = e.target.closest('[data-remove-pack]');
+        if (rm && drawerPacks.length > 1) {
+          drawerPacks.splice(Number(rm.dataset.removePack), 1);
+          renderDrawerPacks();
+        }
+      });
+
+      document.querySelectorAll('.drawer-stock-btn').forEach(b => b.addEventListener('click', () => { drawerStock = b.dataset.stock; syncDrawerToggles(); }));
+      document.querySelectorAll('.drawer-vis-btn').forEach(b => b.addEventListener('click', () => { drawerVis = b.dataset.vis; syncDrawerToggles(); }));
+
+      document.getElementById('save-item-btn').addEventListener('click', () => {
+        const nameVal = document.getElementById('drawer-name').value.trim();
+        const validPacks = drawerPacks.filter(p => p.label.trim() && Number(p.price) > 0);
+        document.getElementById('drawer-name-error').classList.toggle('hidden', Boolean(nameVal));
+        document.getElementById('drawer-packs-error').classList.toggle('hidden', validPacks.length > 0);
+        if (!nameVal || !validPacks.length) return;
+
+        const payload = {
+          id: editingItemId || ('id-' + Date.now()),
+          name: nameVal,
+          category: document.getElementById('drawer-category').value,
+          desc: document.getElementById('drawer-desc').value.trim(),
+          img: drawerImgSrc || '../../images/prod_marigold.jpg',
+          packs: validPacks,
+          stock: drawerStock,
+          vis: drawerVis
+        };
+        const list = catalogData[currentPortal].items;
+        const idx = list.findIndex(i => i.id === editingItemId);
+        if (idx > -1) list[idx] = payload;
+        else list.unshift(payload);
+
+        document.getElementById('item-drawer-backdrop').classList.add('hidden');
+        markUnpublished();
+        renderCategories();
+        renderItems();
+        showToast('Saved "' + payload.name + '" to draft');
+      });
+
+      // Copy to Another Portal
+      document.getElementById('drawer-copy-portal-btn').addEventListener('click', () => {
+        const nameVal = document.getElementById('drawer-name').value.trim() || 'New item';
+        openCopyDialog({
+          name: nameVal,
+          desc: document.getElementById('drawer-desc').value.trim(),
+          img: drawerImgSrc || '../../images/prod_marigold.jpg',
+          packs: drawerPacks.length ? drawerPacks : [{ label: '1 kg', price: 100 }],
+          stock: drawerStock,
+          vis: drawerVis
+        });
+      });
+      document.getElementById('close-copy-dialog').addEventListener('click', () => document.getElementById('copy-dialog-backdrop').classList.add('hidden'));
+      document.getElementById('cancel-copy-dialog').addEventListener('click', () => document.getElementById('copy-dialog-backdrop').classList.add('hidden'));
+      document.getElementById('confirm-copy-dialog').addEventListener('click', () => {
+        if (!copySourceItem) return;
+        const target = document.getElementById('copy-target-portal').value;
+        const newPrice = Math.max(1, Number(document.getElementById('copy-new-price').value) || 100);
+        const cloned = {
+          ...copySourceItem,
+          id: 'copy-' + Date.now(),
+          category: catalogData[target].categories[0],
+          packs: [{ label: copySourceItem.packs[0] ? copySourceItem.packs[0].label : 'Standard pack', price: newPrice }]
+        };
+        catalogData[target].items.unshift(cloned);
+        document.getElementById('copy-dialog-backdrop').classList.add('hidden');
+        markUnpublished();
+        showToast('Copied "' + cloned.name + '" to ' + portalMeta[target].chip);
+      });
+
+      // Banner Publish / Discard
+      document.getElementById('publish-btn').addEventListener('click', () => {
+        unpublishedCount = 0;
+        unpublishedBanner.classList.add('hidden');
+        showToast('Catalog published to live portal');
+      });
+      document.getElementById('discard-btn').addEventListener('click', () => {
+        unpublishedCount = 0;
+        unpublishedBanner.classList.add('hidden');
+        showToast('Draft changes discarded');
+      });
+
+      renderCategories();
+      renderItems();
+    })();
+  </script>
+
+
+</body></html>

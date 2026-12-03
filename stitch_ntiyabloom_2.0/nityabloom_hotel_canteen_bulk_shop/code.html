@@ -1,0 +1,542 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NityaBloom Hotel &amp; Canteen — Bulk Shop</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#C74A17',
+        'on-primary': '#FFFFFF',
+        'surface': '#E8E4DD',
+        'on-surface': '#2B2622',
+        'surface-secondary': '#EFEBE4',
+        'on-surface-secondary': '#2B2622',
+        'on-surface-variant': '#5C554D',
+        'dark-bar': '#2B2622',
+        'on-dark-bar': '#FFFFFF',
+        'success': '#4F7A3A',
+        'on-success': '#FFFFFF',
+        'warning': '#8A5300',
+        'on-warning': '#FFFFFF',
+        'error': '#B3261E',
+        'on-error': '#FFFFFF',
+        'marigold-tint': '#EFC7A4',
+        'on-marigold-tint': '#2B2622',
+        'leaf-tint': '#DCE8CC',
+        'on-leaf-tint': '#2B2622',
+        'sand-tint': '#EADFC8',
+        'on-sand-tint': '#2B2622',
+        'shadow-dark': '#CBC5BA',
+        'shadow-light': '#FFFFFF',
+      },
+      borderRadius: {
+        'well': '20px',
+        'button': '22px',
+        'pill': '22px',
+        'card': '28px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        '2xl': '48px',
+        'touch-min': '44px',
+      },
+      fontFamily: {
+        'display': ['"Fraunces"', 'sans-serif'],
+        'headline': ['"Fraunces"', 'sans-serif'],
+        'price': ['"Fraunces"', 'sans-serif'],
+        'title': ['"Nunito"', 'sans-serif'],
+        'body': ['"Nunito"', 'sans-serif'],
+        'tabular': ['"Nunito"', 'sans-serif'],
+        'label': ['"Nunito"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'price-lg': ['28px', { lineHeight: '34px', fontWeight: '600' }],
+        'title-lg': ['20px', { lineHeight: '28px', fontWeight: '800' }],
+        'body-lg': ['16px', { lineHeight: '24px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '22px', fontWeight: '600' }],
+        'tabular-md': ['14px', { lineHeight: '20px', fontWeight: '700' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '700' }],
+      },
+      transitionDuration: {
+        'hover-lift': '150ms',
+        'press-in': '150ms',
+        'drawer-enter': '250ms',
+        'drawer-exit': '150ms',
+      },
+      transitionDelay: {
+        'hover-lift': '0ms',
+        'press-in': '0ms',
+        'drawer-enter': '0ms',
+        'drawer-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'hover-lift': 'ease',
+        'press-in': 'ease',
+        'drawer-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'drawer-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&amp;family=Nunito:wght@600;700;800&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../shared/tactile-interactions.css">
+  <link rel="stylesheet" href="../../shared/AddToCart.css">
+  <script src="https://cdn.jsdelivr.net/npm/lucide@latest/dist/umd/lucide.min.js"></script>
+  <script>document.addEventListener('DOMContentLoaded', () => lucide.createIcons());</script>
+  <script src="../../shared/nityabloom-state.js"></script>
+  <script src="../../shared/AddToCartButton.js"></script>
+  <style>
+    .shadow-raised { box-shadow: 8px 8px 18px #CBC5BA, -8px -8px 18px #FFFFFF; }
+    .shadow-raised-sm { box-shadow: 4px 4px 9px #CBC5BA, -4px -4px 9px #FFFFFF; }
+    .shadow-pressed { box-shadow: inset 4px 4px 9px #CBC5BA, inset -4px -4px 9px #FFFFFF; }
+    .shadow-floating { box-shadow: 16px 16px 36px rgba(120, 110, 95, 0.35), -8px -8px 24px #FFFFFF; }
+    .btn-primary-shadow { box-shadow: 6px 6px 14px #CBC5BA, -6px -6px 14px #FFFFFF; }
+    .btn-tactile { transition: transform 150ms ease, box-shadow 150ms ease; }
+    .btn-tactile:hover:not(:disabled) { transform: translateY(-1px); }
+    .btn-tactile:active:not(:disabled) { transform: translateY(1px); box-shadow: inset 4px 4px 9px #CBC5BA, inset -4px -4px 9px #FFFFFF; }
+    .btn-primary-tactile:active:not(:disabled) { transform: translateY(1px); box-shadow: inset 3px 3px 8px rgba(43, 38, 34, 0.35); }
+    .focus-ring:focus-visible { outline: 2px solid #C74A17; outline-offset: 2px; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .cart-btn-anim { transition: transform 150ms ease, box-shadow 150ms ease; }
+    .cart-btn-pressed { transform: scale(0.92); box-shadow: inset 4px 4px 9px #CBC5BA, inset -4px -4px 9px #FFFFFF !important; }
+    @keyframes countRollUp {
+      0% { transform: translateY(6px); opacity: 0; }
+      100% { transform: translateY(0); opacity: 1; }
+    }
+    .count-roll { animation: countRollUp 150ms ease-out; }
+    @media (prefers-reduced-motion: reduce) {
+      .cart-btn-anim, .btn-tactile { transition: none !important; }
+      .count-roll { animation: none !important; }
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <div class="w-full max-w-[1200px] mx-auto px-md md:px-xl py-lg flex-1 flex flex-col gap-xl">
+
+    <!-- Hotel & Canteen Header -->
+    <header class="bg-surface rounded-card shadow-raised px-lg py-md flex flex-wrap items-center justify-between gap-md">
+      <div class="flex items-center gap-md">
+        <a href="HotelBulkShop.html" class="focus-ring rounded-well inline-flex items-center shrink-0">
+          <img src="../../images/logo.svg" alt="NityaBloom" class="h-10 w-auto object-contain">
+        </a>
+        <!-- Non-clickable leaf-green Hotel & Canteen badge -->
+        <span class="px-md py-xs rounded-pill bg-leaf-tint text-on-leaf-tint inline-flex items-center gap-xs shrink-0">
+          <i data-lucide="building-2" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Hotel &amp; Canteen</span>
+        </span>
+        <!-- Primary Navigation: Bulk shop, Repeat order, Orders -->
+        <nav aria-label="Hotel and Canteen portal" class="flex items-center gap-sm pl-sm">
+          <a href="HotelBulkShop.html" aria-current="page" class="min-h-touch-min px-md py-xs rounded-pill shadow-pressed bg-leaf-tint text-on-leaf-tint focus-ring inline-flex items-center">
+            <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Bulk shop</span>
+          </a>
+          <a href="../hotel-repeat-order/HotelRepeatOrder.html" class="min-h-touch-min px-md py-xs rounded-pill shadow-raised-sm bg-surface text-on-surface btn-tactile focus-ring inline-flex items-center">
+            <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Repeat order</span>
+          </a>
+          <a href="../hotel-orders/HotelOrders.html" class="min-h-touch-min px-md py-xs rounded-pill shadow-raised-sm bg-surface text-on-surface btn-tactile focus-ring inline-flex items-center">
+            <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Orders</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-md flex-1 justify-end">
+        <label class="min-h-touch-min px-md bg-surface rounded-well shadow-pressed flex items-center gap-sm w-full sm:w-52 focus-within:outline focus-within:outline-2 focus-within:outline-primary focus-within:outline-offset-2">
+          <i data-lucide="search" class="w-4 h-4 text-on-surface-variant shrink-0" stroke-width="2" aria-hidden="true"></i>
+          <input type="search" placeholder="Search bulk bags, crates" aria-label="Search bulk bags or crates" class="w-full bg-transparent text-on-surface placeholder:text-on-surface-variant border-0 focus:ring-0 p-0 font-body text-body-md">
+        </label>
+
+        <div class="min-h-touch-min px-md py-xs rounded-pill shadow-pressed bg-surface-secondary inline-flex items-center gap-xs shrink-0">
+          <i data-lucide="map-pin" class="w-4 h-4 text-on-surface-variant" stroke-width="2" aria-hidden="true"></i>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">Koramangala, 560034</span>
+        </div>
+
+        <a id="header-cart-btn" href="#order-summary" class="min-h-touch-min px-md py-xs rounded-button shadow-raised-sm bg-surface text-on-surface btn-tactile focus-ring inline-flex items-center gap-sm shrink-0">
+          <i data-lucide="shopping-basket" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
+          <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Cart</span>
+          <span id="header-cart-count" aria-live="polite" data-design-text-token="label-sm" class="px-sm py-xs rounded-pill bg-leaf-tint text-on-leaf-tint font-label text-label-sm tabular-nums">4</span>
+        </a>
+
+        <details class="relative">
+          <summary class="min-h-touch-min px-md py-xs rounded-button shadow-raised-sm bg-surface text-on-surface btn-tactile focus-ring inline-flex items-center gap-xs cursor-pointer list-none">
+            <i data-lucide="user" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
+            <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Udupi Grand</span>
+            <i data-lucide="chevron-down" class="w-4 h-4 text-on-surface-variant" stroke-width="2" aria-hidden="true"></i>
+          </summary>
+          <div class="absolute right-0 mt-sm w-48 bg-surface rounded-card shadow-floating p-sm flex flex-col gap-xs z-20">
+            <a href="../hotel-orders/HotelOrders.html" class="min-h-touch-min px-md py-xs rounded-well hover:bg-surface-secondary focus-ring flex items-center gap-sm">
+              <i data-lucide="package" class="w-4 h-4 text-on-surface-variant" stroke-width="2" aria-hidden="true"></i>
+              <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Orders</span>
+            </a>
+            <a href="#addresses" class="min-h-touch-min px-md py-xs rounded-well hover:bg-surface-secondary focus-ring flex items-center gap-sm">
+              <i data-lucide="map-pin" class="w-4 h-4 text-on-surface-variant" stroke-width="2" aria-hidden="true"></i>
+              <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Saved addresses</span>
+            </a>
+            <a href="../login/Login.html" class="min-h-touch-min px-md py-xs rounded-well hover:bg-surface-secondary focus-ring flex items-center gap-sm">
+              <i data-lucide="log-out" class="w-4 h-4 text-on-surface-variant" stroke-width="2" aria-hidden="true"></i>
+              <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Log out</span>
+            </a>
+          </div>
+        </details>
+      </div>
+    </header>
+
+    <!-- Category Tabs -->
+    <div class="flex flex-wrap items-center justify-between gap-md">
+      <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Daily Wholesale Supply</h1>
+      <div class="flex flex-wrap items-center gap-sm" role="tablist" aria-label="Bulk categories">
+        <button type="button" data-nb-local="true" data-cat="All" role="tab" aria-selected="true" class="bulk-cat-tab min-h-touch-min px-lg py-xs rounded-pill shadow-pressed bg-leaf-tint text-on-leaf-tint font-tabular text-tabular-md focus-ring cursor-pointer">All bulk</button>
+        <button type="button" data-nb-local="true" data-cat="Vegetables" role="tab" aria-selected="false" class="bulk-cat-tab min-h-touch-min px-lg py-xs rounded-pill shadow-raised-sm bg-surface text-on-surface font-tabular text-tabular-md btn-tactile focus-ring cursor-pointer">Vegetables</button>
+        <button type="button" data-nb-local="true" data-cat="Fruits" role="tab" aria-selected="false" class="bulk-cat-tab min-h-touch-min px-lg py-xs rounded-pill shadow-raised-sm bg-surface text-on-surface font-tabular text-tabular-md btn-tactile focus-ring cursor-pointer">Fruits</button>
+        <button type="button" data-nb-local="true" data-cat="Flowers" role="tab" aria-selected="false" class="bulk-cat-tab min-h-touch-min px-lg py-xs rounded-pill shadow-raised-sm bg-surface text-on-surface font-tabular text-tabular-md btn-tactile focus-ring cursor-pointer">Flowers</button>
+      </div>
+    </div>
+
+    <!-- Main Two-Column Bulk Layout -->
+    <main class="grid grid-cols-1 lg:grid-cols-12 gap-xl items-start">
+      <!-- Dense Table-Style Bulk List -->
+      <section aria-label="Bulk items table" data-portal-vibe="leaf" class="section-tactile lg:col-span-8 bg-surface rounded-card shadow-raised p-md md:p-lg overflow-x-auto">
+        <table class="w-full text-left border-collapse min-w-[640px]">
+          <thead>
+            <tr class="bg-surface-secondary shadow-pressed">
+              <th scope="col" class="py-sm px-md rounded-l-well">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Item</span>
+              </th>
+              <th scope="col" class="py-sm px-sm">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Pack choice</span>
+              </th>
+              <th scope="col" class="py-sm px-sm text-right">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Pack price</span>
+              </th>
+              <th scope="col" class="py-sm px-sm text-right">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Per kg</span>
+              </th>
+              <th scope="col" class="py-sm px-sm text-center">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Quantity</span>
+              </th>
+              <th scope="col" class="py-sm px-md text-right rounded-r-well">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Line total</span>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            <!-- Row 1: Onion -->
+            <tr class="bulk-row" data-product-id="hotel:onion" data-product-name="Nashik Red Onion" data-cat="Vegetables" data-pack-price="750" data-qty="2">
+              <td class="py-md px-md">
+                <div class="flex items-center gap-sm">
+                  <div class="w-12 h-12 rounded-well shadow-pressed bg-surface-secondary p-xs shrink-0 overflow-hidden">
+                    <img src="../../images/prod_onion.jpg" alt="Nashik Red Onion" class="row-thumb w-full h-full object-cover rounded-well">
+                  </div>
+                  <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Nashik Red Onion</span>
+                </div>
+              </td>
+              <td class="py-md px-sm">
+                <select aria-label="Pack choice for Nashik Red Onion" class="pack-select min-h-touch-min px-sm py-xs bg-surface rounded-well shadow-pressed border-0 focus:ring-0 focus-ring font-label text-label-sm text-on-surface">
+                  <option value="750" data-perkg="30" selected>25 kg bag</option>
+                  <option value="870" data-perkg="29">30 kg bag</option>
+                  <option value="620" data-perkg="31">Bulk crate</option>
+                </select>
+              </td>
+              <td class="py-md px-sm text-right">
+                <span class="pack-price font-tabular text-tabular-md text-on-surface tabular-nums">₹750</span>
+              </td>
+              <td class="py-md px-sm text-right">
+                <span class="per-kg font-label text-label-sm text-on-surface-variant tabular-nums">₹30/kg</span>
+              </td>
+              <td class="py-md px-sm">
+                <div class="hotel-atc-mount flex justify-center"></div>
+              </td>
+              <td class="py-md px-md text-right">
+                <span class="line-total font-tabular text-tabular-md text-on-surface tabular-nums">₹1,500</span>
+              </td>
+            </tr>
+
+            <!-- Row 2: Potato -->
+            <tr class="bulk-row" data-product-id="hotel:potato" data-product-name="Kolar Potato" data-cat="Vegetables" data-pack-price="660" data-qty="1">
+              <td class="py-md px-md">
+                <div class="flex items-center gap-sm">
+                  <div class="w-12 h-12 rounded-well shadow-pressed bg-surface-secondary p-xs shrink-0 overflow-hidden">
+                    <img src="../../images/prod_potato.jpg" alt="Kolar Potato" class="row-thumb w-full h-full object-cover rounded-well">
+                  </div>
+                  <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Kolar Potato</span>
+                </div>
+              </td>
+              <td class="py-md px-sm">
+                <select aria-label="Pack choice for Kolar Potato" class="pack-select min-h-touch-min px-sm py-xs bg-surface rounded-well shadow-pressed border-0 focus:ring-0 focus-ring font-label text-label-sm text-on-surface">
+                  <option value="575" data-perkg="23">25 kg bag</option>
+                  <option value="660" data-perkg="22" selected>30 kg bag</option>
+                  <option value="480" data-perkg="24">Bulk crate</option>
+                </select>
+              </td>
+              <td class="py-md px-sm text-right">
+                <span class="pack-price font-tabular text-tabular-md text-on-surface tabular-nums">₹660</span>
+              </td>
+              <td class="py-md px-sm text-right">
+                <span class="per-kg font-label text-label-sm text-on-surface-variant tabular-nums">₹22/kg</span>
+              </td>
+              <td class="py-md px-sm">
+                <div class="hotel-atc-mount flex justify-center"></div>
+              </td>
+              <td class="py-md px-md text-right">
+                <span class="line-total font-tabular text-tabular-md text-on-surface tabular-nums">₹660</span>
+              </td>
+            </tr>
+
+            <!-- Row 3: Tomato -->
+            <tr class="bulk-row" data-product-id="hotel:tomato" data-product-name="Nati Tomato" data-cat="Vegetables" data-pack-price="740" data-qty="1">
+              <td class="py-md px-md">
+                <div class="flex items-center gap-sm">
+                  <div class="w-12 h-12 rounded-well shadow-pressed bg-surface-secondary p-xs shrink-0 overflow-hidden">
+                    <img src="../../images/prod_tomato.jpg" alt="Nati Tomato" class="row-thumb w-full h-full object-cover rounded-well">
+                  </div>
+                  <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Nati Tomato</span>
+                </div>
+              </td>
+              <td class="py-md px-sm">
+                <select aria-label="Pack choice for Nati Tomato" class="pack-select min-h-touch-min px-sm py-xs bg-surface rounded-well shadow-pressed border-0 focus:ring-0 focus-ring font-label text-label-sm text-on-surface">
+                  <option value="740" data-perkg="37" selected>Bulk crate</option>
+                  <option value="900" data-perkg="36">25 kg bag</option>
+                  <option value="1050" data-perkg="35">30 kg bag</option>
+                </select>
+              </td>
+              <td class="py-md px-sm text-right">
+                <span class="pack-price font-tabular text-tabular-md text-on-surface tabular-nums">₹740</span>
+              </td>
+              <td class="py-md px-sm text-right">
+                <span class="per-kg font-label text-label-sm text-on-surface-variant tabular-nums">₹37/kg</span>
+              </td>
+              <td class="py-md px-sm">
+                <div class="hotel-atc-mount flex justify-center"></div>
+              </td>
+              <td class="py-md px-md text-right">
+                <span class="line-total font-tabular text-tabular-md text-on-surface tabular-nums">₹740</span>
+              </td>
+            </tr>
+
+            <!-- Row 4: Banana bunches -->
+            <tr class="bulk-row" data-product-id="hotel:banana" data-product-name="Banana bunches" data-cat="Fruits" data-pack-price="900" data-qty="0">
+              <td class="py-md px-md">
+                <div class="flex items-center gap-sm">
+                  <div class="w-12 h-12 rounded-well shadow-pressed bg-surface-secondary p-xs shrink-0 overflow-hidden">
+                    <img src="../../images/prod_banana.jpg" alt="Yelakki Banana bunches" class="row-thumb w-full h-full object-cover rounded-well">
+                  </div>
+                  <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Banana bunches</span>
+                </div>
+              </td>
+              <td class="py-md px-sm">
+                <select aria-label="Pack choice for Banana bunches" class="pack-select min-h-touch-min px-sm py-xs bg-surface rounded-well shadow-pressed border-0 focus:ring-0 focus-ring font-label text-label-sm text-on-surface">
+                  <option value="900" data-perkg="60" selected>Bulk crate</option>
+                  <option value="1450" data-perkg="58">25 kg bag</option>
+                  <option value="1710" data-perkg="57">30 kg bag</option>
+                </select>
+              </td>
+              <td class="py-md px-sm text-right">
+                <span class="pack-price font-tabular text-tabular-md text-on-surface tabular-nums">₹900</span>
+              </td>
+              <td class="py-md px-sm text-right">
+                <span class="per-kg font-label text-label-sm text-on-surface-variant tabular-nums">₹60/kg</span>
+              </td>
+              <td class="py-md px-sm">
+                <div class="hotel-atc-mount flex justify-center"></div>
+              </td>
+              <td class="py-md px-md text-right">
+                <span class="line-total font-tabular text-tabular-md text-on-surface tabular-nums">₹0</span>
+              </td>
+            </tr>
+
+            <!-- Row 5: Rice flowers -->
+            <tr class="bulk-row" data-product-id="hotel:rice-flowers" data-product-name="Rice flowers" data-cat="Flowers" data-pack-price="1100" data-qty="0">
+              <td class="py-md px-md">
+                <div class="flex items-center gap-sm">
+                  <div class="w-12 h-12 rounded-well shadow-pressed bg-surface-secondary p-xs shrink-0 overflow-hidden">
+                    <img src="../../images/prod_rice_flowers.jpg" alt="Rice flowers" class="row-thumb w-full h-full object-cover rounded-well">
+                  </div>
+                  <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Rice flowers</span>
+                </div>
+              </td>
+              <td class="py-md px-sm">
+                <select aria-label="Pack choice for Rice flowers" class="pack-select min-h-touch-min px-sm py-xs bg-surface rounded-well shadow-pressed border-0 focus:ring-0 focus-ring font-label text-label-sm text-on-surface">
+                  <option value="1100" data-perkg="110" selected>Bulk crate</option>
+                  <option value="2650" data-perkg="106">25 kg bag</option>
+                  <option value="3150" data-perkg="105">30 kg bag</option>
+                </select>
+              </td>
+              <td class="py-md px-sm text-right">
+                <span class="pack-price font-tabular text-tabular-md text-on-surface tabular-nums">₹1,100</span>
+              </td>
+              <td class="py-md px-sm text-right">
+                <span class="per-kg font-label text-label-sm text-on-surface-variant tabular-nums">₹110/kg</span>
+              </td>
+              <td class="py-md px-sm">
+                <div class="hotel-atc-mount flex justify-center"></div>
+              </td>
+              <td class="py-md px-md text-right">
+                <span class="line-total font-tabular text-tabular-md text-on-surface tabular-nums">₹0</span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- Sticky Right Panel -->
+      <aside id="order-summary" data-portal-vibe="leaf" class="section-tactile card-wake lg:col-span-4 bg-surface rounded-card shadow-raised p-lg flex flex-col gap-lg sticky top-lg">
+        <div class="flex items-center justify-between gap-sm">
+          <div class="flex items-center gap-sm">
+            <span id="sticky-panel-cart-btn" class="min-h-touch-min min-w-touch-min rounded-button shadow-raised-sm bg-surface inline-flex items-center justify-center text-on-surface cart-btn-anim">
+              <i id="sticky-panel-cart-icon" data-lucide="shopping-basket" class="w-5 h-5" stroke-width="2" aria-hidden="true"></i>
+            </span>
+            <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Bulk summary</h2>
+          </div>
+          <span id="sticky-panel-count" data-design-text-token="label-sm" class="px-md py-xs rounded-pill bg-leaf-tint text-on-leaf-tint font-label text-label-sm tabular-nums inline-block">4 packs</span>
+        </div>
+
+        <!-- Schedule Choice -->
+        <div class="flex flex-col gap-sm" role="radiogroup" aria-label="Dispatch schedule">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Dispatch schedule</span>
+          <button type="button" class="schedule-opt min-h-touch-min px-md py-sm rounded-well shadow-pressed bg-leaf-tint text-on-leaf-tint text-left font-tabular text-tabular-md focus-ring cursor-pointer">Within 24 hours</button>
+          <button type="button" class="schedule-opt min-h-touch-min px-md py-sm rounded-well shadow-raised-sm bg-surface text-on-surface text-left font-tabular text-tabular-md btn-tactile focus-ring cursor-pointer">Within 48 hours</button>
+          <button type="button" class="schedule-opt min-h-touch-min px-md py-sm rounded-well shadow-raised-sm bg-surface text-on-surface text-left font-tabular text-tabular-md btn-tactile focus-ring cursor-pointer">Scheduled 3-day window</button>
+        </div>
+
+        <div class="flex items-baseline justify-between pt-sm">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Total payable</span>
+          <span id="bulk-grand-total" data-design-text-token="price-lg" class="font-price text-price-lg text-on-surface tabular-nums">₹2,900</span>
+        </div>
+
+        <a href="../hotel-orders/HotelOrders.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="min-h-touch-min w-full px-lg py-md bg-primary text-on-primary rounded-button btn-primary-shadow btn-tactile btn-primary-tactile focus-ring inline-flex items-center justify-center gap-sm">
+          <span id="bulk-cta-label" data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Approve Order · ₹2,900</span>
+        </a>
+      </aside>
+    </main>
+
+  </div>
+
+  <script>
+    (function () {
+      const panelCountEl = document.getElementById('sticky-panel-count');
+      const headerCountEl = document.getElementById('header-cart-count');
+      const grandTotalEl = document.getElementById('bulk-grand-total');
+      const ctaLabelEl = document.getElementById('bulk-cta-label');
+
+      function formatINR(num) {
+        return window.NityaBloomState.formatINR(num);
+      }
+
+      function recalcTotals() {
+        let totalQty = 0;
+        let totalAmt = 0;
+        document.querySelectorAll('.bulk-row').forEach((row) => {
+          const pid = row.getAttribute('data-product-id');
+          const price = Number(row.getAttribute('data-pack-price')) || 0;
+          const stored = window.NityaBloomState.getItem(pid);
+          const qty = stored ? Number(stored.qty) : 0;
+          const line = price * qty;
+          row.querySelector('.line-total').textContent = formatINR(line);
+          totalQty += qty;
+          totalAmt += line;
+        });
+        if (headerCountEl) {
+          headerCountEl.setAttribute('aria-live', 'polite');
+          headerCountEl.textContent = String(totalQty);
+        }
+        panelCountEl.textContent = totalQty === 1 ? '1 pack' : totalQty + ' packs';
+        grandTotalEl.textContent = formatINR(totalAmt);
+        ctaLabelEl.textContent = 'Approve Order · ' + formatINR(totalAmt);
+      }
+
+      document.querySelectorAll('.bulk-row').forEach((row) => {
+        const pid = row.getAttribute('data-product-id');
+        const pname = row.getAttribute('data-product-name');
+        const select = row.querySelector('.pack-select');
+        const packPriceEl = row.querySelector('.pack-price');
+        const perKgEl = row.querySelector('.per-kg');
+        const imgEl = row.querySelector('.row-thumb');
+        const mountEl = row.querySelector('.hotel-atc-mount');
+
+        function getMeta() {
+          const opt = select.options[select.selectedIndex];
+          return {
+            pack: opt.textContent.trim(),
+            price: Number(opt.value) || 0
+          };
+        }
+
+        const ctrl = window.AddToCartButton.mount(mountEl, {
+          productId: pid,
+          portal: 'hotel',
+          name: pname,
+          img: imgEl ? imgEl.getAttribute('src') : '',
+          variant: 'compact',
+          viewCartUrl: '#order-summary',
+          actionLabel: 'View Cart',
+          resolveMeta: getMeta,
+          onChange: recalcTotals
+        });
+
+        select.addEventListener('change', () => {
+          const opt = select.options[select.selectedIndex];
+          const newPrice = Number(opt.value);
+          row.setAttribute('data-pack-price', String(newPrice));
+          packPriceEl.textContent = formatINR(newPrice);
+          perKgEl.textContent = '₹' + opt.getAttribute('data-perkg') + '/kg';
+          const existing = window.NityaBloomState.getItem(pid);
+          if (existing && existing.qty > 0) {
+            window.NityaBloomState.updateCartQty(pid, existing.qty, {
+              portal: 'hotel',
+              pack: opt.textContent.trim(),
+              price: newPrice
+            });
+          }
+          ctrl.refresh();
+          recalcTotals();
+        });
+      });
+
+      document.querySelectorAll('.bulk-cat-tab').forEach((tab) => {
+        tab.addEventListener('click', () => {
+          const cat = tab.getAttribute('data-cat');
+          document.querySelectorAll('.bulk-cat-tab').forEach((t) => {
+            const active = t === tab;
+            t.setAttribute('aria-selected', active ? 'true' : 'false');
+            t.className = active
+              ? 'bulk-cat-tab min-h-touch-min px-lg py-xs rounded-pill shadow-pressed bg-leaf-tint text-on-leaf-tint font-tabular text-tabular-md focus-ring cursor-pointer'
+              : 'bulk-cat-tab min-h-touch-min px-lg py-xs rounded-pill shadow-raised-sm bg-surface text-on-surface font-tabular text-tabular-md btn-tactile focus-ring cursor-pointer';
+          });
+          document.querySelectorAll('.bulk-row').forEach((row) => {
+            const rCat = row.getAttribute('data-cat');
+            row.style.display = (cat === 'All' || rCat === cat) ? '' : 'none';
+          });
+        });
+      });
+
+      document.querySelectorAll('.schedule-opt').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.schedule-opt').forEach((b) => {
+            b.className = 'schedule-opt min-h-touch-min px-md py-sm rounded-well shadow-raised-sm bg-surface text-on-surface text-left font-tabular text-tabular-md btn-tactile focus-ring cursor-pointer';
+          });
+          btn.className = 'schedule-opt min-h-touch-min px-md py-sm rounded-well shadow-pressed bg-leaf-tint text-on-leaf-tint text-left font-tabular text-tabular-md focus-ring cursor-pointer';
+        });
+      });
+
+      window.addEventListener('nb:cart-changed', recalcTotals);
+      recalcTotals();
+    })();
+  </script>
+
+
+
+</body></html>

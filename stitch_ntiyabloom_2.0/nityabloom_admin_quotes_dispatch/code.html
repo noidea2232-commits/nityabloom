@@ -1,0 +1,585 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NityaBloom Admin — Quotes &amp; Dispatch</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#C74A17',
+        'on-primary': '#FFFFFF',
+        'surface': '#E8E4DD',
+        'on-surface': '#2B2622',
+        'surface-secondary': '#EFEBE4',
+        'on-surface-secondary': '#2B2622',
+        'on-surface-variant': '#5C554D',
+        'dark-bar': '#2B2622',
+        'on-dark-bar': '#FFFFFF',
+        'success': '#4F7A3A',
+        'on-success': '#FFFFFF',
+        'warning': '#8A5300',
+        'on-warning': '#FFFFFF',
+        'error': '#B3261E',
+        'on-error': '#FFFFFF',
+        'marigold-tint': '#EFC7A4',
+        'on-marigold-tint': '#2B2622',
+        'leaf-tint': '#DCE8CC',
+        'on-leaf-tint': '#2B2622',
+        'sand-tint': '#EADFC8',
+        'on-sand-tint': '#2B2622',
+        'shadow-dark': '#CBC5BA',
+        'shadow-light': '#FFFFFF',
+      },
+      borderRadius: {
+        'well': '20px',
+        'button': '22px',
+        'pill': '22px',
+        'card': '28px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        '2xl': '48px',
+        'touch-min': '44px',
+      },
+      fontFamily: {
+        'display': ['"Fraunces"', 'sans-serif'],
+        'headline': ['"Fraunces"', 'sans-serif'],
+        'price': ['"Fraunces"', 'sans-serif'],
+        'title': ['"Nunito"', 'sans-serif'],
+        'body': ['"Nunito"', 'sans-serif'],
+        'tabular': ['"Nunito"', 'sans-serif'],
+        'label': ['"Nunito"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'price-lg': ['28px', { lineHeight: '34px', fontWeight: '600' }],
+        'title-lg': ['20px', { lineHeight: '28px', fontWeight: '800' }],
+        'body-lg': ['16px', { lineHeight: '24px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '22px', fontWeight: '600' }],
+        'tabular-md': ['14px', { lineHeight: '20px', fontWeight: '700' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '700' }],
+      },
+      transitionDuration: {
+        'hover-lift': '150ms',
+        'press-in': '150ms',
+        'drawer-enter': '250ms',
+        'drawer-exit': '150ms',
+      },
+      transitionDelay: {
+        'hover-lift': '0ms',
+        'press-in': '0ms',
+        'drawer-enter': '0ms',
+        'drawer-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'hover-lift': 'ease',
+        'press-in': 'ease',
+        'drawer-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'drawer-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&amp;family=Nunito:wght@600;700;800&amp;display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/lucide@latest/dist/umd/lucide.min.js"></script>
+  <script>document.addEventListener('DOMContentLoaded', () => lucide.createIcons());</script>
+  <style>
+    .shadow-raised { box-shadow: 8px 8px 18px #CBC5BA, -8px -8px 18px #FFFFFF; }
+    .shadow-raised-sm { box-shadow: 4px 4px 9px #CBC5BA, -4px -4px 9px #FFFFFF; }
+    .shadow-pressed { box-shadow: inset 4px 4px 9px #CBC5BA, inset -4px -4px 9px #FFFFFF; }
+    .shadow-floating { box-shadow: 16px 16px 36px rgba(120, 110, 95, 0.35), -8px -8px 24px #FFFFFF; }
+    .btn-primary-shadow { box-shadow: 6px 6px 14px #CBC5BA, -6px -6px 14px #FFFFFF; }
+    .btn-tactile { transition: transform 150ms ease, box-shadow 150ms ease; }
+    .btn-tactile:hover:not(:disabled) { transform: translateY(-1px); }
+    .btn-primary-tactile:active:not(:disabled) { transform: translateY(1px); box-shadow: inset 3px 3px 8px rgba(43, 38, 34, 0.35); }
+    .focus-ring:focus-visible { outline: 2px solid #C74A17; outline-offset: 2px; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .row-divider { border-bottom: 1px solid #CBC5BA; }
+    @media (prefers-reduced-motion: reduce) {
+      .btn-tactile { transition: none; }
+      .btn-tactile:hover:not(:disabled) { transform: none; }
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body min-h-[1024px] flex" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- Fixed Raised Left Sidebar (Reused Verbatim) -->
+  <aside class="w-60 shrink-0 hidden md:flex flex-col justify-between bg-surface rounded-r-card shadow-raised p-lg sticky top-0 min-h-[1024px]" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <div class="flex flex-col gap-xl">
+      <div class="flex flex-col gap-xs">
+        <img src="../../images/logo.svg" alt="NityaBloom" class="h-10 w-auto object-contain self-start">
+        <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Owner Operations</span>
+      </div>
+
+      <nav aria-label="Admin navigation" class="flex flex-col gap-sm">
+        <a href="../admin-orders/AdminOrders.html" class="min-h-touch-min px-md py-sm rounded-button bg-surface text-on-surface-variant hover:text-on-surface focus-ring flex items-center gap-sm">
+          <i data-lucide="package" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
+          <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Orders</span>
+        </a>
+        <a href="../admin-catalog/AdminCatalog.html" class="min-h-touch-min px-md py-sm rounded-button bg-surface text-on-surface-variant hover:text-on-surface focus-ring flex items-center gap-sm">
+          <i data-lucide="flower-2" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
+          <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Catalog</span>
+        </a>
+        <a href="../admin-pricing/AdminPricing.html" class="min-h-touch-min px-md py-sm rounded-button bg-surface text-on-surface-variant hover:text-on-surface focus-ring flex items-center gap-sm">
+          <i data-lucide="tags" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
+          <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Pricing &amp; slots</span>
+        </a>
+        <a href="AdminQuotesDispatch.html" aria-current="page" class="min-h-touch-min px-md py-sm rounded-button shadow-pressed bg-surface-secondary text-on-surface focus-ring flex items-center gap-sm">
+          <i data-lucide="clipboard-list" class="w-4 h-4 text-on-surface" stroke-width="2" aria-hidden="true"></i>
+          <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Quotes &amp; dispatch</span>
+        </a>
+        <a href="../admin-customers/AdminCustomers.html" class="min-h-touch-min px-md py-sm rounded-button bg-surface text-on-surface-variant hover:text-on-surface focus-ring flex items-center gap-sm">
+          <i data-lucide="users" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
+          <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Customers</span>
+        </a>
+      </nav>
+    </div>
+
+    <div class="flex flex-col gap-xs pt-lg">
+      <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Sourcing Desk · Bengaluru</span>
+      <a href="../login/Login.html" class="min-h-touch-min px-md py-xs rounded-button shadow-raised-sm bg-surface text-on-surface btn-tactile focus-ring inline-flex items-center gap-xs">
+        <i data-lucide="log-out" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Log out</span>
+      </a>
+    </div>
+  </aside>
+
+  <!-- Main Workspace -->
+  <div class="flex-1 min-w-0 px-md md:px-xl py-lg flex flex-col gap-lg max-w-[1200px] mx-auto">
+
+    <!-- Top Bar: Title & Two-Tab Switcher -->
+    <header class="flex flex-wrap items-center justify-between gap-md">
+      <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Quotes &amp; dispatch</h1>
+
+      <div class="p-xs rounded-pill shadow-pressed bg-surface-secondary inline-flex items-center gap-xs" role="tablist" aria-label="Quotes and dispatch tabs">
+        <button type="button" data-qd-tab="quotes" role="tab" aria-selected="true" class="qd-tab min-h-touch-min px-lg py-xs rounded-pill shadow-raised-sm bg-surface text-on-surface font-tabular text-tabular-md focus-ring cursor-pointer whitespace-nowrap">Quotation desk</button>
+        <button type="button" data-qd-tab="dispatch" role="tab" aria-selected="false" class="qd-tab min-h-touch-min px-lg py-xs rounded-pill bg-transparent text-on-surface-variant font-tabular text-tabular-md focus-ring cursor-pointer whitespace-nowrap">Dispatch</button>
+      </div>
+    </header>
+
+    <!-- TAB 1: QUOTATION DESK -->
+    <section id="panel-quotes" aria-label="Quotation desk" class="grid grid-cols-1 lg:grid-cols-[320px_1fr] gap-lg items-start">
+
+      <!-- Left: Custom Request List -->
+      <aside aria-label="Custom quote requests" class="bg-surface rounded-card shadow-raised p-md flex flex-col gap-sm">
+        <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface px-xs">Requests</h2>
+        <div id="quote-request-list" class="flex flex-col gap-sm">
+          <!-- Rendered by JS -->
+        </div>
+      </aside>
+
+      <!-- Right: Editable Quote Builder -->
+      <main class="bg-surface rounded-card shadow-raised p-lg flex flex-col gap-lg">
+        <div class="flex flex-wrap items-start justify-between gap-md row-divider pb-md">
+          <div class="flex flex-col gap-xs">
+            <div class="flex items-center gap-sm">
+              <h2 id="q-id" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface tabular-nums">NB-Q-2042</h2>
+              <span id="q-status-pill" class="px-md py-xs rounded-pill bg-warning text-on-warning font-label text-label-sm whitespace-nowrap">Pending</span>
+            </div>
+            <p id="q-customer" data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Lakshmi Narayanan · +91 98451 66210</p>
+            <p id="q-address" data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">42, 100 Feet Road, Indiranagar, Bengaluru · 6 Dec, 5:30 AM</p>
+          </div>
+        </div>
+
+        <!-- Requested Items with Editable Unit Rate -->
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-surface-secondary shadow-pressed">
+                <th scope="col" class="py-sm px-md rounded-l-well font-label text-label-sm text-on-surface-variant">Requested item</th>
+                <th scope="col" class="py-sm px-sm font-label text-label-sm text-on-surface-variant">Qty</th>
+                <th scope="col" class="py-sm px-sm font-label text-label-sm text-on-surface-variant">Unit rate (₹)</th>
+                <th scope="col" class="py-sm px-md text-right rounded-r-well font-label text-label-sm text-on-surface-variant">Line total</th>
+              </tr>
+            </thead>
+            <tbody id="q-items-tbody">
+              <!-- Rendered by JS -->
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Delivery Fee, Notes & Auto Total -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-md items-start">
+          <label class="flex flex-col gap-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">Notes for customer</span>
+            <textarea id="q-notes" rows="3" class="px-md py-sm bg-surface text-on-surface rounded-well shadow-pressed border-0 focus:ring-0 focus-ring font-body text-body-md"></textarea>
+          </label>
+
+          <div class="bg-surface-secondary rounded-well shadow-pressed p-md flex flex-col gap-sm">
+            <label class="flex items-center justify-between gap-sm">
+              <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Delivery fee (₹)</span>
+              <input id="q-delivery-fee" type="number" min="0" value="250" class="w-28 min-h-touch-min px-md py-xs bg-surface text-on-surface rounded-well shadow-pressed border-0 focus:ring-0 focus-ring font-tabular text-tabular-md tabular-nums text-right">
+            </label>
+            <div class="flex items-center justify-between pt-sm border-t border-shadow-dark">
+              <span data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Quote total</span>
+              <span id="q-total" data-design-text-token="price-lg" class="font-price text-price-lg text-on-surface tabular-nums">₹8,450</span>
+            </div>
+          </div>
+        </div>
+
+        <footer class="flex items-center justify-end gap-md">
+          <button id="send-quote-btn" type="button" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="min-h-touch-min px-xl py-sm bg-primary text-on-primary rounded-button btn-primary-shadow btn-tactile btn-primary-tactile focus-ring inline-flex items-center gap-sm cursor-pointer whitespace-nowrap">
+            <i data-lucide="send" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
+            <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Send quote</span>
+          </button>
+        </footer>
+      </main>
+    </section>
+
+    <!-- TAB 2: DISPATCH -->
+    <section id="panel-dispatch" aria-label="Dispatch board" class="hidden flex flex-col gap-lg">
+
+      <!-- Two Columns: Unassigned Paid Orders & Riders -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-lg items-start">
+
+        <!-- Column 1: Unassigned Paid Orders -->
+        <section aria-label="Unassigned paid orders" class="bg-surface rounded-card shadow-raised p-lg flex flex-col gap-md">
+          <div class="flex items-center justify-between gap-sm">
+            <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Unassigned paid orders</h2>
+            <span id="unassigned-count" class="px-sm py-xs rounded-pill bg-warning text-on-warning font-label text-label-sm tabular-nums">3 waiting</span>
+          </div>
+
+          <div id="unassigned-orders-list" class="flex flex-col gap-sm">
+            <!-- Rendered by JS -->
+          </div>
+        </section>
+
+        <!-- Column 2: Delivery Riders -->
+        <section aria-label="Delivery riders" class="bg-surface rounded-card shadow-raised p-lg flex flex-col gap-md">
+          <div class="flex items-center justify-between gap-sm">
+            <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Riders</h2>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Select an order, then Assign</span>
+          </div>
+
+          <div id="riders-list" class="flex flex-col gap-sm">
+            <!-- Rendered by JS -->
+          </div>
+        </section>
+      </div>
+
+      <!-- Active Trips Table -->
+      <section aria-label="Active trips" class="flex flex-col gap-sm">
+        <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Active trips</h2>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-surface-secondary shadow-pressed">
+                <th scope="col" class="py-sm px-md rounded-l-well font-label text-label-sm text-on-surface-variant">Order ID</th>
+                <th scope="col" class="py-sm px-sm font-label text-label-sm text-on-surface-variant">Portal</th>
+                <th scope="col" class="py-sm px-sm font-label text-label-sm text-on-surface-variant">Area</th>
+                <th scope="col" class="py-sm px-sm font-label text-label-sm text-on-surface-variant">Rider</th>
+                <th scope="col" class="py-sm px-md text-right rounded-r-well font-label text-label-sm text-on-surface-variant">Trip status</th>
+              </tr>
+            </thead>
+            <tbody id="active-trips-tbody">
+              <!-- Rendered by JS -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </section>
+
+  </div>
+
+  <!-- Toast -->
+  <div id="qd-toast" role="status" aria-live="polite" class="hidden fixed bottom-lg right-lg z-50 bg-dark-bar text-on-dark-bar rounded-pill shadow-floating px-lg py-sm flex items-center gap-sm">
+    <i data-lucide="check" class="w-4 h-4 text-on-dark-bar shrink-0" stroke-width="2" aria-hidden="true"></i>
+    <span id="qd-toast-text" data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Updated</span>
+  </div>
+
+  <script>
+    (function () {
+      const quoteRequests = [
+        {
+          id: 'NB-Q-2042',
+          customer: 'Lakshmi Narayanan',
+          phone: '+91 98451 66210',
+          address: '42, 100 Feet Road, Indiranagar, Bengaluru · 6 Dec, 5:30 AM',
+          status: 'Pending',
+          deliveryFee: 250,
+          notes: 'Need fresh morning harvest for housewarming mandapam.',
+          items: [
+            { name: 'Gendu Marigold Garland (2m)', qty: 25, unit: 'pcs', rate: 220 },
+            { name: 'Madurai Jasmine String', qty: 40, unit: 'm', rate: 65 },
+            { name: 'Bhimseni Camphor', qty: 2, unit: 'kg', rate: 1320 }
+          ]
+        },
+        {
+          id: 'NB-Q-2041',
+          customer: 'Sri Venkateshwara Sabha',
+          phone: '+91 99002 77312',
+          address: '28th Main, Jayanagar 4th Block, Bengaluru · 6 Dec, 6:00 AM',
+          status: 'Quoted',
+          deliveryFee: 250,
+          notes: 'Deliver to back temple gate before 6:00 AM.',
+          items: [
+            { name: 'Gendu Marigold Garland (2m)', qty: 30, unit: 'pcs', rate: 215 },
+            { name: 'Yelakki Banana', qty: 12, unit: 'bunches', rate: 85 }
+          ]
+        },
+        {
+          id: 'NB-Q-2038',
+          customer: 'Annapurna Catering',
+          phone: '+91 98801 44510',
+          address: '80 Feet Road, Koramangala, Bengaluru · 5 Dec, 5:00 AM',
+          status: 'Paid',
+          deliveryFee: 0,
+          notes: 'Paid via PhonePe · TXN-PP-89012',
+          items: [
+            { name: 'Rice Flowers (Bulk crate)', qty: 4, unit: 'crates', rate: 900 },
+            { name: 'Nati Tomato (Bulk crate)', qty: 3, unit: 'crates', rate: 1050 }
+          ]
+        }
+      ];
+
+      const unassignedOrders = [
+        { id: 'NB-HC-4109', portal: 'Hotel & Canteen', area: 'Koramangala', slot: 'Within 24 hours', badge: 'bg-leaf-tint text-on-leaf-tint' },
+        { id: 'NB-10485', portal: 'Home', area: 'Indiranagar', slot: '30-40 min Express', badge: 'bg-marigold-tint text-on-marigold-tint' },
+        { id: 'NB-Q-2038', portal: 'Custom', area: 'Koramangala', slot: '5 Dec, 5:00 AM', badge: 'bg-sand-tint text-on-sand-tint' }
+      ];
+
+      const riders = [
+        { id: 'r1', name: 'Manjunath K.', hub: 'Indiranagar Hub', duty: 'on', load: '1 active' },
+        { id: 'r2', name: 'Suresh R.', hub: 'Koramangala Hub', duty: 'on', load: '0 active' },
+        { id: 'r3', name: 'Prakash V.', hub: 'Jayanagar Hub', duty: 'on', load: '1 active' },
+        { id: 'r4', name: 'Raghavendra M.', hub: 'Whitefield Hub', duty: 'off', load: 'Off shift' }
+      ];
+
+      const activeTrips = [
+        { id: 'NB-10482', portal: 'Home', badge: 'bg-marigold-tint text-on-marigold-tint', area: 'Indiranagar', rider: 'Manjunath K.', status: 'Out for delivery' },
+        { id: 'NB-HC-4105', portal: 'Hotel & Canteen', badge: 'bg-leaf-tint text-on-leaf-tint', area: 'HSR Layout', rider: 'Prakash V.', status: 'Accepted' },
+        { id: 'NB-10479', portal: 'Home', badge: 'bg-marigold-tint text-on-marigold-tint', area: 'BTM Layout', rider: 'Suresh R.', status: 'Assigned' },
+        { id: 'NB-10449', portal: 'Home', badge: 'bg-marigold-tint text-on-marigold-tint', area: 'Jayanagar', rider: 'Suresh R.', status: 'Verified by OTP' }
+      ];
+
+      let activeQuoteId = 'NB-Q-2042';
+      let selectedOrderId = 'NB-HC-4109';
+
+      function showToast(msg) {
+        const toast = document.getElementById('qd-toast');
+        document.getElementById('qd-toast-text').textContent = msg;
+        toast.classList.remove('hidden');
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => toast.classList.add('hidden'), 2600);
+      }
+
+      function statusPillClass(status) {
+        if (status === 'Paid') return 'bg-success text-on-success';
+        if (status === 'Quoted') return 'bg-dark-bar text-on-dark-bar';
+        return 'bg-warning text-on-warning';
+      }
+
+      function renderQuoteList() {
+        const list = document.getElementById('quote-request-list');
+        list.innerHTML = quoteRequests.map(q => {
+          const active = q.id === activeQuoteId;
+          return `
+            <button type="button" data-quote-id="${q.id}" class="w-full text-left p-md rounded-button focus-ring cursor-pointer flex flex-col gap-xs ${active ? 'shadow-pressed bg-surface-secondary' : 'shadow-raised-sm bg-surface btn-tactile'}">
+              <div class="flex items-center justify-between gap-sm">
+                <span class="font-tabular text-tabular-md text-on-surface tabular-nums">${q.id}</span>
+                <span class="px-sm py-xs rounded-pill font-label text-label-sm whitespace-nowrap ${statusPillClass(q.status)}">${q.status}</span>
+              </div>
+              <span class="font-body text-body-md text-on-surface">${q.customer}</span>
+              <span class="font-label text-label-sm text-on-surface-variant">${q.items.length} items</span>
+            </button>
+          `;
+        }).join('');
+      }
+
+      function renderQuoteDetail() {
+        const q = quoteRequests.find(x => x.id === activeQuoteId);
+        if (!q) return;
+        document.getElementById('q-id').textContent = q.id;
+        const pill = document.getElementById('q-status-pill');
+        pill.textContent = q.status;
+        pill.className = 'px-md py-xs rounded-pill font-label text-label-sm whitespace-nowrap ' + statusPillClass(q.status);
+        document.getElementById('q-customer').textContent = q.customer + ' · ' + q.phone;
+        document.getElementById('q-address').textContent = q.address;
+        document.getElementById('q-notes').value = q.notes;
+        document.getElementById('q-delivery-fee').value = q.deliveryFee;
+
+        const tbody = document.getElementById('q-items-tbody');
+        let subtotal = 0;
+        tbody.innerHTML = q.items.map((it, idx) => {
+          const line = it.qty * it.rate;
+          subtotal += line;
+          return `
+            <tr class="row-divider">
+              <td class="py-sm px-md font-title text-body-md text-on-surface">${it.name}</td>
+              <td class="py-sm px-sm font-tabular text-tabular-md text-on-surface-variant tabular-nums whitespace-nowrap">${it.qty} ${it.unit}</td>
+              <td class="py-sm px-sm">
+                <input type="number" min="1" data-rate-idx="${idx}" value="${it.rate}" aria-label="Unit rate for ${it.name}" class="q-rate-input w-24 min-h-touch-min px-md py-xs bg-surface text-on-surface rounded-well shadow-pressed border-0 focus:ring-0 focus-ring font-tabular text-tabular-md tabular-nums">
+              </td>
+              <td class="py-sm px-md text-right font-tabular text-tabular-md text-on-surface tabular-nums whitespace-nowrap">₹${line.toLocaleString('en-IN')}</td>
+            </tr>
+          `;
+        }).join('');
+        document.getElementById('q-total').textContent = '₹' + (subtotal + q.deliveryFee).toLocaleString('en-IN');
+      }
+
+      function renderDispatch() {
+        document.getElementById('unassigned-count').textContent = unassignedOrders.length + ' waiting';
+        const orderList = document.getElementById('unassigned-orders-list');
+        orderList.innerHTML = unassignedOrders.length ? unassignedOrders.map(o => {
+          const selected = o.id === selectedOrderId;
+          return `
+            <button type="button" data-select-order="${o.id}" class="w-full text-left p-md rounded-button focus-ring cursor-pointer flex items-center justify-between gap-sm ${selected ? 'shadow-pressed bg-surface-secondary' : 'shadow-raised-sm bg-surface btn-tactile'}">
+              <div class="flex flex-col gap-xs">
+                <div class="flex items-center gap-sm">
+                  <span class="font-tabular text-tabular-md text-on-surface tabular-nums">${o.id}</span>
+                  <span class="px-sm py-xs rounded-pill font-label text-label-sm whitespace-nowrap ${o.badge}">${o.portal}</span>
+                </div>
+                <span class="font-body text-body-md text-on-surface-variant">${o.area} &middot; ${o.slot}</span>
+              </div>
+              <span class="font-label text-label-sm text-on-surface whitespace-nowrap">${selected ? 'Selected' : 'Select'}</span>
+            </button>
+          `;
+        }).join('') : '<p class="font-body text-body-md text-on-surface-variant">All paid orders are assigned.</p>';
+
+        const ridersList = document.getElementById('riders-list');
+        ridersList.innerHTML = riders.map(r => {
+          const onDuty = r.duty === 'on';
+          return `
+            <div class="p-md rounded-button shadow-raised-sm bg-surface flex items-center justify-between gap-sm">
+              <div class="flex flex-col gap-xs">
+                <div class="flex items-center gap-sm">
+                  <span class="font-title text-body-md text-on-surface">${r.name}</span>
+                  <span class="inline-flex items-center gap-xs px-sm py-xs rounded-pill font-label text-label-sm whitespace-nowrap ${onDuty ? 'bg-leaf-tint text-on-leaf-tint' : 'bg-surface-secondary text-on-surface-variant'}">
+                    <span class="w-2 h-2 rounded-full ${onDuty ? 'bg-success' : 'bg-on-surface-variant'}" aria-hidden="true"></span>
+                    <span>${onDuty ? 'On duty' : 'Off duty'}</span>
+                  </span>
+                </div>
+                <span class="font-label text-label-sm text-on-surface-variant">${r.hub} &middot; ${r.load}</span>
+              </div>
+              <button type="button" data-assign-rider="${r.id}" ${onDuty && unassignedOrders.length ? '' : 'disabled'} class="min-h-touch-min px-md py-xs rounded-button font-tabular text-tabular-md whitespace-nowrap focus-ring ${onDuty && unassignedOrders.length ? 'bg-primary text-on-primary btn-primary-shadow btn-tactile cursor-pointer' : 'bg-surface-secondary text-on-surface-variant shadow-pressed cursor-not-allowed'}">Assign</button>
+            </div>
+          `;
+        }).join('');
+
+        const tripsTbody = document.getElementById('active-trips-tbody');
+        tripsTbody.innerHTML = activeTrips.map(t => {
+          let pillClass = 'bg-marigold-tint text-on-marigold-tint';
+          if (t.status === 'Verified by OTP') pillClass = 'bg-success text-on-success';
+          else if (t.status === 'Assigned') pillClass = 'bg-surface-secondary text-on-surface';
+          else if (t.status === 'Accepted') pillClass = 'bg-sand-tint text-on-sand-tint';
+          return `
+            <tr class="row-divider">
+              <td class="py-md px-md font-tabular text-tabular-md text-on-surface tabular-nums whitespace-nowrap">${t.id}</td>
+              <td class="py-md px-sm"><span class="inline-block whitespace-nowrap px-sm py-xs rounded-pill font-label text-label-sm ${t.badge}">${t.portal}</span></td>
+              <td class="py-md px-sm font-body text-body-md text-on-surface whitespace-nowrap">${t.area}</td>
+              <td class="py-md px-sm font-body text-body-md text-on-surface whitespace-nowrap">${t.rider}</td>
+              <td class="py-md px-md text-right"><span class="inline-block whitespace-nowrap px-sm py-xs rounded-pill font-label text-label-sm ${pillClass}">${t.status}</span></td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      // Tab Switching
+      document.querySelectorAll('.qd-tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+          const target = tab.dataset.qdTab;
+          document.querySelectorAll('.qd-tab').forEach(t => {
+            const active = t.dataset.qdTab === target;
+            t.setAttribute('aria-selected', String(active));
+            t.classList.toggle('shadow-raised-sm', active);
+            t.classList.toggle('bg-surface', active);
+            t.classList.toggle('text-on-surface', active);
+            t.classList.toggle('bg-transparent', !active);
+            t.classList.toggle('text-on-surface-variant', !active);
+          });
+          document.getElementById('panel-quotes').classList.toggle('hidden', target !== 'quotes');
+          document.getElementById('panel-dispatch').classList.toggle('hidden', target !== 'dispatch');
+        });
+      });
+
+      // Quotation Desk Events
+      document.getElementById('quote-request-list').addEventListener('click', e => {
+        const btn = e.target.closest('[data-quote-id]');
+        if (btn) {
+          activeQuoteId = btn.dataset.quoteId;
+          renderQuoteList();
+          renderQuoteDetail();
+        }
+      });
+
+      document.getElementById('q-items-tbody').addEventListener('input', e => {
+        if (e.target.matches('.q-rate-input')) {
+          const q = quoteRequests.find(x => x.id === activeQuoteId);
+          const idx = Number(e.target.dataset.rateIdx);
+          if (q && q.items[idx]) {
+            q.items[idx].rate = Math.max(0, Number(e.target.value) || 0);
+            renderQuoteDetail();
+          }
+        }
+      });
+
+      document.getElementById('q-delivery-fee').addEventListener('input', e => {
+        const q = quoteRequests.find(x => x.id === activeQuoteId);
+        if (q) {
+          q.deliveryFee = Math.max(0, Number(e.target.value) || 0);
+          renderQuoteDetail();
+        }
+      });
+
+      document.getElementById('send-quote-btn').addEventListener('click', () => {
+        const q = quoteRequests.find(x => x.id === activeQuoteId);
+        if (q) {
+          q.notes = document.getElementById('q-notes').value;
+          q.status = 'Quoted';
+          renderQuoteList();
+          renderQuoteDetail();
+          showToast('Quote sent for ' + q.id);
+        }
+      });
+
+      // Dispatch Events
+      document.getElementById('unassigned-orders-list').addEventListener('click', e => {
+        const btn = e.target.closest('[data-select-order]');
+        if (btn) {
+          selectedOrderId = btn.dataset.selectOrder;
+          renderDispatch();
+        }
+      });
+
+      document.getElementById('riders-list').addEventListener('click', e => {
+        const btn = e.target.closest('[data-assign-rider]');
+        if (!btn || btn.disabled) return;
+        const rider = riders.find(r => r.id === btn.dataset.assignRider);
+        const orderIdx = unassignedOrders.findIndex(o => o.id === selectedOrderId);
+        if (rider && orderIdx > -1) {
+          const [order] = unassignedOrders.splice(orderIdx, 1);
+          activeTrips.unshift({
+            id: order.id,
+            portal: order.portal,
+            badge: order.badge,
+            area: order.area,
+            rider: rider.name,
+            status: 'Assigned'
+          });
+          selectedOrderId = unassignedOrders[0] ? unassignedOrders[0].id : null;
+          renderDispatch();
+          showToast('Assigned ' + order.id + ' to ' + rider.name);
+        }
+      });
+
+      renderQuoteList();
+      renderQuoteDetail();
+      renderDispatch();
+    })();
+  </script>
+
+
+</body></html>

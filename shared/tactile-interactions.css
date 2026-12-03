@@ -1,0 +1,81 @@
+/* NityaBloom Soft 3D Tactile Section & Wake-Up Card Interactions */
+:root {
+  --nb-surface: #E8E4DD;
+  --nb-surface-secondary: #EFEBE4;
+  --nb-shadow-dark: #CBC5BA;
+  --nb-shadow-light: #FFFFFF;
+  --nb-shade-ambient: rgba(43, 38, 34, 0.16);
+  --nb-shade-deep: rgba(43, 38, 34, 0.22);
+  --nb-vibe-marigold: rgba(239, 199, 164, 0.42);
+  --nb-vibe-leaf: rgba(220, 232, 204, 0.48);
+  --nb-vibe-sand: rgba(234, 223, 200, 0.5);
+}
+
+/* Interactive sections: break flat plane with 3D hover readiness & tactile dark-shade click */
+.section-tactile {
+  transition: transform 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
+}
+
+.section-tactile:hover,
+.section-tactile:focus-within {
+  box-shadow:
+    10px 12px 24px var(--nb-shade-ambient),
+    8px 8px 18px var(--nb-shadow-dark),
+    -8px -8px 18px var(--nb-shadow-light);
+}
+
+.section-tactile:active,
+.section-tactile.is-section-pressed {
+  transform: translateY(1px);
+  box-shadow:
+    inset 4px 4px 10px var(--nb-shadow-dark),
+    inset -4px -4px 10px var(--nb-shadow-light),
+    4px 6px 14px var(--nb-shade-ambient);
+}
+
+/* Wake-up cards: lift with surrounding dark shade + portal-vibe tint gradient */
+.card-wake {
+  --card-vibe: var(--nb-vibe-marigold);
+  transition: transform 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
+  will-change: transform, box-shadow;
+}
+
+.card-wake[data-portal-vibe="marigold"] { --card-vibe: var(--nb-vibe-marigold); }
+.card-wake[data-portal-vibe="leaf"] { --card-vibe: var(--nb-vibe-leaf); }
+.card-wake[data-portal-vibe="sand"] { --card-vibe: var(--nb-vibe-sand); }
+
+.card-wake:hover,
+.card-wake:focus-within {
+  transform: translateY(-3px);
+  background-image: linear-gradient(135deg, #EFEBE4 0%, var(--card-vibe) 100%);
+  box-shadow:
+    12px 16px 28px var(--nb-shade-deep),
+    8px 8px 18px var(--nb-shadow-dark),
+    -8px -8px 18px var(--nb-shadow-light);
+}
+
+.card-wake:active,
+.card-wake.is-card-pressed {
+  transform: translateY(1px);
+  background-image: linear-gradient(135deg, #E8E4DD 0%, var(--card-vibe) 100%);
+  box-shadow:
+    inset 4px 4px 10px var(--nb-shadow-dark),
+    inset -4px -4px 10px var(--nb-shadow-light),
+    6px 8px 16px var(--nb-shade-ambient);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .section-tactile,
+  .card-wake {
+    transition: box-shadow 150ms ease, background-color 150ms ease !important;
+  }
+  .section-tactile:active,
+  .section-tactile.is-section-pressed,
+  .card-wake:hover,
+  .card-wake:focus-within,
+  .card-wake:active,
+  .card-wake.is-card-pressed {
+    transform: none !important;
+  }
+}
+

@@ -1,0 +1,274 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NityaBloom Home — Madurai Malli Jasmine String</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#C74A17',
+        'on-primary': '#FFFFFF',
+        'surface': '#E8E4DD',
+        'on-surface': '#2B2622',
+        'surface-secondary': '#EFEBE4',
+        'on-surface-secondary': '#2B2622',
+        'on-surface-variant': '#5C554D',
+        'dark-bar': '#2B2622',
+        'on-dark-bar': '#FFFFFF',
+        'success': '#4F7A3A',
+        'on-success': '#FFFFFF',
+        'warning': '#8A5300',
+        'on-warning': '#FFFFFF',
+        'error': '#B3261E',
+        'on-error': '#FFFFFF',
+        'marigold-tint': '#EFC7A4',
+        'on-marigold-tint': '#2B2622',
+        'leaf-tint': '#DCE8CC',
+        'on-leaf-tint': '#2B2622',
+        'sand-tint': '#EADFC8',
+        'on-sand-tint': '#2B2622',
+        'shadow-dark': '#CBC5BA',
+        'shadow-light': '#FFFFFF',
+      },
+      borderRadius: {
+        'well': '20px',
+        'button': '22px',
+        'pill': '22px',
+        'card': '28px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        '2xl': '48px',
+        'touch-min': '44px',
+      },
+      fontFamily: {
+        'display': ['"Fraunces"', 'sans-serif'],
+        'headline': ['"Fraunces"', 'sans-serif'],
+        'price': ['"Fraunces"', 'sans-serif'],
+        'title': ['"Nunito"', 'sans-serif'],
+        'body': ['"Nunito"', 'sans-serif'],
+        'tabular': ['"Nunito"', 'sans-serif'],
+        'label': ['"Nunito"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'price-lg': ['28px', { lineHeight: '34px', fontWeight: '600' }],
+        'title-lg': ['20px', { lineHeight: '28px', fontWeight: '800' }],
+        'body-lg': ['16px', { lineHeight: '24px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '22px', fontWeight: '600' }],
+        'tabular-md': ['14px', { lineHeight: '20px', fontWeight: '700' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '700' }],
+      },
+      transitionDuration: {
+        'hover-lift': '150ms',
+        'press-in': '150ms',
+        'drawer-enter': '250ms',
+        'drawer-exit': '150ms',
+      },
+      transitionDelay: {
+        'hover-lift': '0ms',
+        'press-in': '0ms',
+        'drawer-enter': '0ms',
+        'drawer-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'hover-lift': 'ease',
+        'press-in': 'ease',
+        'drawer-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'drawer-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&amp;family=Nunito:wght@600;700;800&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../shared/tactile-interactions.css">
+  <link rel="stylesheet" href="../../shared/AddToCart.css">
+  <script src="https://cdn.jsdelivr.net/npm/lucide@latest/dist/umd/lucide.min.js"></script>
+  <script>document.addEventListener('DOMContentLoaded', () => lucide.createIcons());</script>
+  <script src="../../shared/nityabloom-state.js"></script>
+  <script src="../../shared/AddToCartButton.js"></script>
+  <style>
+    .shadow-raised { box-shadow: 8px 8px 18px #CBC5BA, -8px -8px 18px #FFFFFF; }
+    .shadow-raised-sm { box-shadow: 4px 4px 9px #CBC5BA, -4px -4px 9px #FFFFFF; }
+    .shadow-pressed { box-shadow: inset 4px 4px 9px #CBC5BA, inset -4px -4px 9px #FFFFFF; }
+    .shadow-floating { box-shadow: 16px 16px 36px rgba(120, 110, 95, 0.35), -8px -8px 24px #FFFFFF; }
+    .btn-primary-shadow { box-shadow: 6px 6px 14px #CBC5BA, -6px -6px 14px #FFFFFF; }
+    .btn-tactile { transition: transform 150ms ease, box-shadow 150ms ease; }
+    .btn-tactile:hover:not(:disabled) { transform: translateY(-1px); }
+    .btn-tactile:active:not(:disabled) { transform: translateY(1px); box-shadow: inset 4px 4px 9px #CBC5BA, inset -4px -4px 9px #FFFFFF; }
+    .btn-primary-tactile:active:not(:disabled) { transform: translateY(1px); box-shadow: inset 3px 3px 8px rgba(43, 38, 34, 0.35); }
+    .focus-ring:focus-visible { outline: 2px solid #C74A17; outline-offset: 2px; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <div class="w-full max-w-[1200px] mx-auto px-md md:px-xl py-lg flex-1 flex flex-col gap-xl">
+
+    <!-- Home Portal Header -->
+    <header class="bg-surface rounded-card shadow-raised px-lg py-md flex flex-wrap items-center justify-between gap-md">
+      <div class="flex items-center gap-md">
+        <a href="../home-shop/HomeShop.html" class="focus-ring rounded-well inline-flex items-center shrink-0">
+          <img src="../../images/logo.svg" alt="NityaBloom" class="h-10 w-auto object-contain">
+        </a>
+        <span class="px-md py-xs rounded-pill bg-marigold-tint text-on-marigold-tint inline-flex items-center gap-xs shrink-0">
+          <i data-lucide="home" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Home</span>
+        </span>
+        <nav aria-label="Home portal" class="flex items-center gap-sm pl-sm">
+          <a href="../home-shop/HomeShop.html" class="min-h-touch-min px-md py-xs rounded-pill shadow-pressed bg-marigold-tint text-on-marigold-tint focus-ring inline-flex items-center">
+            <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Shop</span>
+          </a>
+          <a href="../home-slots/HomeDeliverySlots.html" class="min-h-touch-min px-md py-xs rounded-pill shadow-raised-sm bg-surface text-on-surface btn-tactile focus-ring inline-flex items-center">
+            <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Orders</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-md flex-1 justify-end">
+        <label class="min-h-touch-min px-md bg-surface rounded-well shadow-pressed flex items-center gap-sm w-full sm:w-56 focus-within:outline focus-within:outline-2 focus-within:outline-primary focus-within:outline-offset-2">
+          <i data-lucide="search" class="w-4 h-4 text-on-surface-variant shrink-0" stroke-width="2" aria-hidden="true"></i>
+          <input type="search" placeholder="Search flowers, produce" aria-label="Search flowers or produce" class="w-full bg-transparent text-on-surface placeholder:text-on-surface-variant border-0 focus:ring-0 p-0 font-body text-body-md">
+        </label>
+
+        <div class="min-h-touch-min px-md py-xs rounded-pill shadow-pressed bg-surface-secondary inline-flex items-center gap-xs shrink-0">
+          <i data-lucide="map-pin" class="w-4 h-4 text-on-surface-variant" stroke-width="2" aria-hidden="true"></i>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">Indiranagar, 560038</span>
+        </div>
+
+        <a id="header-cart-btn" href="../nityabloom_home_cart_drawer/code.html" class="min-h-touch-min px-md py-xs rounded-button shadow-raised-sm bg-surface text-on-surface btn-tactile focus-ring inline-flex items-center gap-sm shrink-0">
+          <i id="header-cart-icon" data-lucide="shopping-basket" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
+          <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Cart</span>
+          <span id="header-cart-count" aria-live="polite" data-design-text-token="label-sm" class="px-sm py-xs rounded-pill bg-marigold-tint text-on-marigold-tint font-label text-label-sm tabular-nums">1</span>
+        </a>
+
+        <details class="relative">
+          <summary class="min-h-touch-min px-md py-xs rounded-button shadow-raised-sm bg-surface text-on-surface btn-tactile focus-ring inline-flex items-center gap-xs cursor-pointer list-none">
+            <i data-lucide="user" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
+            <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Kavitha</span>
+            <i data-lucide="chevron-down" class="w-4 h-4 text-on-surface-variant" stroke-width="2" aria-hidden="true"></i>
+          </summary>
+          <div class="absolute right-0 mt-sm w-48 bg-surface rounded-card shadow-floating p-sm flex flex-col gap-xs z-20">
+            <a href="../home-slots/HomeDeliverySlots.html" class="min-h-touch-min px-md py-xs rounded-well hover:bg-surface-secondary focus-ring flex items-center gap-sm">
+              <i data-lucide="package" class="w-4 h-4 text-on-surface-variant" stroke-width="2" aria-hidden="true"></i>
+              <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Orders</span>
+            </a>
+            <a href="#addresses" class="min-h-touch-min px-md py-xs rounded-well hover:bg-surface-secondary focus-ring flex items-center gap-sm">
+              <i data-lucide="map-pin" class="w-4 h-4 text-on-surface-variant" stroke-width="2" aria-hidden="true"></i>
+              <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Saved addresses</span>
+            </a>
+            <a href="../login/Login.html" class="min-h-touch-min px-md py-xs rounded-well hover:bg-surface-secondary focus-ring flex items-center gap-sm">
+              <i data-lucide="log-out" class="w-4 h-4 text-on-surface-variant" stroke-width="2" aria-hidden="true"></i>
+              <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Log out</span>
+            </a>
+          </div>
+        </details>
+      </div>
+    </header>
+
+    <!-- Back link -->
+    <div>
+      <a href="../home-shop/HomeShop.html" class="min-h-touch-min px-md py-sm bg-surface text-on-surface rounded-button shadow-raised-sm btn-tactile focus-ring inline-flex items-center gap-xs">
+        <i data-lucide="arrow-left" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
+        <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Back to Shop</span>
+      </a>
+    </div>
+
+    <!-- Product Detail: Large Photo Left, Pack Choice & Price Right -->
+    <main data-portal-vibe="marigold" class="section-tactile card-wake bg-surface rounded-card shadow-raised p-lg md:p-xl grid grid-cols-1 lg:grid-cols-12 gap-xl items-start">
+      <div class="lg:col-span-6">
+        <div class="rounded-well shadow-pressed bg-surface-secondary p-md overflow-hidden">
+          <img src="../../images/prod_jasmine.jpg" alt="Fresh white Madurai Malli Jasmine string on a banana leaf" class="w-full h-80 md:h-[420px] object-cover rounded-well">
+        </div>
+      </div>
+
+      <div class="lg:col-span-6 flex flex-col gap-lg">
+        <div class="flex flex-col gap-sm">
+          <span data-design-text-token="label-sm" class="self-start px-md py-xs rounded-pill bg-marigold-tint text-on-marigold-tint font-label text-label-sm">Pooja Fresh · Flowers</span>
+          <h1 data-design-text-token="display-lg" class="font-display text-display-lg-mobile md:text-display-lg text-on-surface">Madurai Malli Jasmine String</h1>
+          <p data-design-text-token="body-lg" class="font-body text-body-lg text-on-surface-variant max-w-prose">Hand-strung before 5:00 AM with tight white buds and wrapped in fresh banana leaf to hold fragrance through evening aarti.</p>
+        </div>
+
+        <div class="flex flex-col gap-sm">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Select pack</span>
+          <div class="flex flex-wrap gap-md" role="radiogroup" aria-label="Pack size">
+            <button type="button" data-nb-local="true" data-pack="1m String" data-price="120" data-selected="true" class="pack-option min-h-touch-min px-lg py-sm rounded-pill shadow-pressed bg-marigold-tint text-on-marigold-tint font-tabular text-tabular-md focus-ring cursor-pointer">String (1m)</button>
+            <button type="button" data-nb-local="true" data-pack="250g" data-price="185" class="pack-option min-h-touch-min px-lg py-sm rounded-pill shadow-raised-sm bg-surface text-on-surface font-tabular text-tabular-md btn-tactile focus-ring cursor-pointer">250 g</button>
+            <button type="button" data-nb-local="true" data-pack="500g" data-price="350" class="pack-option min-h-touch-min px-lg py-sm rounded-pill shadow-raised-sm bg-surface text-on-surface font-tabular text-tabular-md btn-tactile focus-ring cursor-pointer">500 g</button>
+            <button type="button" data-nb-local="true" data-pack="1kg" data-price="680" class="pack-option min-h-touch-min px-lg py-sm rounded-pill shadow-raised-sm bg-surface text-on-surface font-tabular text-tabular-md btn-tactile focus-ring cursor-pointer">1 kg</button>
+          </div>
+        </div>
+
+        <div class="flex items-baseline gap-md pt-sm">
+          <span id="detail-price" data-design-text-token="price-lg" class="font-price text-price-lg text-on-surface tabular-nums">₹120</span>
+          <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Today&#39;s morning rate</span>
+        </div>
+
+        <div id="detail-atc-mount" class="pt-sm"></div>
+      </div>
+    </main>
+
+  </div>
+
+  <script>
+    (function () {
+      const options = Array.from(document.querySelectorAll('.pack-option'));
+      const priceEl = document.getElementById('detail-price');
+      const mountEl = document.getElementById('detail-atc-mount');
+
+      function getSelected() {
+        const active = options.find((o) => o.getAttribute('data-selected') === 'true') || options[0];
+        return {
+          pack: active.getAttribute('data-pack'),
+          price: Number(active.getAttribute('data-price')) || 120
+        };
+      }
+
+      options.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          options.forEach((o) => {
+            o.removeAttribute('data-selected');
+            o.className = 'pack-option min-h-touch-min px-lg py-sm rounded-pill shadow-raised-sm bg-surface text-on-surface font-tabular text-tabular-md btn-tactile focus-ring cursor-pointer';
+          });
+          btn.setAttribute('data-selected', 'true');
+          btn.className = 'pack-option min-h-touch-min px-lg py-sm rounded-pill shadow-pressed bg-marigold-tint text-on-marigold-tint font-tabular text-tabular-md focus-ring cursor-pointer';
+          priceEl.textContent = '₹' + btn.getAttribute('data-price');
+        });
+      });
+
+      window.AddToCartButton.mount(mountEl, {
+        productId: 'home:jasmine',
+        portal: 'home',
+        name: 'Madurai Malli Jasmine String',
+        img: '../../images/prod_jasmine.jpg',
+        variant: 'detail',
+        viewCartUrl: '../nityabloom_home_cart_drawer/code.html',
+        onViewCart: function (e) {
+          try {
+            if (window.parent && window.parent !== window && typeof window.parent.nbGo === 'function') {
+              e.preventDefault();
+              window.parent.nbGo('nityabloom_home_cart_drawer');
+            }
+          } catch (err) {}
+        },
+        resolveMeta: getSelected
+      });
+    })();
+  </script>
+
+
+
+</body></html>

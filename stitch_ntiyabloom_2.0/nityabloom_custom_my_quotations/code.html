@@ -1,0 +1,232 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NityaBloom Custom — My Quotations</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#C74A17',
+        'on-primary': '#FFFFFF',
+        'surface': '#E8E4DD',
+        'on-surface': '#2B2622',
+        'surface-secondary': '#EFEBE4',
+        'on-surface-secondary': '#2B2622',
+        'on-surface-variant': '#5C554D',
+        'dark-bar': '#2B2622',
+        'on-dark-bar': '#FFFFFF',
+        'success': '#4F7A3A',
+        'on-success': '#FFFFFF',
+        'warning': '#8A5300',
+        'on-warning': '#FFFFFF',
+        'error': '#B3261E',
+        'on-error': '#FFFFFF',
+        'marigold-tint': '#EFC7A4',
+        'on-marigold-tint': '#2B2622',
+        'leaf-tint': '#DCE8CC',
+        'on-leaf-tint': '#2B2622',
+        'sand-tint': '#EADFC8',
+        'on-sand-tint': '#2B2622',
+        'shadow-dark': '#CBC5BA',
+        'shadow-light': '#FFFFFF',
+      },
+      borderRadius: {
+        'well': '20px',
+        'button': '22px',
+        'pill': '22px',
+        'card': '28px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        '2xl': '48px',
+        'touch-min': '44px',
+      },
+      fontFamily: {
+        'display': ['"Fraunces"', 'sans-serif'],
+        'headline': ['"Fraunces"', 'sans-serif'],
+        'price': ['"Fraunces"', 'sans-serif'],
+        'title': ['"Nunito"', 'sans-serif'],
+        'body': ['"Nunito"', 'sans-serif'],
+        'tabular': ['"Nunito"', 'sans-serif'],
+        'label': ['"Nunito"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'price-lg': ['28px', { lineHeight: '34px', fontWeight: '600' }],
+        'title-lg': ['20px', { lineHeight: '28px', fontWeight: '800' }],
+        'body-lg': ['16px', { lineHeight: '24px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '22px', fontWeight: '600' }],
+        'tabular-md': ['14px', { lineHeight: '20px', fontWeight: '700' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '700' }],
+      },
+      transitionDuration: {
+        'hover-lift': '150ms',
+        'press-in': '150ms',
+        'drawer-enter': '250ms',
+        'drawer-exit': '150ms',
+      },
+      transitionDelay: {
+        'hover-lift': '0ms',
+        'press-in': '0ms',
+        'drawer-enter': '0ms',
+        'drawer-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'hover-lift': 'ease',
+        'press-in': 'ease',
+        'drawer-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'drawer-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&amp;family=Nunito:wght@600;700;800&amp;display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/lucide@latest/dist/umd/lucide.min.js"></script>
+  <script>document.addEventListener('DOMContentLoaded', () => lucide.createIcons());</script>
+  <style>
+    .shadow-raised { box-shadow: 8px 8px 18px #CBC5BA, -8px -8px 18px #FFFFFF; }
+    .shadow-raised-sm { box-shadow: 4px 4px 9px #CBC5BA, -4px -4px 9px #FFFFFF; }
+    .shadow-pressed { box-shadow: inset 4px 4px 9px #CBC5BA, inset -4px -4px 9px #FFFFFF; }
+    .shadow-floating { box-shadow: 16px 16px 36px rgba(120, 110, 95, 0.35), -8px -8px 24px #FFFFFF; }
+    .btn-tactile { transition: transform 150ms ease, box-shadow 150ms ease; }
+    .btn-tactile:hover { transform: translateY(-1px); }
+    .focus-ring:focus-visible { outline: 2px solid #C74A17; outline-offset: 2px; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <div class="w-full max-w-[1200px] mx-auto px-md md:px-xl py-lg flex-1 flex flex-col gap-xl">
+
+    <!-- Custom Portal Header -->
+    <header class="bg-surface rounded-card shadow-raised px-lg py-md flex flex-wrap items-center justify-between gap-md">
+      <div class="flex items-center gap-md">
+        <a href="../custom-new-request/CustomNewRequest.html" class="focus-ring rounded-well inline-flex items-center shrink-0">
+          <img src="../../images/logo.svg" alt="NityaBloom" class="h-10 w-auto object-contain">
+        </a>
+        <span class="px-md py-xs rounded-pill bg-sand-tint text-on-sand-tint inline-flex items-center gap-xs shrink-0">
+          <i data-lucide="clipboard-list" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Custom</span>
+        </span>
+        <nav aria-label="Custom portal" class="flex items-center gap-sm pl-sm">
+          <a href="../custom-new-request/CustomNewRequest.html" class="min-h-touch-min px-md py-xs rounded-pill shadow-raised-sm bg-surface text-on-surface btn-tactile focus-ring inline-flex items-center">
+            <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">New request</span>
+          </a>
+          <a href="CustomQuotations.html" aria-current="page" class="min-h-touch-min px-md py-xs rounded-pill shadow-pressed bg-sand-tint text-on-sand-tint focus-ring inline-flex items-center">
+            <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">My quotations</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="flex items-center gap-md">
+        <details class="relative">
+          <summary class="min-h-touch-min px-md py-xs rounded-button shadow-raised-sm bg-surface text-on-surface btn-tactile focus-ring inline-flex items-center gap-xs cursor-pointer list-none">
+            <i data-lucide="user" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
+            <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Ramesh Nair</span>
+            <i data-lucide="chevron-down" class="w-4 h-4 text-on-surface-variant" stroke-width="2" aria-hidden="true"></i>
+          </summary>
+          <div class="absolute right-0 mt-sm w-48 bg-surface rounded-card shadow-floating p-sm flex flex-col gap-xs z-20">
+            <a href="#addresses" class="min-h-touch-min px-md py-xs rounded-well hover:bg-surface-secondary focus-ring flex items-center gap-sm">
+              <i data-lucide="map-pin" class="w-4 h-4 text-on-surface-variant" stroke-width="2" aria-hidden="true"></i>
+              <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Saved addresses</span>
+            </a>
+            <a href="../login/Login.html" class="min-h-touch-min px-md py-xs rounded-well hover:bg-surface-secondary focus-ring flex items-center gap-sm">
+              <i data-lucide="log-out" class="w-4 h-4 text-on-surface-variant" stroke-width="2" aria-hidden="true"></i>
+              <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Log out</span>
+            </a>
+          </div>
+        </details>
+      </div>
+    </header>
+
+    <main class="max-w-3xl w-full mx-auto flex flex-col gap-xl">
+      <div class="flex flex-col gap-xs">
+        <h1 data-design-text-token="display-lg" class="font-display text-display-lg-mobile md:text-display-lg text-on-surface">My quotations</h1>
+        <p data-design-text-token="body-lg" class="font-body text-body-lg text-on-surface-variant">Track custom event and temple requests from submission to PhonePe settlement.</p>
+      </div>
+
+      <!-- Timeline-Style List -->
+      <section aria-label="Quotation timeline" class="relative pl-xl flex flex-col gap-lg">
+        <!-- Vertical timeline track -->
+        <div aria-hidden="true" class="absolute left-3 top-6 bottom-6 w-0.5 bg-shadow-dark"></div>
+
+        <!-- Item 1: Pending -->
+        <article class="relative">
+          <span aria-hidden="true" class="absolute -left-xl top-6 w-6 h-6 rounded-full bg-sand-tint shadow-raised-sm flex items-center justify-center">
+            <span class="w-2 h-2 rounded-full bg-on-surface"></span>
+          </span>
+          <a href="../custom-quote-detail/CustomQuoteDetail.html?state=pending" class="block bg-surface rounded-card shadow-raised p-lg btn-tactile focus-ring">
+            <div class="flex flex-wrap items-center justify-between gap-md">
+              <div class="flex flex-col gap-xs">
+                <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md text-on-surface tabular-nums">#NB-Q-2048</span>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">2 Dec 2026 · 4 items · Malleswaram Temple Hall</p>
+              </div>
+              <div class="flex items-center gap-md">
+                <span data-design-text-token="label-sm" class="px-md py-xs rounded-pill bg-sand-tint text-on-sand-tint font-label text-label-sm">Pending</span>
+                <i data-lucide="chevron-right" class="w-4 h-4 text-on-surface-variant" stroke-width="2" aria-hidden="true"></i>
+              </div>
+            </div>
+          </a>
+        </article>
+
+        <!-- Item 2: Quoted -->
+        <article class="relative">
+          <span aria-hidden="true" class="absolute -left-xl top-6 w-6 h-6 rounded-full bg-dark-bar shadow-raised-sm flex items-center justify-center">
+            <span class="w-2 h-2 rounded-full bg-on-dark-bar"></span>
+          </span>
+          <a href="../custom-quote-detail/CustomQuoteDetail.html" class="block bg-surface rounded-card shadow-raised p-lg btn-tactile focus-ring">
+            <div class="flex flex-wrap items-center justify-between gap-md">
+              <div class="flex flex-col gap-xs">
+                <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md text-on-surface tabular-nums">#NB-Q-2041</span>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">1 Dec 2026 · 3 items · Jayanagar 4th Block</p>
+              </div>
+              <div class="flex items-center gap-md">
+                <span data-design-text-token="label-sm" class="px-md py-xs rounded-pill bg-dark-bar text-on-dark-bar font-label text-label-sm">Quoted</span>
+                <i data-lucide="chevron-right" class="w-4 h-4 text-on-surface-variant" stroke-width="2" aria-hidden="true"></i>
+              </div>
+            </div>
+          </a>
+        </article>
+
+        <!-- Item 3: Paid -->
+        <article class="relative">
+          <span aria-hidden="true" class="absolute -left-xl top-6 w-6 h-6 rounded-full bg-success shadow-raised-sm flex items-center justify-center">
+            <i data-lucide="check" class="w-3.5 h-3.5 text-on-success" stroke-width="2" aria-hidden="true"></i>
+          </span>
+          <a href="../custom-quote-detail/CustomQuoteDetail.html" class="block bg-surface rounded-card shadow-raised p-lg btn-tactile focus-ring">
+            <div class="flex flex-wrap items-center justify-between gap-md">
+              <div class="flex flex-col gap-xs">
+                <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md text-on-surface tabular-nums">#NB-Q-2019</span>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">24 Nov 2026 · 5 items · Basavanagudi</p>
+              </div>
+              <div class="flex items-center gap-md">
+                <span data-design-text-token="label-sm" class="inline-flex items-center gap-xs px-md py-xs rounded-pill bg-success text-on-success font-label text-label-sm">
+                  <i data-lucide="check" class="w-3.5 h-3.5" stroke-width="2" aria-hidden="true"></i>
+                  Paid
+                </span>
+                <i data-lucide="chevron-right" class="w-4 h-4 text-on-surface-variant" stroke-width="2" aria-hidden="true"></i>
+              </div>
+            </div>
+          </a>
+        </article>
+      </section>
+    </main>
+
+  </div>
+
+
+
+</body></html>

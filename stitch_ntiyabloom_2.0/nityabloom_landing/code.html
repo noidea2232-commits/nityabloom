@@ -1,0 +1,205 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NityaBloom — Fresh flowers and produce, delivered</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#C74A17',
+        'on-primary': '#FFFFFF',
+        'surface': '#E8E4DD',
+        'on-surface': '#2B2622',
+        'surface-secondary': '#EFEBE4',
+        'on-surface-secondary': '#2B2622',
+        'on-surface-variant': '#5C554D',
+        'dark-bar': '#2B2622',
+        'on-dark-bar': '#FFFFFF',
+        'success': '#4F7A3A',
+        'on-success': '#FFFFFF',
+        'warning': '#8A5300',
+        'on-warning': '#FFFFFF',
+        'error': '#B3261E',
+        'on-error': '#FFFFFF',
+        'marigold-tint': '#EFC7A4',
+        'on-marigold-tint': '#2B2622',
+        'leaf-tint': '#DCE8CC',
+        'on-leaf-tint': '#2B2622',
+        'sand-tint': '#EADFC8',
+        'on-sand-tint': '#2B2622',
+        'shadow-dark': '#CBC5BA',
+        'shadow-light': '#FFFFFF',
+      },
+      borderRadius: {
+        'well': '20px',
+        'button': '22px',
+        'pill': '22px',
+        'card': '28px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        '2xl': '48px',
+        'touch-min': '44px',
+      },
+      fontFamily: {
+        'display': ['"Fraunces"', 'sans-serif'],
+        'headline': ['"Fraunces"', 'sans-serif'],
+        'price': ['"Fraunces"', 'sans-serif'],
+        'title': ['"Nunito"', 'sans-serif'],
+        'body': ['"Nunito"', 'sans-serif'],
+        'tabular': ['"Nunito"', 'sans-serif'],
+        'label': ['"Nunito"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'price-lg': ['28px', { lineHeight: '34px', fontWeight: '600' }],
+        'title-lg': ['20px', { lineHeight: '28px', fontWeight: '800' }],
+        'body-lg': ['16px', { lineHeight: '24px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '22px', fontWeight: '600' }],
+        'tabular-md': ['14px', { lineHeight: '20px', fontWeight: '700' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '700' }],
+      },
+      transitionDuration: {
+        'hover-lift': '150ms',
+        'press-in': '150ms',
+        'drawer-enter': '250ms',
+        'drawer-exit': '150ms',
+      },
+      transitionDelay: {
+        'hover-lift': '0ms',
+        'press-in': '0ms',
+        'drawer-enter': '0ms',
+        'drawer-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'hover-lift': 'ease',
+        'press-in': 'ease',
+        'drawer-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'drawer-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&amp;family=Nunito:wght@600;700;800&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../shared/tactile-interactions.css">
+  <script src="https://cdn.jsdelivr.net/npm/lucide@latest/dist/umd/lucide.min.js"></script>
+  <script>document.addEventListener('DOMContentLoaded', () => lucide.createIcons());</script>
+  <script src="../../shared/nityabloom-state.js"></script>
+  <style>
+    .shadow-raised { box-shadow: 8px 8px 18px #CBC5BA, -8px -8px 18px #FFFFFF; }
+    .shadow-raised-sm { box-shadow: 4px 4px 9px #CBC5BA, -4px -4px 9px #FFFFFF; }
+    .shadow-pressed { box-shadow: inset 4px 4px 9px #CBC5BA, inset -4px -4px 9px #FFFFFF; }
+    .btn-primary-shadow { box-shadow: 6px 6px 14px #CBC5BA, -6px -6px 14px #FFFFFF; }
+    .btn-tactile { transition: transform 150ms ease, box-shadow 150ms ease; }
+    .btn-tactile:hover { transform: translateY(-1px); }
+    .btn-tactile:active { transform: translateY(1px); box-shadow: inset 4px 4px 9px #CBC5BA, inset -4px -4px 9px #FFFFFF; }
+    .btn-primary-tactile:active { transform: translateY(1px); box-shadow: inset 3px 3px 8px rgba(43, 38, 34, 0.35); }
+    .focus-ring:focus-visible { outline: 2px solid #C74A17; outline-offset: 2px; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <div class="w-full max-w-[1200px] mx-auto px-md md:px-xl py-lg flex-1 flex flex-col gap-2xl">
+
+    <!-- Header -->
+    <header class="bg-surface rounded-card shadow-raised px-md md:px-lg py-md flex items-center justify-between gap-sm md:gap-md">
+      <a href="#top" class="focus-ring rounded-well inline-flex items-center shrink-0">
+        <img src="../../images/logo.svg" alt="NityaBloom" class="h-9 md:h-12 w-auto object-contain">
+      </a>
+      <nav aria-label="Primary" class="flex items-center gap-sm md:gap-md">
+        <a href="../login/Login.html" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="min-h-touch-min px-md md:px-lg py-sm bg-surface text-on-surface rounded-button shadow-raised-sm btn-tactile focus-ring inline-flex items-center justify-center shrink-0">
+          <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Login</span>
+        </a>
+        <a href="../login/Login.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="min-h-touch-min px-md md:px-lg py-sm bg-primary text-on-primary rounded-button btn-primary-shadow btn-tactile btn-primary-tactile focus-ring inline-flex items-center justify-center shrink-0">
+          <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Get started</span>
+        </a>
+      </nav>
+    </header>
+
+    <!-- Split Hero -->
+    <main class="flex flex-col gap-2xl">
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-xl items-center">
+        <div class="lg:col-span-6 flex flex-col items-start gap-lg">
+          <h1 data-design-text-token="display-lg" class="font-display text-display-lg-mobile md:text-display-lg text-on-surface text-balance">Fresh flowers and produce, delivered</h1>
+          <p data-design-text-token="body-lg" class="font-body text-body-lg text-on-surface-variant max-w-prose text-pretty">Morning-harvested garlands, seasonal vegetables, fruits, and pooja essentials dispatched daily from KR Market and Koyambedu.</p>
+          <div class="flex flex-wrap items-center gap-md pt-sm">
+            <a href="../login/Login.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="min-h-touch-min px-lg py-sm bg-primary text-on-primary rounded-button btn-primary-shadow btn-tactile btn-primary-tactile focus-ring inline-flex items-center justify-center gap-sm shrink-0">
+              <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Get started</span>
+              <i data-lucide="arrow-right" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
+            </a>
+            <a href="../login/Login.html" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="min-h-touch-min px-lg py-sm bg-surface text-on-surface rounded-button shadow-raised-sm btn-tactile focus-ring inline-flex items-center justify-center shrink-0">
+              <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Login</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="lg:col-span-6">
+          <div class="rounded-card shadow-raised bg-surface p-md">
+            <div class="rounded-well shadow-pressed bg-surface-secondary p-sm overflow-hidden">
+              <img src="../../images/landing_hero.jpg" alt="Fresh marigold garlands, ripe red tomatoes, curry leaves, and bananas in a bamboo basket" class="w-full h-72 md:h-96 object-cover rounded-well">
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Three Portal Overview Cards -->
+      <section aria-label="Ordering portals" class="grid grid-cols-1 md:grid-cols-3 gap-lg items-stretch">
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" data-portal-vibe="marigold" class="card-wake bg-surface rounded-card shadow-raised p-lg flex flex-col gap-md h-full">
+          <div class="flex items-center justify-between gap-sm">
+            <span class="min-h-touch-min min-w-touch-min rounded-well shadow-pressed bg-surface-secondary inline-flex items-center justify-center text-on-surface">
+              <i data-lucide="home" class="w-5 h-5" stroke-width="2" aria-hidden="true"></i>
+            </span>
+            <span data-design-text-token="label-sm" class="px-md py-xs rounded-pill bg-marigold-tint text-on-marigold-tint font-label text-label-sm">Home</span>
+          </div>
+          <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Home &amp; daily needs</h2>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant text-pretty">Photo-led storefront for daily pooja flowers, fresh greens, fruits, and camphor.</p>
+        </article>
+
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" data-portal-vibe="leaf" class="card-wake bg-surface rounded-card shadow-raised p-lg flex flex-col gap-md h-full">
+          <div class="flex items-center justify-between gap-sm">
+            <span class="min-h-touch-min min-w-touch-min rounded-well shadow-pressed bg-surface-secondary inline-flex items-center justify-center text-on-surface">
+              <i data-lucide="building-2" class="w-5 h-5" stroke-width="2" aria-hidden="true"></i>
+            </span>
+            <span data-design-text-token="label-sm" class="px-md py-xs rounded-pill bg-leaf-tint text-on-leaf-tint font-label text-label-sm">Commercial</span>
+          </div>
+          <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Hotel &amp; canteen bulk</h2>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant text-pretty">Dense table ordering with crate weights, quantity-first controls, and sticky order totals.</p>
+        </article>
+
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" data-portal-vibe="sand" class="card-wake bg-surface rounded-card shadow-raised p-lg flex flex-col gap-md h-full">
+          <div class="flex items-center justify-between gap-sm">
+            <span class="min-h-touch-min min-w-touch-min rounded-well shadow-pressed bg-surface-secondary inline-flex items-center justify-center text-on-surface">
+              <i data-lucide="file-text" class="w-5 h-5" stroke-width="2" aria-hidden="true"></i>
+            </span>
+            <span data-design-text-token="label-sm" class="px-md py-xs rounded-pill bg-sand-tint text-on-sand-tint font-label text-label-sm">Bespoke</span>
+          </div>
+          <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Custom order &amp; quotation</h2>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant text-pretty">Calm single-column request form for weddings, temple festivals, and bulk quotes.</p>
+        </article>
+      </section>
+    </main>
+
+    <!-- Simple Footer -->
+    <footer class="pt-lg pb-md flex flex-col sm:flex-row items-center justify-between gap-sm text-on-surface-variant">
+      <p data-design-text-token="body-md" class="font-body text-body-md">© 2026 NityaBloom Agro &amp; Florals Pvt. Ltd.</p>
+      <p data-design-text-token="label-sm" class="font-label text-label-sm">Serving Bengaluru, Chennai &amp; Hyderabad · 5:30 AM morning dispatch</p>
+    </footer>
+
+  </div>
+
+
+
+</body></html>

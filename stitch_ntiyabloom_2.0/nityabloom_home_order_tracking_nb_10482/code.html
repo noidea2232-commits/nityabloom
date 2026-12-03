@@ -1,0 +1,309 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NityaBloom Home — Order Tracking NB-10482</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#C74A17',
+        'on-primary': '#FFFFFF',
+        'surface': '#E8E4DD',
+        'on-surface': '#2B2622',
+        'surface-secondary': '#EFEBE4',
+        'on-surface-secondary': '#2B2622',
+        'on-surface-variant': '#5C554D',
+        'dark-bar': '#2B2622',
+        'on-dark-bar': '#FFFFFF',
+        'success': '#4F7A3A',
+        'on-success': '#FFFFFF',
+        'warning': '#8A5300',
+        'on-warning': '#FFFFFF',
+        'error': '#B3261E',
+        'on-error': '#FFFFFF',
+        'marigold-tint': '#EFC7A4',
+        'on-marigold-tint': '#2B2622',
+        'leaf-tint': '#DCE8CC',
+        'on-leaf-tint': '#2B2622',
+        'sand-tint': '#EADFC8',
+        'on-sand-tint': '#2B2622',
+        'shadow-dark': '#CBC5BA',
+        'shadow-light': '#FFFFFF',
+      },
+      borderRadius: {
+        'well': '20px',
+        'button': '22px',
+        'pill': '22px',
+        'card': '28px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        '2xl': '48px',
+        'touch-min': '44px',
+      },
+      fontFamily: {
+        'display': ['"Fraunces"', 'sans-serif'],
+        'headline': ['"Fraunces"', 'sans-serif'],
+        'price': ['"Fraunces"', 'sans-serif'],
+        'title': ['"Nunito"', 'sans-serif'],
+        'body': ['"Nunito"', 'sans-serif'],
+        'tabular': ['"Nunito"', 'sans-serif'],
+        'label': ['"Nunito"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'price-lg': ['28px', { lineHeight: '34px', fontWeight: '600' }],
+        'title-lg': ['20px', { lineHeight: '28px', fontWeight: '800' }],
+        'body-lg': ['16px', { lineHeight: '24px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '22px', fontWeight: '600' }],
+        'tabular-md': ['14px', { lineHeight: '20px', fontWeight: '700' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '700' }],
+      },
+      transitionDuration: {
+        'hover-lift': '150ms',
+        'press-in': '150ms',
+        'drawer-enter': '250ms',
+        'drawer-exit': '150ms',
+      },
+      transitionDelay: {
+        'hover-lift': '0ms',
+        'press-in': '0ms',
+        'drawer-enter': '0ms',
+        'drawer-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'hover-lift': 'ease',
+        'press-in': 'ease',
+        'drawer-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'drawer-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&amp;family=Nunito:wght@600;700;800&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../shared/tactile-interactions.css">
+  <script src="https://cdn.jsdelivr.net/npm/lucide@latest/dist/umd/lucide.min.js"></script>
+  <script>document.addEventListener('DOMContentLoaded', () => lucide.createIcons());</script>
+  <script src="../../shared/nityabloom-state.js"></script>
+  <style>
+    .shadow-raised { box-shadow: 8px 8px 18px #CBC5BA, -8px -8px 18px #FFFFFF; }
+    .shadow-raised-sm { box-shadow: 4px 4px 9px #CBC5BA, -4px -4px 9px #FFFFFF; }
+    .shadow-pressed { box-shadow: inset 4px 4px 9px #CBC5BA, inset -4px -4px 9px #FFFFFF; }
+    .shadow-floating { box-shadow: 16px 16px 36px rgba(120, 110, 95, 0.35), -8px -8px 24px #FFFFFF; }
+    .btn-primary-shadow { box-shadow: 6px 6px 14px #CBC5BA, -6px -6px 14px #FFFFFF; }
+    .btn-tactile { transition: transform 150ms ease, box-shadow 150ms ease; }
+    .btn-tactile:hover { transform: translateY(-1px); }
+    .focus-ring:focus-visible { outline: 2px solid #C74A17; outline-offset: 2px; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <div class="w-full max-w-[1200px] mx-auto px-md md:px-xl py-lg flex-1 flex flex-col gap-xl">
+
+    <!-- Home Portal Header -->
+    <header class="bg-surface rounded-card shadow-raised px-lg py-md flex flex-wrap items-center justify-between gap-md">
+      <div class="flex items-center gap-md">
+        <a href="../home-shop/HomeShop.html" class="focus-ring rounded-well inline-flex items-center shrink-0">
+          <img src="../../images/logo.svg" alt="NityaBloom" class="h-10 w-auto object-contain">
+        </a>
+        <span class="px-md py-xs rounded-pill bg-marigold-tint text-on-marigold-tint inline-flex items-center gap-xs shrink-0">
+          <i data-lucide="home" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Home</span>
+        </span>
+        <nav aria-label="Home portal" class="flex items-center gap-sm pl-sm">
+          <a href="../home-shop/HomeShop.html" class="min-h-touch-min px-md py-xs rounded-pill shadow-raised-sm bg-surface text-on-surface btn-tactile focus-ring inline-flex items-center">
+            <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Shop</span>
+          </a>
+          <a href="../home-orders/HomeOrders.html" aria-current="page" class="min-h-touch-min px-md py-xs rounded-pill shadow-pressed bg-marigold-tint text-on-marigold-tint focus-ring inline-flex items-center">
+            <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Orders</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="flex items-center gap-md">
+        <a href="../home-orders/HomeOrders.html" class="min-h-touch-min px-md py-sm bg-surface text-on-surface rounded-button shadow-raised-sm btn-tactile focus-ring inline-flex items-center gap-xs">
+          <i data-lucide="arrow-left" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
+          <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">All orders</span>
+        </a>
+      </div>
+    </header>
+
+    <!-- Title + State Switcher -->
+    <div class="flex flex-wrap items-center justify-between gap-md">
+      <div>
+        <h1 data-design-text-token="display-lg" class="font-display text-display-lg-mobile md:text-display-lg text-on-surface tabular-nums">Order NB-10482</h1>
+        <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">30-40 min Express · 12th Main, Indiranagar, Bengaluru 560038</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-xs" role="tablist" aria-label="Tracking state view">
+        <button type="button" data-track="out" class="track-tab min-h-touch-min px-md py-xs rounded-pill shadow-pressed bg-marigold-tint text-on-marigold-tint font-label text-label-sm focus-ring cursor-pointer">Out for delivery</button>
+        <button type="button" data-track="waiting" class="track-tab min-h-touch-min px-md py-xs rounded-pill shadow-raised-sm bg-surface text-on-surface font-label text-label-sm focus-ring cursor-pointer">Waiting (no map)</button>
+        <button type="button" data-track="delivered" class="track-tab min-h-touch-min px-md py-xs rounded-pill shadow-raised-sm bg-surface text-on-surface font-label text-label-sm focus-ring cursor-pointer">Delivered</button>
+      </div>
+    </div>
+
+    <main class="grid grid-cols-1 lg:grid-cols-12 gap-xl items-start">
+      <!-- Left Column: Stepper, Partner Card, Delivery OTP Card -->
+      <div class="lg:col-span-5 flex flex-col gap-lg">
+
+        <!-- Vertical Stepper -->
+        <section aria-label="Order progress" data-portal-vibe="marigold" class="section-tactile card-wake bg-surface rounded-card shadow-raised p-lg flex flex-col gap-md">
+          <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Delivery status</h2>
+          <ol id="tracking-stepper" class="flex flex-col gap-md">
+            <li class="step-item flex items-center gap-md" data-step="1">
+              <span class="w-8 h-8 rounded-full bg-success text-on-success inline-flex items-center justify-center shrink-0">
+                <i data-lucide="check" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
+              </span>
+              <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Confirmed · 6:15 AM</span>
+            </li>
+            <li class="step-item flex items-center gap-md" data-step="2">
+              <span class="w-8 h-8 rounded-full bg-success text-on-success inline-flex items-center justify-center shrink-0">
+                <i data-lucide="check" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
+              </span>
+              <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Assigned · 6:17 AM</span>
+            </li>
+            <li class="step-item flex items-center gap-md" data-step="3">
+              <span class="w-8 h-8 rounded-full bg-success text-on-success inline-flex items-center justify-center shrink-0">
+                <i data-lucide="check" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
+              </span>
+              <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Accepted · 6:19 AM</span>
+            </li>
+            <li class="step-item flex items-center gap-md" data-step="4">
+              <span class="w-8 h-8 rounded-full bg-marigold-tint text-on-marigold-tint inline-flex items-center justify-center shrink-0">
+                <i data-lucide="bike" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
+              </span>
+              <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Out for delivery · ETA 6:34 AM</span>
+            </li>
+            <li class="step-item flex items-center gap-md" data-step="5">
+              <span class="w-8 h-8 rounded-full bg-surface-secondary shadow-pressed text-on-surface-variant inline-flex items-center justify-center shrink-0">
+                <i data-lucide="package-check" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
+              </span>
+              <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Delivered</span>
+            </li>
+          </ol>
+        </section>
+
+        <!-- Delivery Partner Card -->
+        <section id="partner-card" aria-label="Delivery partner" data-portal-vibe="marigold" class="section-tactile card-wake bg-surface rounded-card shadow-raised p-lg flex items-center justify-between gap-md">
+          <div class="flex items-center gap-md">
+            <span class="w-12 h-12 rounded-well shadow-pressed bg-surface-secondary inline-flex items-center justify-center text-on-surface shrink-0">
+              <i data-lucide="user" class="w-5 h-5" stroke-width="2" aria-hidden="true"></i>
+            </span>
+            <div>
+              <p data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Manjunath K.</p>
+              <p data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant tabular-nums">KA-03-HK-4821 · Indiranagar Hub</p>
+            </div>
+          </div>
+          <a href="tel:+919845099881" class="min-h-touch-min px-lg py-sm bg-surface text-on-surface rounded-button shadow-raised-sm btn-tactile focus-ring inline-flex items-center gap-xs shrink-0">
+            <i data-lucide="phone" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
+            <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Call</span>
+          </a>
+        </section>
+
+        <!-- Highlighted Delivery OTP Card -->
+        <section id="otp-card" aria-label="Delivery OTP" data-portal-vibe="marigold" class="section-tactile card-wake bg-surface rounded-card shadow-raised p-lg flex flex-col gap-md">
+          <div class="flex items-center justify-between gap-sm">
+            <span data-design-text-token="label-sm" class="px-md py-xs rounded-pill bg-marigold-tint text-on-marigold-tint font-label text-label-sm">Delivery verification</span>
+          </div>
+
+          <div class="flex items-center justify-between gap-lg">
+            <!-- 4 Pressed Digit Boxes -->
+            <div class="grid grid-cols-4 gap-sm flex-1" aria-label="Delivery OTP code 7392">
+              <div class="h-14 rounded-well shadow-pressed bg-surface-secondary flex items-center justify-center font-tabular text-title-lg text-on-surface tabular-nums">7</div>
+              <div class="h-14 rounded-well shadow-pressed bg-surface-secondary flex items-center justify-center font-tabular text-title-lg text-on-surface tabular-nums">3</div>
+              <div class="h-14 rounded-well shadow-pressed bg-surface-secondary flex items-center justify-center font-tabular text-title-lg text-on-surface tabular-nums">9</div>
+              <div class="h-14 rounded-well shadow-pressed bg-surface-secondary flex items-center justify-center font-tabular text-title-lg text-on-surface tabular-nums">2</div>
+            </div>
+          </div>
+
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Share only when you receive your order</p>
+        </section>
+
+      </div>
+
+      <!-- Right Column: Live Map / Waiting / Delivered -->
+      <div class="lg:col-span-7 flex flex-col gap-lg">
+        <!-- Live Map Panel (Out for delivery) -->
+        <section id="panel-map" aria-label="Live delivery map" data-portal-vibe="marigold" class="section-tactile card-wake bg-surface rounded-card shadow-raised p-lg flex flex-col gap-md">
+          <div class="flex items-center justify-between gap-sm">
+            <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Live route</h2>
+            <span data-design-text-token="label-sm" class="px-md py-xs rounded-pill bg-marigold-tint text-on-marigold-tint font-label text-label-sm tabular-nums">12 min away · 1.4 km</span>
+          </div>
+          <div class="relative rounded-well shadow-pressed bg-surface-secondary p-sm overflow-hidden">
+            <img src="../../images/map_route.jpg" alt="Live delivery route map through Indiranagar" class="w-full h-96 object-cover rounded-well">
+            <!-- Route & Rider Marker Overlay -->
+            <svg class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 400 300" aria-hidden="true">
+              <path d="M85 220 Q 170 190 220 140 T 315 85" fill="none" stroke="#C74A17" stroke-width="4" stroke-dasharray="8 6" stroke-linecap="round"></path>
+              <circle cx="85" cy="220" r="8" fill="#2B2622"></circle>
+              <circle cx="220" cy="140" r="10" fill="#C74A17"></circle>
+              <circle cx="315" cy="85" r="8" fill="#4F7A3A"></circle>
+            </svg>
+          </div>
+        </section>
+
+        <!-- Waiting State Panel (No Map) -->
+        <section id="panel-waiting" aria-label="Waiting for rider" class="hidden bg-surface rounded-card shadow-raised p-xl flex flex-col items-start gap-md">
+          <span class="w-12 h-12 rounded-well shadow-pressed bg-surface-secondary inline-flex items-center justify-center text-on-surface">
+            <i data-lucide="clock" class="w-6 h-6" stroke-width="2" aria-hidden="true"></i>
+          </span>
+          <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Waiting for rider assignment</h2>
+          <p data-design-text-token="body-lg" class="font-body text-body-lg text-on-surface-variant max-w-prose">Your fresh flowers and produce are packed at the Indiranagar hub. The live route map will appear as soon as a delivery partner accepts.</p>
+        </section>
+
+        <!-- Delivered State Panel -->
+        <section id="panel-delivered" aria-label="Order delivered" class="hidden bg-surface rounded-card shadow-raised p-xl flex flex-col items-start gap-md">
+          <span data-design-text-token="label-sm" class="inline-flex items-center gap-xs px-md py-xs rounded-pill bg-success text-on-success font-label text-label-sm">
+            <i data-lucide="check" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
+            Delivered
+          </span>
+          <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Delivered at 6:34 AM</h2>
+          <p data-design-text-token="body-lg" class="font-body text-body-lg text-on-surface-variant max-w-prose">Handed over to Kavitha Subramanian at 12th Main, Indiranagar with delivery OTP verified.</p>
+        </section>
+      </div>
+    </main>
+
+  </div>
+
+  <script>
+    (function () {
+      const tabs = document.querySelectorAll('.track-tab');
+      const mapPanel = document.getElementById('panel-map');
+      const waitPanel = document.getElementById('panel-waiting');
+      const delivPanel = document.getElementById('panel-delivered');
+      const partnerCard = document.getElementById('partner-card');
+      const otpCard = document.getElementById('otp-card');
+
+      tabs.forEach((t) => {
+        t.addEventListener('click', () => {
+          const mode = t.getAttribute('data-track');
+          tabs.forEach((b) => {
+            b.className = 'track-tab min-h-touch-min px-md py-xs rounded-pill shadow-raised-sm bg-surface text-on-surface font-label text-label-sm focus-ring cursor-pointer';
+          });
+          t.className = 'track-tab min-h-touch-min px-md py-xs rounded-pill shadow-pressed bg-marigold-tint text-on-marigold-tint font-label text-label-sm focus-ring cursor-pointer';
+
+          mapPanel.classList.toggle('hidden', mode !== 'out');
+          waitPanel.classList.toggle('hidden', mode !== 'waiting');
+          delivPanel.classList.toggle('hidden', mode !== 'delivered');
+          partnerCard.classList.toggle('hidden', mode === 'waiting');
+          otpCard.classList.toggle('hidden', mode === 'delivered');
+        });
+      });
+    })();
+  </script>
+
+
+
+</body></html>

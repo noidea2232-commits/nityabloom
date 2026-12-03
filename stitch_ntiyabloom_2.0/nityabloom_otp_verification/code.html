@@ -1,0 +1,270 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NityaBloom — Verify OTP</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#C74A17',
+        'on-primary': '#FFFFFF',
+        'surface': '#E8E4DD',
+        'on-surface': '#2B2622',
+        'surface-secondary': '#EFEBE4',
+        'on-surface-secondary': '#2B2622',
+        'on-surface-variant': '#5C554D',
+        'dark-bar': '#2B2622',
+        'on-dark-bar': '#FFFFFF',
+        'success': '#4F7A3A',
+        'on-success': '#FFFFFF',
+        'warning': '#8A5300',
+        'on-warning': '#FFFFFF',
+        'error': '#B3261E',
+        'on-error': '#FFFFFF',
+        'marigold-tint': '#EFC7A4',
+        'on-marigold-tint': '#2B2622',
+        'leaf-tint': '#DCE8CC',
+        'on-leaf-tint': '#2B2622',
+        'sand-tint': '#EADFC8',
+        'on-sand-tint': '#2B2622',
+        'shadow-dark': '#CBC5BA',
+        'shadow-light': '#FFFFFF',
+      },
+      borderRadius: {
+        'well': '20px',
+        'button': '22px',
+        'pill': '22px',
+        'card': '28px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        '2xl': '48px',
+        'touch-min': '44px',
+      },
+      fontFamily: {
+        'display': ['"Fraunces"', 'sans-serif'],
+        'headline': ['"Fraunces"', 'sans-serif'],
+        'price': ['"Fraunces"', 'sans-serif'],
+        'title': ['"Nunito"', 'sans-serif'],
+        'body': ['"Nunito"', 'sans-serif'],
+        'tabular': ['"Nunito"', 'sans-serif'],
+        'label': ['"Nunito"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'price-lg': ['28px', { lineHeight: '34px', fontWeight: '600' }],
+        'title-lg': ['20px', { lineHeight: '28px', fontWeight: '800' }],
+        'body-lg': ['16px', { lineHeight: '24px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '22px', fontWeight: '600' }],
+        'tabular-md': ['14px', { lineHeight: '20px', fontWeight: '700' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '700' }],
+      },
+      transitionDuration: {
+        'hover-lift': '150ms',
+        'press-in': '150ms',
+        'drawer-enter': '250ms',
+        'drawer-exit': '150ms',
+      },
+      transitionTimingFunction: {
+        'hover-lift': 'ease',
+        'press-in': 'ease',
+        'drawer-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'drawer-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&amp;family=Nunito:wght@600;700;800&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../shared/tactile-interactions.css">
+  <script src="https://cdn.jsdelivr.net/npm/lucide@latest/dist/umd/lucide.min.js"></script>
+  <script>document.addEventListener('DOMContentLoaded', () => lucide.createIcons());</script>
+  <script src="../../shared/nityabloom-state.js"></script>
+  <style>
+    .shadow-raised { box-shadow: 8px 8px 18px #CBC5BA, -8px -8px 18px #FFFFFF; }
+    .shadow-raised-sm { box-shadow: 4px 4px 9px #CBC5BA, -4px -4px 9px #FFFFFF; }
+    .shadow-pressed { box-shadow: inset 4px 4px 9px #CBC5BA, inset -4px -4px 9px #FFFFFF; }
+    .shadow-floating { box-shadow: 16px 16px 36px rgba(120, 110, 95, 0.35), -8px -8px 24px #FFFFFF; }
+    .btn-primary-shadow { box-shadow: 6px 6px 14px #CBC5BA, -6px -6px 14px #FFFFFF; }
+    .btn-tactile { transition: transform 150ms ease, box-shadow 150ms ease; }
+    .btn-tactile:hover:not(:disabled) { transform: translateY(-1px); }
+    .btn-primary-tactile:active:not(:disabled) { transform: translateY(1px); box-shadow: inset 3px 3px 8px rgba(43, 38, 34, 0.35); }
+    .focus-ring:focus-visible { outline: 2px solid #C74A17; outline-offset: 2px; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <div class="w-full max-w-[1200px] mx-auto px-md md:px-xl py-lg flex-1 flex flex-col">
+    <!-- Minimal Auth Header -->
+    <header class="flex items-center justify-between gap-md">
+      <a href="../nityabloom_landing/code.html" class="focus-ring rounded-well inline-flex items-center">
+        <img src="../../images/logo.svg" alt="NityaBloom" class="h-10 md:h-12 w-auto object-contain">
+      </a>
+      <a href="../nityabloom_login/code.html" class="min-h-touch-min px-md py-sm bg-surface text-on-surface rounded-button shadow-raised-sm btn-tactile focus-ring inline-flex items-center gap-xs">
+        <i data-lucide="arrow-left" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
+        <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Change number</span>
+      </a>
+    </header>
+
+    <!-- Centred Raised OTP Card -->
+    <main class="flex-1 flex items-center justify-center py-xl">
+      <section aria-labelledby="otp-heading" data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" data-portal-vibe="marigold" class="section-tactile card-wake w-full max-w-md bg-surface rounded-card shadow-raised p-lg md:p-xl flex flex-col gap-lg">
+        <div class="flex flex-col gap-xs">
+          <h1 id="otp-heading" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Enter WhatsApp OTP</h1>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant tabular-nums">
+            Sent to <span id="otp-phone-display" class="text-on-surface">+91 98••• ••345</span>
+          </p>
+        </div>
+
+        <!-- Subtle WhatsApp Code Hint Banner -->
+        <div id="wa-banner" class="bg-surface-secondary rounded-well shadow-pressed px-md py-sm flex items-center justify-between gap-sm">
+          <span class="inline-flex items-center gap-xs font-label text-label-sm text-on-surface-variant">
+            <i data-lucide="message-circle" class="w-4 h-4 text-success shrink-0" stroke-width="2" aria-hidden="true"></i>
+            <span>WhatsApp code: <strong id="otp-demo-hint" class="text-on-surface tabular-nums">4829</strong></span>
+          </span>
+          <button id="autofill-otp-btn" type="button" data-nb-local="true" class="font-label text-label-sm text-primary cursor-pointer focus-ring rounded-pill px-sm py-xs">Fill code</button>
+        </div>
+
+        <form id="otp-form" action="../nityabloom_zone_location/code.html" method="get" novalidate class="flex flex-col gap-lg" data-nb-local="true">
+          <fieldset class="flex flex-col gap-sm">
+            <legend class="sr-only">4-digit verification code</legend>
+            <div class="grid grid-cols-4 gap-md">
+              <input type="text" inputmode="numeric" maxlength="1" aria-label="Digit 1" class="otp-digit h-14 w-full bg-surface text-on-surface rounded-well shadow-pressed border-0 focus:ring-0 focus-ring text-center font-tabular text-title-lg tabular-nums">
+              <input type="text" inputmode="numeric" maxlength="1" aria-label="Digit 2" class="otp-digit h-14 w-full bg-surface text-on-surface rounded-well shadow-pressed border-0 focus:ring-0 focus-ring text-center font-tabular text-title-lg tabular-nums">
+              <input type="text" inputmode="numeric" maxlength="1" aria-label="Digit 3" class="otp-digit h-14 w-full bg-surface text-on-surface rounded-well shadow-pressed border-0 focus:ring-0 focus-ring text-center font-tabular text-title-lg tabular-nums">
+              <input type="text" inputmode="numeric" maxlength="1" aria-label="Digit 4" class="otp-digit h-14 w-full bg-surface text-on-surface rounded-well shadow-pressed border-0 focus:ring-0 focus-ring text-center font-tabular text-title-lg tabular-nums">
+            </div>
+
+            <!-- Wrong-code state (hidden by default) -->
+            <p id="otp-error" role="alert" data-design-text-token="label-sm" class="hidden font-label text-label-sm text-error inline-flex items-center gap-xs pt-xs">
+              <i data-lucide="alert-circle" class="w-4 h-4 shrink-0" stroke-width="2" aria-hidden="true"></i>
+              <span id="otp-error-text">Wrong code. Check WhatsApp and try again.</span>
+            </p>
+          </fieldset>
+
+          <!-- Resend timer -->
+          <div class="flex items-center justify-between gap-sm">
+            <span id="resend-status" data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant tabular-nums">Resend on WhatsApp in 00:24</span>
+            <button id="resend-btn" type="button" data-nb-local="true" disabled class="min-h-touch-min px-md py-xs bg-surface-secondary text-on-surface-variant rounded-button shadow-pressed font-label text-label-sm cursor-not-allowed focus-ring shrink-0 whitespace-nowrap">Resend OTP</button>
+          </div>
+
+          <button type="submit" data-nb-local="true" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="min-h-touch-min w-full px-lg py-md bg-primary text-on-primary rounded-button btn-primary-shadow btn-tactile btn-primary-tactile focus-ring inline-flex items-center justify-center gap-sm cursor-pointer">
+            <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Verify &amp; Continue</span>
+            <i data-lucide="arrow-right" class="w-5 h-5" stroke-width="2" aria-hidden="true"></i>
+          </button>
+        </form>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      var digits = Array.from(document.querySelectorAll('.otp-digit'));
+      var errorEl = document.getElementById('otp-error');
+      var errorText = document.getElementById('otp-error-text');
+      var form = document.getElementById('otp-form');
+      var phoneDisplay = document.getElementById('otp-phone-display');
+      var demoHint = document.getElementById('otp-demo-hint');
+      var autofillBtn = document.getElementById('autofill-otp-btn');
+      var statusEl = document.getElementById('resend-status');
+      var resendBtn = document.getElementById('resend-btn');
+
+      var user = window.NityaBloomState ? window.NityaBloomState.getUser() : null;
+      var expectedCode = (user && user.otpCode) || '4829';
+      if (user && user.phone && user.phone.length === 10) {
+        phoneDisplay.textContent = '+91 ' + user.phone.slice(0, 2) + '••• ••' + user.phone.slice(7);
+      }
+      demoHint.textContent = expectedCode;
+
+      digits.forEach(function (input, idx) {
+        input.addEventListener('input', function () {
+          input.value = input.value.replace(/\D/g, '').slice(0, 1);
+          if (errorEl) errorEl.classList.add('hidden');
+          input.removeAttribute('aria-invalid');
+          if (input.value && idx < digits.length - 1) digits[idx + 1].focus();
+        });
+        input.addEventListener('keydown', function (e) {
+          if (e.key === 'Backspace' && !input.value && idx > 0) digits[idx - 1].focus();
+        });
+      });
+
+      autofillBtn.addEventListener('click', function () {
+        expectedCode.split('').forEach(function (ch, idx) {
+          if (digits[idx]) {
+            digits[idx].value = ch;
+            digits[idx].removeAttribute('aria-invalid');
+          }
+        });
+        errorEl.classList.add('hidden');
+      });
+
+      function goToZoneLocation() {
+        try {
+          if (window.parent && window.parent !== window && typeof window.parent.nbGo === 'function') {
+            window.parent.nbGo('nityabloom_zone_location');
+            return;
+          }
+        } catch (e) {}
+        window.location.href = '../nityabloom_zone_location/code.html';
+      }
+
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var entered = digits.map(function (d) { return d.value; }).join('');
+        if (entered.length < 4) {
+          errorText.textContent = 'Enter all 4 digits from WhatsApp.';
+          errorEl.classList.remove('hidden');
+          digits.forEach(function (d) { if (!d.value) d.setAttribute('aria-invalid', 'true'); });
+          return;
+        }
+        if (entered !== expectedCode) {
+          errorText.textContent = 'Wrong code. Check WhatsApp (' + expectedCode + ') and try again.';
+          errorEl.classList.remove('hidden');
+          digits.forEach(function (d) { d.setAttribute('aria-invalid', 'true'); });
+          return;
+        }
+
+        if (window.NityaBloomState) {
+          var current = window.NityaBloomState.getUser() || { name: 'Ramesh Nair', phone: '9845012345' };
+          current.verified = true;
+          window.NityaBloomState.setUser(current);
+        }
+        goToZoneLocation();
+      });
+
+      var seconds = 24;
+      var timer = setInterval(function () {
+        seconds -= 1;
+        if (seconds <= 0) {
+          clearInterval(timer);
+          statusEl.textContent = 'Did not receive the code?';
+          resendBtn.disabled = false;
+          resendBtn.className = 'min-h-touch-min px-md py-xs bg-surface text-on-surface rounded-button shadow-raised-sm font-label text-label-sm cursor-pointer focus-ring shrink-0 whitespace-nowrap';
+        } else {
+          statusEl.textContent = 'Resend on WhatsApp in 00:' + String(seconds).padStart(2, '0');
+        }
+      }, 1000);
+
+      resendBtn.addEventListener('click', function () {
+        if (resendBtn.disabled) return;
+        statusEl.textContent = 'Code ' + expectedCode + ' re-sent on WhatsApp';
+        resendBtn.disabled = true;
+        resendBtn.className = 'min-h-touch-min px-md py-xs bg-surface-secondary text-on-surface-variant rounded-button shadow-pressed font-label text-label-sm cursor-not-allowed focus-ring shrink-0 whitespace-nowrap';
+      });
+    })();
+  </script>
+
+</body></html>

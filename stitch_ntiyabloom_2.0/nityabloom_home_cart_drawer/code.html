@@ -1,0 +1,235 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NityaBloom Home — Cart Drawer</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#C74A17',
+        'on-primary': '#FFFFFF',
+        'surface': '#E8E4DD',
+        'on-surface': '#2B2622',
+        'surface-secondary': '#EFEBE4',
+        'on-surface-secondary': '#2B2622',
+        'on-surface-variant': '#5C554D',
+        'dark-bar': '#2B2622',
+        'on-dark-bar': '#FFFFFF',
+        'success': '#4F7A3A',
+        'on-success': '#FFFFFF',
+        'warning': '#8A5300',
+        'on-warning': '#FFFFFF',
+        'error': '#B3261E',
+        'on-error': '#FFFFFF',
+        'marigold-tint': '#EFC7A4',
+        'on-marigold-tint': '#2B2622',
+        'leaf-tint': '#DCE8CC',
+        'on-leaf-tint': '#2B2622',
+        'sand-tint': '#EADFC8',
+        'on-sand-tint': '#2B2622',
+        'shadow-dark': '#CBC5BA',
+        'shadow-light': '#FFFFFF',
+      },
+      borderRadius: {
+        'well': '20px',
+        'button': '22px',
+        'pill': '22px',
+        'card': '28px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        '2xl': '48px',
+        'touch-min': '44px',
+      },
+      fontFamily: {
+        'display': ['"Fraunces"', 'sans-serif'],
+        'headline': ['"Fraunces"', 'sans-serif'],
+        'price': ['"Fraunces"', 'sans-serif'],
+        'title': ['"Nunito"', 'sans-serif'],
+        'body': ['"Nunito"', 'sans-serif'],
+        'tabular': ['"Nunito"', 'sans-serif'],
+        'label': ['"Nunito"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'price-lg': ['28px', { lineHeight: '34px', fontWeight: '600' }],
+        'title-lg': ['20px', { lineHeight: '28px', fontWeight: '800' }],
+        'body-lg': ['16px', { lineHeight: '24px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '22px', fontWeight: '600' }],
+        'tabular-md': ['14px', { lineHeight: '20px', fontWeight: '700' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '700' }],
+      },
+      transitionDuration: {
+        'hover-lift': '150ms',
+        'press-in': '150ms',
+        'drawer-enter': '250ms',
+        'drawer-exit': '150ms',
+      },
+      transitionDelay: {
+        'hover-lift': '0ms',
+        'press-in': '0ms',
+        'drawer-enter': '0ms',
+        'drawer-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'hover-lift': 'ease',
+        'press-in': 'ease',
+        'drawer-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'drawer-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&amp;family=Nunito:wght@600;700;800&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../shared/tactile-interactions.css">
+  <link rel="stylesheet" href="../../shared/AddToCart.css">
+  <script src="https://cdn.jsdelivr.net/npm/lucide@latest/dist/umd/lucide.min.js"></script>
+  <script>document.addEventListener('DOMContentLoaded', () => lucide.createIcons());</script>
+  <script src="../../shared/nityabloom-state.js"></script>
+  <style>
+    .shadow-raised { box-shadow: 8px 8px 18px #CBC5BA, -8px -8px 18px #FFFFFF; }
+    .shadow-raised-sm { box-shadow: 4px 4px 9px #CBC5BA, -4px -4px 9px #FFFFFF; }
+    .shadow-pressed { box-shadow: inset 4px 4px 9px #CBC5BA, inset -4px -4px 9px #FFFFFF; }
+    .shadow-floating { box-shadow: 16px 16px 36px rgba(120, 110, 95, 0.35), -8px -8px 24px #FFFFFF; }
+    .btn-primary-shadow { box-shadow: 6px 6px 14px #CBC5BA, -6px -6px 14px #FFFFFF; }
+    .btn-tactile { transition: transform 150ms ease, box-shadow 150ms ease; }
+    .btn-tactile:hover { transform: translateY(-1px); }
+    .focus-ring:focus-visible { outline: 2px solid #C74A17; outline-offset: 2px; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body min-h-[1024px] relative overflow-x-hidden" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- Background Home Shop Shell -->
+  <div class="w-full max-w-[1200px] mx-auto px-md md:px-xl py-lg hidden md:flex flex-col gap-xl pointer-events-none" aria-hidden="true">
+    <header class="bg-surface rounded-card shadow-raised px-lg py-md flex items-center justify-between gap-md">
+      <div class="flex items-center gap-md">
+        <img src="../../images/logo.svg" alt="NityaBloom" class="h-10 w-auto object-contain">
+        <span class="px-md py-xs rounded-pill bg-marigold-tint text-on-marigold-tint inline-flex items-center gap-xs">
+          <i data-lucide="home" class="w-4 h-4" stroke-width="2"></i>
+          <span class="font-label text-label-sm">Home</span>
+        </span>
+      </div>
+      <div class="min-h-touch-min px-md py-xs rounded-button shadow-pressed bg-surface inline-flex items-center gap-sm">
+        <i data-lucide="shopping-basket" class="w-4 h-4" stroke-width="2"></i>
+        <span class="font-tabular text-tabular-md">Cart</span>
+        <span class="px-sm py-xs rounded-pill bg-marigold-tint text-on-marigold-tint font-label text-label-sm tabular-nums">3</span>
+      </div>
+    </header>
+
+    <section class="grid grid-cols-1 md:grid-cols-3 gap-lg">
+      <div class="bg-surface rounded-card shadow-raised p-lg h-72"></div>
+      <div class="bg-surface rounded-card shadow-raised p-lg h-72"></div>
+      <div class="bg-surface rounded-card shadow-raised p-lg h-72"></div>
+    </section>
+  </div>
+
+  <!-- Solid Scrim (No Glass Blur) -->
+  <div class="fixed inset-0 bg-on-surface/25 z-30 flex justify-end p-md md:p-lg">
+    <!-- Right-Side Floating Cart Drawer -->
+    <aside role="dialog" aria-modal="true" aria-labelledby="drawer-title" class="w-full max-w-md bg-surface rounded-card shadow-floating p-lg md:p-xl flex flex-col justify-between gap-lg z-40">
+      <div class="flex flex-col gap-lg">
+        <header class="flex items-center justify-between gap-md">
+          <div class="flex items-center gap-sm">
+            <h1 id="drawer-title" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Your basket</h1>
+            <span id="drawer-count-pill" data-design-text-token="label-sm" class="px-md py-xs rounded-pill bg-marigold-tint text-on-marigold-tint font-label text-label-sm tabular-nums">1 item</span>
+          </div>
+          <a href="../home-shop/HomeShop.html" aria-label="Close basket" class="min-h-touch-min min-w-touch-min bg-surface text-on-surface rounded-button shadow-raised-sm btn-tactile focus-ring inline-flex items-center justify-center">
+            <i data-lucide="x" class="w-5 h-5" stroke-width="2" aria-hidden="true"></i>
+          </a>
+        </header>
+
+        <!-- Cart Items -->
+        <div id="drawer-items" class="flex flex-col gap-md"></div>
+      </div>
+
+      <!-- Drawer Footer -->
+      <footer class="flex flex-col gap-md pt-md">
+        <div class="flex items-baseline justify-between">
+          <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Items subtotal</span>
+          <span id="drawer-subtotal" data-design-text-token="price-lg" class="font-price text-price-lg text-on-surface tabular-nums">₹120</span>
+        </div>
+        <a href="../home-checkout/HomeCheckout.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="min-h-touch-min w-full px-lg py-md bg-primary text-on-primary rounded-button btn-primary-shadow btn-tactile focus-ring inline-flex items-center justify-center gap-sm">
+          <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Proceed to checkout</span>
+          <i data-lucide="arrow-right" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
+        </a>
+      </footer>
+    </aside>
+  </div>
+
+  <script>
+    (function () {
+      var listEl = document.getElementById('drawer-items');
+      var countPill = document.getElementById('drawer-count-pill');
+      var subtotalEl = document.getElementById('drawer-subtotal');
+
+      function renderDrawer() {
+        var summary = window.NityaBloomState.getPortalSummary('home');
+        countPill.textContent = summary.count === 1 ? '1 item' : summary.count + ' items';
+        subtotalEl.textContent = window.NityaBloomState.formatINR(summary.total);
+
+        if (summary.items.length === 0) {
+          listEl.innerHTML = '<div class="bg-surface-secondary rounded-well shadow-pressed p-lg text-center font-body text-body-md text-on-surface-variant">Your basket is empty. Add flowers or produce from Home Shop.</div>';
+          return;
+        }
+
+        listEl.innerHTML = summary.items.map(function (item) {
+          return '<div class="section-tactile bg-surface-secondary rounded-well shadow-pressed p-md flex items-center justify-between gap-md">' +
+            '<div class="flex items-center gap-md min-w-0">' +
+              '<img src="' + item.img + '" alt="' + item.name + '" class="w-14 h-14 rounded-well object-cover shrink-0">' +
+              '<div class="min-w-0">' +
+                '<p class="font-body text-body-md text-on-surface truncate">' + item.name + '</p>' +
+                '<p class="font-label text-label-sm text-on-surface-variant tabular-nums">' + item.pack + ' · ' + window.NityaBloomState.formatINR(item.price) + '</p>' +
+              '</div>' +
+            '</div>' +
+            '<div class="flex items-center gap-xs shrink-0">' +
+              '<button type="button" data-nb-local="true" data-dec="' + item.id + '" aria-label="Decrease ' + item.name + '" class="min-h-touch-min min-w-touch-min bg-surface rounded-button shadow-raised-sm focus-ring inline-flex items-center justify-center cursor-pointer">' +
+                '<i data-lucide="minus" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>' +
+              '</button>' +
+              '<span class="font-tabular text-tabular-md tabular-nums w-6 text-center">' + item.qty + '</span>' +
+              '<button type="button" data-nb-local="true" data-inc="' + item.id + '" aria-label="Increase ' + item.name + '" class="min-h-touch-min min-w-touch-min bg-primary text-on-primary rounded-button btn-primary-shadow focus-ring inline-flex items-center justify-center cursor-pointer">' +
+                '<i data-lucide="plus" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>' +
+              '</button>' +
+            '</div>' +
+          '</div>';
+        }).join('');
+
+        if (window.lucide) lucide.createIcons();
+      }
+
+      listEl.addEventListener('click', function (e) {
+        var dec = e.target.closest('[data-dec]');
+        var inc = e.target.closest('[data-inc]');
+        if (dec) {
+          var id = dec.getAttribute('data-dec');
+          var item = window.NityaBloomState.getItem(id);
+          if (item) window.NityaBloomState.updateCartQty(id, Math.max(0, item.qty - 1));
+          renderDrawer();
+        } else if (inc) {
+          var id2 = inc.getAttribute('data-inc');
+          var item2 = window.NityaBloomState.getItem(id2);
+          if (item2) window.NityaBloomState.updateCartQty(id2, item2.qty + 1);
+          renderDrawer();
+        }
+      });
+
+      renderDrawer();
+    })();
+  </script>
+
+
+
+</body></html>

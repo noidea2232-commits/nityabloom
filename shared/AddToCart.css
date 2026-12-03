@@ -1,0 +1,466 @@
+/* NityaBloom Soft 3D Tactile Add-to-Cart Micro-Interaction
+   Strictly follows: #C74A17 primary, #FFFFFF on-primary, #E8E4DD/#EFEBE4 surfaces,
+   #CBC5BA/#FFFFFF shadows, 22px button radius, 28px toast card radius, 44px+ touch targets.
+   NO gradients, NO glass blur, NO borders, NO neon, NO glow.
+*/
+
+.nb-atc-slot {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+}
+
+.nb-atc-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  height: 44px;
+  width: 100%;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 22px;
+  background-color: #C74A17;
+  color: #FFFFFF;
+  font-family: "Nunito", sans-serif;
+  font-weight: 800;
+  font-size: 14px;
+  line-height: 20px;
+  cursor: pointer;
+  user-select: none;
+  box-shadow: 8px 8px 18px #CBC5BA, -8px -8px 18px #FFFFFF;
+  transition: transform 150ms ease, box-shadow 150ms ease, background-color 150ms ease, color 150ms ease;
+  overflow: visible;
+}
+
+.nb-atc-btn.nb-atc-compact {
+  min-width: 112px;
+  width: 112px;
+  padding: 0 14px;
+}
+
+.nb-atc-btn.nb-atc-detail {
+  min-width: 180px;
+}
+
+@media (min-width: 640px) {
+  .nb-atc-btn.nb-atc-detail {
+    width: auto;
+    padding: 0 28px;
+  }
+}
+
+.nb-atc-btn:focus-visible {
+  outline: 2px solid #C74A17;
+  outline-offset: 2px;
+}
+
+/* 2. Hover: lift softly 150ms ease with slightly stronger raised shadow */
+.nb-atc-btn:hover:not(:disabled):not(.is-animating):not(.is-loading) {
+  transform: translateY(-1px);
+  box-shadow: 10px 10px 22px #CBC5BA, -9px -9px 20px #FFFFFF;
+}
+
+/* 3. Click / Active: press-in immediately 150ms ease, Pressed inset shadow + 1px depress */
+.nb-atc-btn:active:not(:disabled),
+.nb-atc-btn.is-pressing {
+  transform: translateY(1px);
+  box-shadow: inset 4px 4px 9px rgba(43, 38, 34, 0.45), inset -4px -4px 9px rgba(255, 255, 255, 0.2);
+}
+
+/* Disabled State */
+.nb-atc-btn:disabled,
+.nb-atc-btn.is-disabled {
+  background-color: #EFEBE4;
+  color: #5C554D;
+  box-shadow: inset 4px 4px 9px #CBC5BA, inset -4px -4px 9px #FFFFFF;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* Loading State */
+.nb-atc-btn.is-loading {
+  cursor: wait;
+  pointer-events: none;
+}
+
+.nb-atc-spinner {
+  width: 16px;
+  height: 16px;
+  animation: nbAtcSpin 700ms linear infinite;
+}
+
+@keyframes nbAtcSpin {
+  to { transform: rotate(360deg); }
+}
+
+/* Default inner content */
+.nb-atc-default,
+.nb-atc-success,
+.nb-atc-loading-wrap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.nb-atc-success,
+.nb-atc-loading-wrap {
+  display: none;
+}
+
+.nb-atc-btn.is-loading .nb-atc-default,
+.nb-atc-btn.is-added .nb-atc-default {
+  display: none;
+}
+
+.nb-atc-btn.is-loading .nb-atc-loading-wrap {
+  display: inline-flex;
+}
+
+.nb-atc-btn.is-added .nb-atc-success {
+  display: inline-flex;
+}
+
+/* 4. Fly Animation (800ms, cubic-bezier(0.2, 0, 1, 0.4), CSS keyframes only, zero layout shift) */
+.nb-atc-stage {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.nb-atc-fly-bag,
+.nb-atc-fly-cart {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #FFFFFF;
+}
+
+.nb-atc-btn.is-animating .nb-atc-default {
+  opacity: 0;
+}
+
+.nb-atc-btn.is-animating .nb-atc-stage {
+  opacity: 1;
+}
+
+.nb-atc-btn.is-animating .nb-atc-fly-bag {
+  animation: nbBagDetach 800ms cubic-bezier(0.2, 0, 1, 0.4) forwards;
+}
+
+.nb-atc-btn.is-animating .nb-atc-fly-cart {
+  animation: nbCartCatch 800ms cubic-bezier(0.2, 0, 1, 0.4) forwards;
+}
+
+@keyframes nbBagDetach {
+  0% {
+    transform: translate3d(-14px, 0, 0) rotate(0deg) scale(1);
+    opacity: 1;
+  }
+  32% {
+    transform: translate3d(-6px, -24px, 0) rotate(-8deg) scale(1.04);
+    opacity: 0.72;
+  }
+  62% {
+    transform: translate3d(10px, -12px, 0) rotate(-4deg) scale(0.75);
+    opacity: 0.6;
+  }
+  78% {
+    transform: translate3d(18px, 0, 0) rotate(0deg) scale(0.22);
+    opacity: 0;
+  }
+  100% {
+    transform: translate3d(18px, 0, 0) scale(0);
+    opacity: 0;
+  }
+}
+
+@keyframes nbCartCatch {
+  0% {
+    transform: translate3d(-34px, 0, 0);
+    opacity: 0;
+  }
+  26% {
+    transform: translate3d(-10px, 0, 0);
+    opacity: 1;
+  }
+  66% {
+    transform: translate3d(12px, 0, 0);
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(48px, 0, 0);
+    opacity: 0;
+  }
+}
+
+/* 8. Quantity Stepper (- 1 +) in Pressed style, Small Raised +/- buttons */
+.nb-atc-stepper {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+  height: 44px;
+  width: 100%;
+  padding: 2px 6px;
+  border-radius: 22px;
+  background-color: #E8E4DD;
+  box-shadow: inset 4px 4px 9px #CBC5BA, inset -4px -4px 9px #FFFFFF;
+}
+
+.nb-atc-stepper.nb-atc-compact {
+  width: 112px;
+  padding: 2px 4px;
+}
+
+.nb-atc-stepper.nb-atc-detail {
+  min-width: 180px;
+}
+
+@media (min-width: 640px) {
+  .nb-atc-stepper.nb-atc-detail {
+    width: 180px;
+  }
+}
+
+.nb-atc-step-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  width: 44px;
+  height: 40px;
+  border: 0;
+  border-radius: 22px;
+  background-color: #E8E4DD;
+  color: #2B2622;
+  box-shadow: 4px 4px 9px #CBC5BA, -4px -4px 9px #FFFFFF;
+  cursor: pointer;
+  transition: transform 150ms ease, box-shadow 150ms ease;
+}
+
+.nb-atc-stepper.nb-atc-compact .nb-atc-step-btn {
+  min-width: 36px;
+  width: 36px;
+  min-height: 36px;
+  height: 36px;
+}
+
+.nb-atc-step-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.nb-atc-step-btn:active:not(:disabled) {
+  transform: translateY(1px);
+  box-shadow: inset 4px 4px 9px #CBC5BA, inset -4px -4px 9px #FFFFFF;
+}
+
+.nb-atc-step-btn:focus-visible {
+  outline: 2px solid #C74A17;
+  outline-offset: 2px;
+}
+
+.nb-atc-step-qty {
+  font-family: "Nunito", sans-serif;
+  font-weight: 700;
+  font-size: 14px;
+  line-height: 20px;
+  color: #2B2622;
+  font-variant-numeric: tabular-nums;
+  min-width: 24px;
+  text-align: center;
+}
+
+/* Error & Empty inline feedback */
+.nb-atc-error {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-family: "Nunito", sans-serif;
+  font-weight: 700;
+  font-size: 12px;
+  line-height: 16px;
+  color: #B3261E;
+}
+
+.nb-atc-retry {
+  border: 0;
+  background: transparent;
+  color: #C74A17;
+  font-family: "Nunito", sans-serif;
+  font-weight: 800;
+  font-size: 12px;
+  text-decoration: underline;
+  cursor: pointer;
+  padding: 4px;
+}
+
+.nb-atc-retry:focus-visible {
+  outline: 2px solid #C74A17;
+  outline-offset: 2px;
+}
+
+/* 6. Header Cart Soft Bounce & Count Pop */
+@keyframes nbHeaderCartBounce {
+  0% { transform: translateY(0) scale(1); }
+  45% { transform: translateY(-3px) scale(1.04); }
+  100% { transform: translateY(0) scale(1); }
+}
+
+.nb-header-cart-bounce {
+  animation: nbHeaderCartBounce 150ms ease;
+}
+
+@keyframes nbBadgePop {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.3); }
+  100% { transform: scale(1); }
+}
+
+.nb-badge-pop {
+  display: inline-block;
+  animation: nbBadgePop 220ms ease;
+}
+
+/* 7. Floating Toast Notification */
+.nb-toast-region {
+  position: fixed;
+  right: 16px;
+  bottom: 20px;
+  left: 16px;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+  pointer-events: none;
+}
+
+@media (min-width: 640px) {
+  .nb-toast-region {
+    left: auto;
+    right: 24px;
+    bottom: 24px;
+  }
+}
+
+.nb-toast {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  max-width: 440px;
+  width: 100%;
+  min-height: 56px;
+  padding: 12px 18px;
+  border-radius: 28px;
+  background-color: #EFEBE4;
+  color: #2B2622;
+  box-shadow: 16px 16px 36px rgba(120, 110, 95, 0.35), -8px -8px 24px #FFFFFF;
+  font-family: "Nunito", sans-serif;
+  font-weight: 700;
+  font-size: 14px;
+  line-height: 20px;
+  font-variant-numeric: tabular-nums;
+  animation: nbToastEnter 250ms cubic-bezier(0.2, 0, 0, 1) forwards;
+}
+
+.nb-toast.is-leaving {
+  animation: nbToastExit 150ms cubic-bezier(0.3, 0, 1, 1) forwards;
+}
+
+.nb-toast-msg {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #2B2622;
+}
+
+.nb-toast-action {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 22px;
+  background-color: #E8E4DD;
+  color: #C74A17;
+  font-family: "Nunito", sans-serif;
+  font-weight: 800;
+  font-size: 14px;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 4px 4px 9px #CBC5BA, -4px -4px 9px #FFFFFF;
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+  transition: transform 150ms ease, box-shadow 150ms ease;
+}
+
+.nb-toast-action:hover {
+  transform: translateY(-1px);
+}
+
+.nb-toast-action:active {
+  transform: translateY(1px);
+  box-shadow: inset 4px 4px 9px #CBC5BA, inset -4px -4px 9px #FFFFFF;
+}
+
+.nb-toast-action:focus-visible {
+  outline: 2px solid #C74A17;
+  outline-offset: 2px;
+}
+
+@keyframes nbToastEnter {
+  0% { opacity: 0; transform: translateY(14px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes nbToastExit {
+  0% { opacity: 1; transform: translateY(0); }
+  100% { opacity: 0; transform: translateY(10px); }
+}
+
+/* Reduced Motion: disable transforms and fly animation, keep color/shadow state changes */
+@media (prefers-reduced-motion: reduce) {
+  .nb-atc-btn,
+  .nb-atc-step-btn,
+  .nb-toast,
+  .nb-toast-action {
+    transition: background-color 150ms ease, box-shadow 150ms ease, color 150ms ease !important;
+  }
+  .nb-atc-btn:hover:not(:disabled),
+  .nb-atc-btn:active:not(:disabled),
+  .nb-atc-btn.is-pressing,
+  .nb-atc-step-btn:hover:not(:disabled),
+  .nb-atc-step-btn:active:not(:disabled),
+  .nb-toast-action:hover,
+  .nb-toast-action:active {
+    transform: none !important;
+  }
+  .nb-atc-btn.is-animating .nb-atc-fly-bag,
+  .nb-atc-btn.is-animating .nb-atc-fly-cart,
+  .nb-header-cart-bounce,
+  .nb-badge-pop,
+  .nb-toast,
+  .nb-toast.is-leaving {
+    animation: none !important;
+  }
+  .nb-atc-spinner {
+    animation-duration: 1.5s;
+  }
+}
+

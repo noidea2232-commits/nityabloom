@@ -1,0 +1,699 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NityaBloom Admin — Pricing &amp; Slots</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#C74A17',
+        'on-primary': '#FFFFFF',
+        'surface': '#E8E4DD',
+        'on-surface': '#2B2622',
+        'surface-secondary': '#EFEBE4',
+        'on-surface-secondary': '#2B2622',
+        'on-surface-variant': '#5C554D',
+        'dark-bar': '#2B2622',
+        'on-dark-bar': '#FFFFFF',
+        'success': '#4F7A3A',
+        'on-success': '#FFFFFF',
+        'warning': '#8A5300',
+        'on-warning': '#FFFFFF',
+        'error': '#B3261E',
+        'on-error': '#FFFFFF',
+        'marigold-tint': '#EFC7A4',
+        'on-marigold-tint': '#2B2622',
+        'leaf-tint': '#DCE8CC',
+        'on-leaf-tint': '#2B2622',
+        'sand-tint': '#EADFC8',
+        'on-sand-tint': '#2B2622',
+        'shadow-dark': '#CBC5BA',
+        'shadow-light': '#FFFFFF',
+      },
+      borderRadius: {
+        'well': '20px',
+        'button': '22px',
+        'pill': '22px',
+        'card': '28px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        '2xl': '48px',
+        'touch-min': '44px',
+      },
+      fontFamily: {
+        'display': ['"Fraunces"', 'sans-serif'],
+        'headline': ['"Fraunces"', 'sans-serif'],
+        'price': ['"Fraunces"', 'sans-serif'],
+        'title': ['"Nunito"', 'sans-serif'],
+        'body': ['"Nunito"', 'sans-serif'],
+        'tabular': ['"Nunito"', 'sans-serif'],
+        'label': ['"Nunito"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'price-lg': ['28px', { lineHeight: '34px', fontWeight: '600' }],
+        'title-lg': ['20px', { lineHeight: '28px', fontWeight: '800' }],
+        'body-lg': ['16px', { lineHeight: '24px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '22px', fontWeight: '600' }],
+        'tabular-md': ['14px', { lineHeight: '20px', fontWeight: '700' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '700' }],
+      },
+      transitionDuration: {
+        'hover-lift': '150ms',
+        'press-in': '150ms',
+        'drawer-enter': '250ms',
+        'drawer-exit': '150ms',
+      },
+      transitionDelay: {
+        'hover-lift': '0ms',
+        'press-in': '0ms',
+        'drawer-enter': '0ms',
+        'drawer-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'hover-lift': 'ease',
+        'press-in': 'ease',
+        'drawer-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'drawer-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&amp;family=Nunito:wght@600;700;800&amp;display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/lucide@latest/dist/umd/lucide.min.js"></script>
+  <script>document.addEventListener('DOMContentLoaded', () => lucide.createIcons());</script>
+  <style>
+    .shadow-raised { box-shadow: 8px 8px 18px #CBC5BA, -8px -8px 18px #FFFFFF; }
+    .shadow-raised-sm { box-shadow: 4px 4px 9px #CBC5BA, -4px -4px 9px #FFFFFF; }
+    .shadow-pressed { box-shadow: inset 4px 4px 9px #CBC5BA, inset -4px -4px 9px #FFFFFF; }
+    .shadow-floating { box-shadow: 16px 16px 36px rgba(120, 110, 95, 0.35), -8px -8px 24px #FFFFFF; }
+    .btn-primary-shadow { box-shadow: 6px 6px 14px #CBC5BA, -6px -6px 14px #FFFFFF; }
+    .btn-tactile { transition: transform 150ms ease, box-shadow 150ms ease; }
+    .btn-tactile:hover:not(:disabled) { transform: translateY(-1px); }
+    .btn-primary-tactile:active:not(:disabled) { transform: translateY(1px); box-shadow: inset 3px 3px 8px rgba(43, 38, 34, 0.35); }
+    .focus-ring:focus-visible { outline: 2px solid #C74A17; outline-offset: 2px; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .row-divider { border-bottom: 1px solid #CBC5BA; }
+    @media (prefers-reduced-motion: reduce) {
+      .btn-tactile { transition: none; }
+      .btn-tactile:hover:not(:disabled) { transform: none; }
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body min-h-[1024px] flex" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- Fixed Raised Left Sidebar (Reused Verbatim) -->
+  <aside class="w-60 shrink-0 hidden md:flex flex-col justify-between bg-surface rounded-r-card shadow-raised p-lg sticky top-0 min-h-[1024px]" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <div class="flex flex-col gap-xl">
+      <div class="flex flex-col gap-xs">
+        <img src="../../images/logo.svg" alt="NityaBloom" class="h-10 w-auto object-contain self-start">
+        <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Owner Operations</span>
+      </div>
+
+      <nav aria-label="Admin navigation" class="flex flex-col gap-sm">
+        <a href="../admin-orders/AdminOrders.html" class="min-h-touch-min px-md py-sm rounded-button bg-surface text-on-surface-variant hover:text-on-surface focus-ring flex items-center gap-sm">
+          <i data-lucide="package" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
+          <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Orders</span>
+        </a>
+        <a href="../admin-catalog/AdminCatalog.html" class="min-h-touch-min px-md py-sm rounded-button bg-surface text-on-surface-variant hover:text-on-surface focus-ring flex items-center gap-sm">
+          <i data-lucide="flower-2" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
+          <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Catalog</span>
+        </a>
+        <a href="AdminPricing.html" aria-current="page" class="min-h-touch-min px-md py-sm rounded-button shadow-pressed bg-surface-secondary text-on-surface focus-ring flex items-center gap-sm">
+          <i data-lucide="tags" class="w-4 h-4 text-on-surface" stroke-width="2" aria-hidden="true"></i>
+          <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Pricing &amp; slots</span>
+        </a>
+        <a href="#quotes" class="min-h-touch-min px-md py-sm rounded-button bg-surface text-on-surface-variant hover:text-on-surface focus-ring flex items-center gap-sm">
+          <i data-lucide="clipboard-list" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
+          <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Quotes &amp; dispatch</span>
+        </a>
+        <a href="#customers" class="min-h-touch-min px-md py-sm rounded-button bg-surface text-on-surface-variant hover:text-on-surface focus-ring flex items-center gap-sm">
+          <i data-lucide="users" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
+          <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Customers</span>
+        </a>
+      </nav>
+    </div>
+
+    <div class="flex flex-col gap-xs pt-lg">
+      <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Sourcing Desk · Bengaluru</span>
+      <a href="../login/Login.html" class="min-h-touch-min px-md py-xs rounded-button shadow-raised-sm bg-surface text-on-surface btn-tactile focus-ring inline-flex items-center gap-xs">
+        <i data-lucide="log-out" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Log out</span>
+      </a>
+    </div>
+  </aside>
+
+  <!-- Main Workspace -->
+  <div class="flex-1 min-w-0 px-md md:px-xl py-lg flex flex-col gap-lg max-w-[1200px] mx-auto">
+
+    <!-- Top Bar: Title & Pressed Portal Selector -->
+    <header class="flex flex-wrap items-center justify-between gap-md">
+      <div class="flex items-center gap-md">
+        <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Pricing &amp; slots</h1>
+        <span id="portal-badge" class="inline-flex items-center px-md py-xs rounded-pill bg-marigold-tint text-on-marigold-tint font-label text-label-sm whitespace-nowrap">Home</span>
+      </div>
+
+      <!-- Pressed Portal Selector -->
+      <div class="p-xs rounded-pill shadow-pressed bg-surface-secondary inline-flex flex-wrap items-center gap-xs" role="tablist" aria-label="Portal pricing selector">
+        <button type="button" data-portal="home" class="portal-tab min-h-touch-min px-md py-xs rounded-pill shadow-raised-sm bg-surface text-on-surface font-tabular text-tabular-md focus-ring cursor-pointer whitespace-nowrap">Home</button>
+        <button type="button" data-portal="hotel" class="portal-tab min-h-touch-min px-md py-xs rounded-pill bg-transparent text-on-surface-variant font-tabular text-tabular-md focus-ring cursor-pointer whitespace-nowrap">Hotel &amp; Canteen</button>
+        <button type="button" data-portal="custom" class="portal-tab min-h-touch-min px-md py-xs rounded-pill bg-transparent text-on-surface-variant font-tabular text-tabular-md focus-ring cursor-pointer whitespace-nowrap">Custom</button>
+      </div>
+    </header>
+
+    <!-- Section Tabs: Daily rates, Zones, Slots / Custom Settings -->
+    <nav aria-label="Pricing sections" class="flex flex-wrap items-center justify-between gap-md">
+      <div class="p-xs rounded-pill shadow-pressed bg-surface-secondary inline-flex flex-wrap items-center gap-xs" role="tablist">
+        <button type="button" data-section="rates" role="tab" aria-selected="true" class="section-tab min-h-touch-min px-lg py-xs rounded-pill shadow-raised-sm bg-surface text-on-surface font-tabular text-tabular-md focus-ring cursor-pointer whitespace-nowrap">Daily rates</button>
+        <button type="button" data-section="zones" role="tab" aria-selected="false" class="section-tab min-h-touch-min px-lg py-xs rounded-pill bg-transparent text-on-surface-variant font-tabular text-tabular-md focus-ring cursor-pointer whitespace-nowrap">Zones</button>
+        <button type="button" data-section="slots" role="tab" aria-selected="false" id="slots-tab-label" class="section-tab min-h-touch-min px-lg py-xs rounded-pill bg-transparent text-on-surface-variant font-tabular text-tabular-md focus-ring cursor-pointer whitespace-nowrap">Slots</button>
+      </div>
+
+      <span id="rates-date-label" data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Mandi rate sheet · 2 Dec 2026</span>
+    </nav>
+
+    <!-- TAB 1: DAILY RATES -->
+    <section id="panel-rates" aria-label="Daily rates" class="flex flex-col gap-md">
+
+      <!-- Bulk Percentage Change Toolbar -->
+      <div class="bg-surface rounded-card shadow-raised p-md flex flex-wrap items-center justify-between gap-md">
+        <div class="flex flex-wrap items-center gap-sm">
+          <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md text-on-surface">Bulk percentage change</span>
+          <button type="button" data-bulk-pct="-5" class="bulk-pct-btn min-h-touch-min px-md py-xs rounded-button shadow-raised-sm bg-surface text-on-surface btn-tactile focus-ring font-tabular text-tabular-md tabular-nums cursor-pointer">-5%</button>
+          <button type="button" data-bulk-pct="5" class="bulk-pct-btn min-h-touch-min px-md py-xs rounded-button shadow-raised-sm bg-surface text-on-surface btn-tactile focus-ring font-tabular text-tabular-md tabular-nums cursor-pointer">+5%</button>
+          <button type="button" data-bulk-pct="10" class="bulk-pct-btn min-h-touch-min px-md py-xs rounded-button shadow-raised-sm bg-surface text-on-surface btn-tactile focus-ring font-tabular text-tabular-md tabular-nums cursor-pointer">+10%</button>
+        </div>
+        <div class="flex items-center gap-sm">
+          <label class="flex items-center gap-xs">
+            <input id="custom-pct-input" type="number" value="8" aria-label="Custom percentage" class="w-20 min-h-touch-min px-md py-xs bg-surface text-on-surface rounded-well shadow-pressed border-0 focus:ring-0 focus-ring font-tabular text-tabular-md tabular-nums text-right">
+            <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md text-on-surface-variant">%</span>
+          </label>
+          <button id="apply-custom-pct" type="button" class="min-h-touch-min px-md py-xs rounded-button shadow-raised-sm bg-dark-bar text-on-dark-bar btn-tactile focus-ring font-tabular text-tabular-md cursor-pointer whitespace-nowrap">Apply %</button>
+        </div>
+      </div>
+
+      <!-- Inline Editable Rates Table -->
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="bg-surface-secondary shadow-pressed">
+              <th scope="col" class="py-sm px-md rounded-l-well font-label text-label-sm text-on-surface-variant">Item &amp; pack</th>
+              <th scope="col" class="py-sm px-sm font-label text-label-sm text-on-surface-variant">Category</th>
+              <th scope="col" class="py-sm px-sm font-label text-label-sm text-on-surface-variant">Yesterday rate</th>
+              <th scope="col" class="py-sm px-sm font-label text-label-sm text-on-surface-variant">Today rate (₹)</th>
+              <th scope="col" class="py-sm px-md text-right rounded-r-well font-label text-label-sm text-on-surface-variant">Change</th>
+            </tr>
+          </thead>
+          <tbody id="rates-tbody">
+            <!-- Rendered by JS -->
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Sticky Bottom Publish Bar -->
+      <div id="publish-rates-bar" class="bg-surface-secondary rounded-card shadow-floating px-lg py-md flex flex-wrap items-center justify-between gap-md">
+        <div class="flex items-center gap-sm">
+          <span class="w-2.5 h-2.5 rounded-full bg-warning shrink-0" aria-hidden="true"></span>
+          <span id="rates-change-count" data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface tabular-nums">6 rate changes pending</span>
+        </div>
+        <div class="flex items-center gap-sm">
+          <button id="discard-rates-btn" type="button" class="min-h-touch-min px-lg py-sm rounded-button shadow-raised-sm bg-surface text-on-surface btn-tactile focus-ring font-tabular text-tabular-md cursor-pointer whitespace-nowrap">Discard</button>
+          <button id="publish-rates-btn" type="button" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="min-h-touch-min px-xl py-sm bg-primary text-on-primary rounded-button btn-primary-shadow btn-tactile btn-primary-tactile focus-ring inline-flex items-center gap-sm cursor-pointer whitespace-nowrap">
+            <span id="publish-rates-label" data-design-text-token="tabular-md" class="font-tabular text-tabular-md tabular-nums">Publish 6 changes</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: ZONES -->
+    <section id="panel-zones" aria-label="Delivery zones" class="hidden flex flex-col gap-md">
+      <div class="flex items-center justify-between gap-md">
+        <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Configure serviceable areas, delivery fees, and zone price adjustments for this portal.</p>
+        <button id="add-zone-btn" type="button" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="min-h-touch-min px-lg py-sm bg-primary text-on-primary rounded-button btn-primary-shadow btn-tactile btn-primary-tactile focus-ring inline-flex items-center gap-sm cursor-pointer whitespace-nowrap">
+          <i data-lucide="plus" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
+          <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Add zone</span>
+        </button>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="bg-surface-secondary shadow-pressed">
+              <th scope="col" class="py-sm px-md rounded-l-well font-label text-label-sm text-on-surface-variant">Zone name</th>
+              <th scope="col" class="py-sm px-sm font-label text-label-sm text-on-surface-variant">Serviceable areas</th>
+              <th scope="col" class="py-sm px-sm font-label text-label-sm text-on-surface-variant">Delivery fee</th>
+              <th scope="col" class="py-sm px-sm font-label text-label-sm text-on-surface-variant">Price adjustment</th>
+              <th scope="col" class="py-sm px-md text-right rounded-r-well font-label text-label-sm text-on-surface-variant">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="zones-tbody">
+            <!-- Rendered by JS -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB 3: SLOTS (Home & Hotel) OR CUSTOM SETTINGS (Custom) -->
+    <section id="panel-slots" aria-label="Delivery slots and settings" class="hidden flex flex-col gap-md">
+      <!-- Rendered dynamically for Home, Hotel & Canteen, or Custom -->
+      <div id="slots-container" class="flex flex-col gap-md"></div>
+    </section>
+
+  </div>
+
+  <!-- Add / Edit Zone Dialog -->
+  <div id="zone-dialog-backdrop" class="hidden fixed inset-0 bg-on-surface/25 z-50 flex items-center justify-center p-md">
+    <div role="dialog" aria-modal="true" aria-labelledby="zone-dialog-title" class="w-full max-w-md bg-surface rounded-card shadow-floating p-lg flex flex-col gap-md">
+      <div class="flex items-center justify-between gap-sm">
+        <h2 id="zone-dialog-title" data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Add delivery zone</h2>
+        <button id="close-zone-dialog" type="button" aria-label="Close zone dialog" class="min-h-touch-min min-w-touch-min bg-surface text-on-surface rounded-button shadow-raised-sm focus-ring inline-flex items-center justify-center cursor-pointer">
+          <i data-lucide="x" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
+        </button>
+      </div>
+
+      <label class="flex flex-col gap-xs">
+        <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">Zone name</span>
+        <input id="zone-name-input" type="text" placeholder="e.g., Zone D — East" class="min-h-touch-min px-md py-sm bg-surface text-on-surface rounded-well shadow-pressed border-0 focus:ring-0 focus-ring font-body text-body-md">
+      </label>
+
+      <label class="flex flex-col gap-xs">
+        <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">Serviceable areas</span>
+        <input id="zone-areas-input" type="text" placeholder="e.g., Marathahalli, Bellandur" class="min-h-touch-min px-md py-sm bg-surface text-on-surface rounded-well shadow-pressed border-0 focus:ring-0 focus-ring font-body text-body-md">
+      </label>
+
+      <div class="grid grid-cols-2 gap-md">
+        <label class="flex flex-col gap-xs">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">Delivery fee (₹)</span>
+          <input id="zone-fee-input" type="number" min="0" value="49" class="min-h-touch-min px-md py-sm bg-surface text-on-surface rounded-well shadow-pressed border-0 focus:ring-0 focus-ring font-tabular text-tabular-md tabular-nums">
+        </label>
+        <label class="flex flex-col gap-xs">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">Price adj. (%)</span>
+          <input id="zone-adj-input" type="number" value="0" class="min-h-touch-min px-md py-sm bg-surface text-on-surface rounded-well shadow-pressed border-0 focus:ring-0 focus-ring font-tabular text-tabular-md tabular-nums">
+        </label>
+      </div>
+
+      <div class="flex items-center justify-end gap-sm pt-xs">
+        <button id="cancel-zone-dialog" type="button" class="min-h-touch-min px-md py-sm rounded-button shadow-raised-sm bg-surface text-on-surface-variant font-tabular text-tabular-md cursor-pointer focus-ring">Cancel</button>
+        <button id="save-zone-dialog" type="button" class="min-h-touch-min px-lg py-sm rounded-button btn-primary-shadow bg-primary text-on-primary font-tabular text-tabular-md cursor-pointer focus-ring">Save zone</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Saved Toast -->
+  <div id="saved-toast" role="status" aria-live="polite" class="hidden fixed bottom-lg right-lg z-50 bg-dark-bar text-on-dark-bar rounded-pill shadow-floating px-lg py-sm flex items-center gap-sm">
+    <i data-lucide="check" class="w-4 h-4 text-on-dark-bar shrink-0" stroke-width="2" aria-hidden="true"></i>
+    <span id="saved-toast-text" data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Published changes</span>
+  </div>
+
+  <script>
+    (function () {
+      const portalMeta = {
+        home: { chip: 'Home', badgeClass: 'bg-marigold-tint text-on-marigold-tint', cellTint: 'bg-marigold-tint' },
+        hotel: { chip: 'Hotel & Canteen', badgeClass: 'bg-leaf-tint text-on-leaf-tint', cellTint: 'bg-leaf-tint' },
+        custom: { chip: 'Custom', badgeClass: 'bg-sand-tint text-on-sand-tint', cellTint: 'bg-sand-tint' }
+      };
+
+      const data = {
+        home: {
+          rates: [
+            { id: 'r1', item: 'Gendu Marigold (500 g)', category: 'Flowers', yesterday: 60, today: 65 },
+            { id: 'r2', item: 'Madurai Malli Jasmine (1 m)', category: 'Flowers', yesterday: 110, today: 120 },
+            { id: 'r3', item: 'Nati Tomato (1 kg)', category: 'Vegetables', yesterday: 52, today: 48 },
+            { id: 'r4', item: 'Yelakki Banana (Bunch)', category: 'Fruits', yesterday: 82, today: 88 },
+            { id: 'r5', item: 'Bhimseni Camphor (100 g)', category: 'Pooja essentials', yesterday: 145, today: 145 },
+            { id: 'r6', item: 'Curry Leaves (250 g)', category: 'Vegetables', yesterday: 22, today: 25 },
+            { id: 'r7', item: 'Pooja Betel Leaves (20 pcs)', category: 'Pooja essentials', yesterday: 30, today: 35 }
+          ],
+          zones: [
+            { id: 'z1', name: 'Zone A — Core', areas: 'Indiranagar, Koramangala, HSR Layout', fee: 29, adj: 0 },
+            { id: 'z2', name: 'Zone B — South & Central', areas: 'Jayanagar, JP Nagar, BTM, Basavanagudi', fee: 49, adj: 3 },
+            { id: 'z3', name: 'Zone C — Outer', areas: 'Whitefield, Yelahanka, Electronic City', fee: 69, adj: 5 }
+          ],
+          slots: [
+            { id: 's1', name: '30-40 min Express', window: '6:00 AM – 10:00 PM', fee: 29, enabled: true },
+            { id: 's2', name: 'Within 1 hour', window: '6:00 AM – 10:00 PM', fee: 15, enabled: true },
+            { id: 's3', name: 'Evening', window: '4:00 PM – 8:00 PM', fee: 0, enabled: true },
+            { id: 's4', name: 'Night', window: '8:00 PM – 11:00 PM', fee: 0, enabled: false }
+          ]
+        },
+        hotel: {
+          rates: [
+            { id: 'hr1', item: 'Nashik Red Onion (25 kg bag)', category: 'Kitchen Vegetables', yesterday: 1100, today: 1150 },
+            { id: 'hr2', item: 'Agra Potato (25 kg bag)', category: 'Kitchen Vegetables', yesterday: 950, today: 980 },
+            { id: 'hr3', item: 'Nati Tomato (Bulk crate)', category: 'Kitchen Vegetables', yesterday: 1120, today: 1080 },
+            { id: 'hr4', item: 'Banana Bunches (Bulk crate)', category: 'Bulk Fruits', yesterday: 1400, today: 1450 },
+            { id: 'hr5', item: 'Rice Flowers (Bulk crate)', category: 'Bulk Flowers', yesterday: 900, today: 920 },
+            { id: 'hr6', item: 'Gendu Marigold (10 kg sack)', category: 'Bulk Flowers', yesterday: 1180, today: 1240 }
+          ],
+          zones: [
+            { id: 'hz1', name: 'Zone 1 — Kitchen Hub', areas: 'Koramangala, Indiranagar, MG Road, Ulsoor', fee: 92, adj: 0 },
+            { id: 'hz2', name: 'Zone 2 — Tech Corridor', areas: 'Bellandur, Whitefield, Outer Ring Road', fee: 140, adj: 2 }
+          ],
+          slots: [
+            { id: 'hs1', name: 'Within 24 hours', window: 'Next morning 5:00 AM – 8:00 AM', fee: 92, enabled: true },
+            { id: 'hs2', name: 'Within 48 hours', window: '48-hour morning dispatch', fee: 45, enabled: true },
+            { id: 'hs3', name: 'Scheduled 3-day window', window: 'Tue / Thu / Sat 5:00 AM', fee: 0, enabled: true }
+          ]
+        },
+        custom: {
+          rates: [
+            { id: 'cr1', item: 'Gendu Marigold Garland (2m, 10 pcs)', category: 'Event Garlands', yesterday: 2100, today: 2200 },
+            { id: 'cr2', item: 'Madurai Jasmine String (20 m)', category: 'Event Garlands', yesterday: 2050, today: 2100 },
+            { id: 'cr3', item: 'Bhimseni Camphor (1 kg)', category: 'Bulk Pooja Kits', yesterday: 1320, today: 1320 }
+          ],
+          zones: [
+            { id: 'cz1', name: 'Bengaluru City Van', areas: 'All BBMP limits', fee: 250, adj: 0 },
+            { id: 'cz2', name: 'Outskirts & Resorts', areas: 'Devanahalli, Kanakapura Rd, Mysore Rd', fee: 550, adj: 5 }
+          ],
+          customSettings: {
+            deliveryFee: 250,
+            freeThreshold: 12000,
+            quoteValidityHours: 48,
+            advanceNoticeHours: 24
+          }
+        }
+      };
+
+      let currentPortal = 'home';
+      let currentSection = 'rates';
+      let editingZoneId = null;
+
+      function showToast(msg) {
+        const toast = document.getElementById('saved-toast');
+        document.getElementById('saved-toast-text').textContent = msg;
+        toast.classList.remove('hidden');
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => toast.classList.add('hidden'), 2600);
+      }
+
+      function renderRates() {
+        const rows = data[currentPortal].rates;
+        const tint = portalMeta[currentPortal].cellTint;
+        const tbody = document.getElementById('rates-tbody');
+        let changedCount = 0;
+
+        tbody.innerHTML = rows.map(r => {
+          const diff = r.today - r.yesterday;
+          const isChanged = diff !== 0;
+          if (isChanged) changedCount++;
+          const diffLabel = diff > 0 ? `+₹${diff}` : (diff < 0 ? `-₹${Math.abs(diff)}` : '₹0');
+          return `
+            <tr class="row-divider ${isChanged ? tint + '/45' : ''}">
+              <td class="py-sm px-md font-title text-body-md text-on-surface">${r.item}</td>
+              <td class="py-sm px-sm font-body text-body-md text-on-surface-variant whitespace-nowrap">${r.category}</td>
+              <td class="py-sm px-sm font-tabular text-tabular-md text-on-surface-variant tabular-nums whitespace-nowrap">₹${r.yesterday.toLocaleString('en-IN')}</td>
+              <td class="py-sm px-sm">
+                <input type="number" min="1" data-rate-id="${r.id}" value="${r.today}" aria-label="Today rate for ${r.item}" class="rate-input w-28 min-h-touch-min px-md py-xs rounded-well shadow-pressed border-0 focus:ring-0 focus-ring font-tabular text-tabular-md text-on-surface tabular-nums ${isChanged ? tint : 'bg-surface'}">
+              </td>
+              <td class="py-sm px-md text-right font-tabular text-tabular-md tabular-nums whitespace-nowrap ${diff > 0 ? 'text-warning' : 'text-on-surface'}">${diffLabel}</td>
+            </tr>
+          `;
+        }).join('');
+
+        const bar = document.getElementById('publish-rates-bar');
+        document.getElementById('rates-change-count').textContent = changedCount + (changedCount === 1 ? ' rate change pending' : ' rate changes pending');
+        document.getElementById('publish-rates-label').textContent = 'Publish ' + changedCount + ' changes';
+        bar.classList.toggle('hidden', changedCount === 0);
+      }
+
+      function renderZones() {
+        const zones = data[currentPortal].zones;
+        const tbody = document.getElementById('zones-tbody');
+        tbody.innerHTML = zones.map(z => `
+          <tr class="row-divider">
+            <td class="py-md px-md font-title text-body-md text-on-surface whitespace-nowrap">${z.name}</td>
+            <td class="py-md px-sm font-body text-body-md text-on-surface-variant">${z.areas}</td>
+            <td class="py-md px-sm font-tabular text-tabular-md text-on-surface tabular-nums whitespace-nowrap">₹${z.fee}</td>
+            <td class="py-md px-sm font-tabular text-tabular-md text-on-surface tabular-nums whitespace-nowrap">${z.adj > 0 ? '+' + z.adj + '%' : z.adj + '%'}</td>
+            <td class="py-md px-md text-right">
+              <div class="inline-flex items-center justify-end gap-xs">
+                <button type="button" data-edit-zone="${z.id}" aria-label="Edit ${z.name}" class="min-h-touch-min min-w-touch-min rounded-button shadow-raised-sm bg-surface text-on-surface btn-tactile focus-ring inline-flex items-center justify-center cursor-pointer">
+                  <i data-lucide="pencil" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
+                </button>
+                <button type="button" data-del-zone="${z.id}" aria-label="Delete ${z.name}" class="min-h-touch-min min-w-touch-min rounded-button shadow-raised-sm bg-surface text-error btn-tactile focus-ring inline-flex items-center justify-center cursor-pointer">
+                  <i data-lucide="trash-2" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+        `).join('');
+        if (window.lucide) lucide.createIcons();
+      }
+
+      function renderSlots() {
+        const container = document.getElementById('slots-container');
+        const tabLabel = document.getElementById('slots-tab-label');
+
+        if (currentPortal === 'custom') {
+          tabLabel.textContent = 'Delivery & quote settings';
+          const s = data.custom.customSettings;
+          container.innerHTML = `
+            <div class="bg-surface rounded-card shadow-raised p-lg flex flex-col gap-lg max-w-2xl">
+              <div class="flex flex-col gap-xs">
+                <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Custom delivery fee &amp; quote validity</h2>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Custom orders use dedicated van dispatch and formal quotation approvals instead of fixed retail slots.</p>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-md">
+                <label class="flex flex-col gap-xs">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">Standard van delivery fee (₹)</span>
+                  <input id="custom-fee-input" type="number" min="0" value="${s.deliveryFee}" class="min-h-touch-min px-md py-sm bg-surface text-on-surface rounded-well shadow-pressed border-0 focus:ring-0 focus-ring font-tabular text-tabular-md tabular-nums">
+                </label>
+                <label class="flex flex-col gap-xs">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">Free delivery above (₹)</span>
+                  <input id="custom-free-input" type="number" min="0" value="${s.freeThreshold}" class="min-h-touch-min px-md py-sm bg-surface text-on-surface rounded-well shadow-pressed border-0 focus:ring-0 focus-ring font-tabular text-tabular-md tabular-nums">
+                </label>
+                <label class="flex flex-col gap-xs">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">Quote validity window (hours)</span>
+                  <input id="custom-validity-input" type="number" min="1" value="${s.quoteValidityHours}" class="min-h-touch-min px-md py-sm bg-surface text-on-surface rounded-well shadow-pressed border-0 focus:ring-0 focus-ring font-tabular text-tabular-md tabular-nums">
+                </label>
+                <label class="flex flex-col gap-xs">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">Minimum advance notice (hours)</span>
+                  <input id="custom-notice-input" type="number" min="1" value="${s.advanceNoticeHours}" class="min-h-touch-min px-md py-sm bg-surface text-on-surface rounded-well shadow-pressed border-0 focus:ring-0 focus-ring font-tabular text-tabular-md tabular-nums">
+                </label>
+              </div>
+
+              <div class="flex justify-end">
+                <button id="save-custom-settings" type="button" class="min-h-touch-min px-xl py-sm bg-primary text-on-primary rounded-button btn-primary-shadow btn-tactile btn-primary-tactile focus-ring font-tabular text-tabular-md cursor-pointer">Save custom settings</button>
+              </div>
+            </div>
+          `;
+          return;
+        }
+
+        tabLabel.textContent = 'Slots';
+        const slots = data[currentPortal].slots;
+        container.innerHTML = `
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-md">
+            ${slots.map(sl => `
+              <article class="bg-surface rounded-card shadow-raised p-lg flex flex-col gap-md">
+                <div class="flex items-center justify-between gap-sm">
+                  <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">${sl.name}</h2>
+                  <button type="button" data-toggle-slot="${sl.id}" class="min-h-touch-min px-md py-xs rounded-pill shadow-raised-sm bg-surface text-on-surface btn-tactile focus-ring inline-flex items-center gap-xs font-label text-label-sm cursor-pointer whitespace-nowrap">
+                    <span class="w-2 h-2 rounded-full ${sl.enabled ? 'bg-success' : 'bg-on-surface-variant'}" aria-hidden="true"></span>
+                    <span>${sl.enabled ? 'Enabled' : 'Disabled'}</span>
+                  </button>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-[1fr_110px] gap-sm">
+                  <label class="flex flex-col gap-xs">
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Time window</span>
+                    <input type="text" data-slot-window="${sl.id}" value="${sl.window}" class="min-h-touch-min px-md py-xs bg-surface text-on-surface rounded-well shadow-pressed border-0 focus:ring-0 focus-ring font-body text-body-md">
+                  </label>
+                  <label class="flex flex-col gap-xs">
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Fee (₹)</span>
+                    <input type="number" min="0" data-slot-fee="${sl.id}" value="${sl.fee}" class="min-h-touch-min px-md py-xs bg-surface text-on-surface rounded-well shadow-pressed border-0 focus:ring-0 focus-ring font-tabular text-tabular-md tabular-nums">
+                  </label>
+                </div>
+              </article>
+            `).join('')}
+          </div>
+          <div class="flex justify-end">
+            <button id="save-slots-btn" type="button" class="min-h-touch-min px-xl py-sm bg-primary text-on-primary rounded-button btn-primary-shadow btn-tactile btn-primary-tactile focus-ring font-tabular text-tabular-md cursor-pointer">Save slot settings</button>
+          </div>
+        `;
+      }
+
+      // Portal Switching
+      document.querySelectorAll('.portal-tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+          currentPortal = tab.dataset.portal;
+          document.querySelectorAll('.portal-tab').forEach(t => {
+            const active = t.dataset.portal === currentPortal;
+            t.classList.toggle('shadow-raised-sm', active);
+            t.classList.toggle('bg-surface', active);
+            t.classList.toggle('text-on-surface', active);
+            t.classList.toggle('bg-transparent', !active);
+            t.classList.toggle('text-on-surface-variant', !active);
+          });
+          const badge = document.getElementById('portal-badge');
+          badge.textContent = portalMeta[currentPortal].chip;
+          badge.className = 'inline-flex items-center px-md py-xs rounded-pill font-label text-label-sm whitespace-nowrap ' + portalMeta[currentPortal].badgeClass;
+          renderRates();
+          renderZones();
+          renderSlots();
+        });
+      });
+
+      // Section Tab Switching
+      document.querySelectorAll('.section-tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+          currentSection = tab.dataset.section;
+          document.querySelectorAll('.section-tab').forEach(t => {
+            const active = t.dataset.section === currentSection;
+            t.setAttribute('aria-selected', String(active));
+            t.classList.toggle('shadow-raised-sm', active);
+            t.classList.toggle('bg-surface', active);
+            t.classList.toggle('text-on-surface', active);
+            t.classList.toggle('bg-transparent', !active);
+            t.classList.toggle('text-on-surface-variant', !active);
+          });
+          document.getElementById('panel-rates').classList.toggle('hidden', currentSection !== 'rates');
+          document.getElementById('panel-zones').classList.toggle('hidden', currentSection !== 'zones');
+          document.getElementById('panel-slots').classList.toggle('hidden', currentSection !== 'slots');
+        });
+      });
+
+      // Rates Events
+      document.getElementById('rates-tbody').addEventListener('input', e => {
+        if (e.target.matches('.rate-input')) {
+          const item = data[currentPortal].rates.find(r => r.id === e.target.dataset.rateId);
+          if (item) {
+            item.today = Math.max(1, Number(e.target.value) || 1);
+            renderRates();
+          }
+        }
+      });
+
+      document.querySelectorAll('.bulk-pct-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const pct = Number(btn.dataset.bulkPct);
+          data[currentPortal].rates.forEach(r => {
+            r.today = Math.max(1, Math.round(r.yesterday * (1 + pct / 100)));
+          });
+          renderRates();
+          showToast('Applied ' + (pct > 0 ? '+' + pct : pct) + '% to all rates');
+        });
+      });
+
+      document.getElementById('apply-custom-pct').addEventListener('click', () => {
+        const pct = Number(document.getElementById('custom-pct-input').value) || 0;
+        data[currentPortal].rates.forEach(r => {
+          r.today = Math.max(1, Math.round(r.yesterday * (1 + pct / 100)));
+        });
+        renderRates();
+        showToast('Applied ' + (pct > 0 ? '+' + pct : pct) + '% to all rates');
+      });
+
+      document.getElementById('discard-rates-btn').addEventListener('click', () => {
+        data[currentPortal].rates.forEach(r => { r.today = r.yesterday; });
+        renderRates();
+        showToast('Rate changes discarded');
+      });
+
+      document.getElementById('publish-rates-btn').addEventListener('click', () => {
+        data[currentPortal].rates.forEach(r => { r.yesterday = r.today; });
+        renderRates();
+        showToast('Published daily rates to ' + portalMeta[currentPortal].chip);
+      });
+
+      // Zones Events
+      function openZoneDialog(zone = null) {
+        editingZoneId = zone ? zone.id : null;
+        document.getElementById('zone-dialog-title').textContent = zone ? 'Edit delivery zone' : 'Add delivery zone';
+        document.getElementById('zone-name-input').value = zone ? zone.name : '';
+        document.getElementById('zone-areas-input').value = zone ? zone.areas : '';
+        document.getElementById('zone-fee-input').value = zone ? zone.fee : 49;
+        document.getElementById('zone-adj-input').value = zone ? zone.adj : 0;
+        document.getElementById('zone-dialog-backdrop').classList.remove('hidden');
+      }
+
+      document.getElementById('add-zone-btn').addEventListener('click', () => openZoneDialog(null));
+      document.getElementById('close-zone-dialog').addEventListener('click', () => document.getElementById('zone-dialog-backdrop').classList.add('hidden'));
+      document.getElementById('cancel-zone-dialog').addEventListener('click', () => document.getElementById('zone-dialog-backdrop').classList.add('hidden'));
+
+      document.getElementById('save-zone-dialog').addEventListener('click', () => {
+        const name = document.getElementById('zone-name-input').value.trim();
+        const areas = document.getElementById('zone-areas-input').value.trim();
+        const fee = Math.max(0, Number(document.getElementById('zone-fee-input').value) || 0);
+        const adj = Number(document.getElementById('zone-adj-input').value) || 0;
+        if (!name) return;
+
+        const list = data[currentPortal].zones;
+        const existing = list.find(z => z.id === editingZoneId);
+        if (existing) {
+          existing.name = name;
+          existing.areas = areas;
+          existing.fee = fee;
+          existing.adj = adj;
+        } else {
+          list.push({ id: 'z-' + Date.now(), name, areas, fee, adj });
+        }
+        document.getElementById('zone-dialog-backdrop').classList.add('hidden');
+        renderZones();
+        showToast('Saved delivery zone');
+      });
+
+      document.getElementById('zones-tbody').addEventListener('click', e => {
+        const editBtn = e.target.closest('[data-edit-zone]');
+        if (editBtn) {
+          const z = data[currentPortal].zones.find(x => x.id === editBtn.dataset.editZone);
+          if (z) openZoneDialog(z);
+          return;
+        }
+        const delBtn = e.target.closest('[data-del-zone]');
+        if (delBtn) {
+          data[currentPortal].zones = data[currentPortal].zones.filter(x => x.id !== delBtn.dataset.delZone);
+          renderZones();
+          showToast('Zone removed');
+        }
+      });
+
+      // Slots & Custom Settings Events
+      document.getElementById('slots-container').addEventListener('click', e => {
+        const toggleBtn = e.target.closest('[data-toggle-slot]');
+        if (toggleBtn) {
+          const sl = data[currentPortal].slots.find(s => s.id === toggleBtn.dataset.toggleSlot);
+          if (sl) {
+            sl.enabled = !sl.enabled;
+            renderSlots();
+            showToast(sl.name + (sl.enabled ? ' enabled' : ' disabled'));
+          }
+          return;
+        }
+        if (e.target.closest('#save-slots-btn')) {
+          showToast('Saved slot settings');
+        }
+        if (e.target.closest('#save-custom-settings')) {
+          data.custom.customSettings = {
+            deliveryFee: Number(document.getElementById('custom-fee-input').value) || 0,
+            freeThreshold: Number(document.getElementById('custom-free-input').value) || 0,
+            quoteValidityHours: Number(document.getElementById('custom-validity-input').value) || 48,
+            advanceNoticeHours: Number(document.getElementById('custom-notice-input').value) || 24
+          };
+          showToast('Saved custom delivery & quote settings');
+        }
+      });
+
+      renderRates();
+      renderZones();
+      renderSlots();
+    })();
+  </script>
+
+
+</body></html>

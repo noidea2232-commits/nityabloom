@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NityaBloom — Prototype viewer</title>
+  <style>
+    :root {
+      --bar: #2b2622;
+      --on-bar: #f6f1ea;
+      --muted: #c9c0b4;
+      --accent: #c74a17;
+      --surface: #e8e4dd;
+      --frame: #cbc5ba;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      height: 100%;
+      background: #d9d2c7;
+      font-family: "Segoe UI", system-ui, sans-serif;
+      color: var(--on-bar);
+    }
+
+    .proto-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 10px;
+      padding: 10px 14px;
+      background: var(--bar);
+      min-height: 56px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .brand {
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+      margin-right: 6px;
+    }
+    .brand span { color: #EFC7A4; }
+
+    .flow {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      flex: 1;
+      min-width: 240px;
+    }
+
+    .flow button, .ctrl button, select {
+      appearance: none;
+      border: 0;
+      border-radius: 999px;
+      min-height: 32px;
+      padding: 0 12px;
+      background: #3c3530;
+      color: var(--on-bar);
+      font: inherit;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .flow button.active {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .ctrl {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-left: auto;
+    }
+
+    select { padding-right: 28px; max-width: min(280px, 42vw); }
+
+    .toggle {
+      display: inline-flex;
+      background: #3c3530;
+      border-radius: 999px;
+      padding: 2px;
+    }
+    .toggle button { background: transparent; }
+    .toggle button.active { background: #efebe4; color: #2b2622; }
+
+    .stage {
+      height: calc(100% - 56px);
+      display: flex;
+      justify-content: center;
+      align-items: stretch;
+      padding: 12px;
+    }
+
+    .frame-wrap {
+      width: 100%;
+      max-width: 100%;
+      height: 100%;
+      background: var(--surface);
+      border: 1px solid var(--frame);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 8px 8px 16px #cbc5ba, -8px -8px 16px #f4efe8;
+      transition: max-width 280ms ease, width 280ms ease;
+    }
+
+    .frame-wrap.mobile {
+      width: 412px;
+      max-width: 100%;
+    }
+
+    iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      background: #fff;
+      opacity: 1;
+      transition: opacity 180ms ease;
+    }
+
+    iframe.switching { opacity: 0; }
+  </style>
+</head>
+<body>
+  <header class="proto-bar">
+    <div class="brand">NityaBloom <span>prototype</span></div>
+    <nav class="flow" id="flow" aria-label="Main flow"></nav>
+    <div class="ctrl">
+      <select id="all-screens" aria-label="All screens"></select>
+      <button type="button" id="switch-portal-btn" class="hidden" style="background:#c74a17;color:#fff;">Switch portal</button>
+      <button type="button" id="back-btn">Back</button>
+      <div class="toggle" role="group" aria-label="Viewport">
+        <button type="button" id="desktop-btn" class="active">Desktop</button>
+        <button type="button" id="mobile-btn">Mobile (412px)</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="stage">
+    <div class="frame-wrap" id="frame-wrap">
+      <iframe id="screen" title="Prototype screen"></iframe>
+    </div>
+  </main>
+
+  <script>
+    const BASE = "./stitch_ntiyabloom_2.0";
+
+    const SCREENS = [
+      { id: "nityabloom_landing", name: "Landing", group: "Onboarding" },
+      { id: "nityabloom_login", name: "Login", group: "Onboarding" },
+      { id: "nityabloom_otp_verification", name: "OTP verification", group: "Onboarding" },
+      { id: "nityabloom_zone_location", name: "Zone & location", group: "Onboarding" },
+      { id: "nityabloom_choose_portal", name: "Choose portal", group: "Onboarding" },
+      { id: "nityabloom_home_shop", name: "Home shop", group: "Home" },
+      { id: "nityabloom_home_product_detail", name: "Product detail", group: "Home" },
+      { id: "nityabloom_home_delivery_slots", name: "Delivery slots", group: "Home" },
+      { id: "nityabloom_home_cart_drawer", name: "Cart drawer", group: "Home" },
+      { id: "nityabloom_home_checkout", name: "Home checkout", group: "Home" },
+      { id: "nityabloom_home_orders", name: "Home orders", group: "Home" },
+      { id: "nityabloom_home_order_tracking_nb_10482", name: "Order tracking", group: "Home" },
+      { id: "nityabloom_home_account", name: "Account", group: "Home" },
+      { id: "nityabloom_home_mobile_shop", name: "Mobile shop", group: "Home mobile" },
+      { id: "nityabloom_home_mobile_cart", name: "Mobile cart", group: "Home mobile" },
+      { id: "nityabloom_home_mobile_checkout", name: "Mobile checkout", group: "Home mobile" },
+      { id: "nityabloom_home_mobile_order_tracking_nb_10482", name: "Mobile tracking", group: "Home mobile" },
+      { id: "nityabloom_hotel_canteen_bulk_shop", name: "Bulk shop", group: "Hotel & canteen" },
+      { id: "nityabloom_hotel_canteen_repeat_order", name: "Repeat order", group: "Hotel & canteen" },
+      { id: "nityabloom_hotel_canteen_orders", name: "Hotel orders", group: "Hotel & canteen" },
+      { id: "nityabloom_hotel_canteen_checkout", name: "Hotel checkout", group: "Hotel & canteen" },
+      { id: "nityabloom_custom_new_request", name: "Custom quote request", group: "Custom" },
+      { id: "nityabloom_custom_my_quotations", name: "My quotations", group: "Custom" },
+      { id: "nityabloom_custom_quote_detail", name: "Quote detail", group: "Custom" },
+      { id: "nityabloom_admin_orders", name: "Admin orders", group: "Admin" },
+      { id: "nityabloom_admin_catalog", name: "Catalog", group: "Admin" },
+      { id: "nityabloom_admin_pricing_slots", name: "Pricing & slots", group: "Admin" },
+      { id: "nityabloom_admin_quotes_dispatch", name: "Quotes & dispatch", group: "Admin" },
+      { id: "nityabloom_admin_customers", name: "Customers", group: "Admin" }
+    ];
+
+    const FLOW = [
+      ["nityabloom_landing", "1. Landing"],
+      ["nityabloom_login", "2. Login"],
+      ["nityabloom_otp_verification", "3. OTP"],
+      ["nityabloom_zone_location", "4. Zone & Loc"],
+      ["nityabloom_choose_portal", "5. Portal"],
+      ["nityabloom_home_shop", "6. Home Shop"],
+      ["nityabloom_hotel_canteen_bulk_shop", "7. Bulk Shop"],
+      ["nityabloom_custom_new_request", "8. Custom Quote"],
+      ["nityabloom_home_checkout", "9. Checkout"],
+      ["nityabloom_home_order_tracking_nb_10482", "10. Tracking"],
+      ["nityabloom_admin_orders", "11. Admin"]
+    ];
+
+    const HREF_MAP = [
+      [/nityabloom_landing\/code\.html/i, "nityabloom_landing"],
+      [/nityabloom_login\/code\.html/i, "nityabloom_login"],
+      [/nityabloom_otp_verification\/code\.html/i, "nityabloom_otp_verification"],
+      [/nityabloom_zone_location\/code\.html/i, "nityabloom_zone_location"],
+      [/nityabloom_choose_portal\/code\.html/i, "nityabloom_choose_portal"],
+      [/nityabloom_home_shop\/code\.html/i, "nityabloom_home_shop"],
+      [/nityabloom_home_product_detail\/code\.html/i, "nityabloom_home_product_detail"],
+      [/nityabloom_home_cart_drawer\/code\.html/i, "nityabloom_home_cart_drawer"],
+      [/nityabloom_home_mobile_cart\/code\.html/i, "nityabloom_home_mobile_cart"],
+      [/nityabloom_hotel_canteen_bulk_shop\/code\.html/i, "nityabloom_hotel_canteen_bulk_shop"],
+      [/nityabloom_custom_new_request\/code\.html/i, "nityabloom_custom_new_request"],
+      [/login\/login\.html/i, "nityabloom_login"],
+      [/portal-select\/ChoosePortal\.html/i, "nityabloom_choose_portal"],
+      [/home-shop\/homeshop\.html/i, "nityabloom_home_shop"],
+      [/home-product\/homeproductdetail\.html/i, "nityabloom_home_product_detail"],
+      [/homedeliveryslots\.html/i, "nityabloom_home_delivery_slots"],
+      [/home-cart-drawer\/homecartdrawer\.html/i, "nityabloom_home_cart_drawer"],
+      [/home-checkout\/homecheckout\.html/i, "nityabloom_home_checkout"],
+      [/home-orders\/homeorders\.html/i, "nityabloom_home_orders"],
+      [/home-order-tracking\/homeordertracking\.html/i, "nityabloom_home_order_tracking_nb_10482"],
+      [/home-account\/homeaccount\.html/i, "nityabloom_home_account"],
+      [/home-mobile-shop\/homemobileshop\.html/i, "nityabloom_home_mobile_shop"],
+      [/home-mobile-cart\/homemobilecart\.html/i, "nityabloom_home_mobile_cart"],
+      [/home-mobile-checkout\/homemobilecheckout\.html/i, "nityabloom_home_mobile_checkout"],
+      [/home-mobile-tracking\/homemobileordertracking\.html/i, "nityabloom_home_mobile_order_tracking_nb_10482"],
+      [/hotel-repeat-order\/hotelrepeatorder\.html/i, "nityabloom_hotel_canteen_repeat_order"],
+      [/hotel-orders\/hotelorders\.html/i, "nityabloom_hotel_canteen_orders"],
+      [/hotel-checkout\/hotelcheckout\.html/i, "nityabloom_hotel_canteen_checkout"],
+      [/hotelbulkshop\.html/i, "nityabloom_hotel_canteen_bulk_shop"],
+      [/custom-new-request\/customnewrequest\.html/i, "nityabloom_custom_new_request"],
+      [/customquotations\.html/i, "nityabloom_custom_my_quotations"],
+      [/custom-quote-detail\/customquotedetail\.html/i, "nityabloom_custom_quote_detail"],
+      [/admin-orders\/adminorders\.html/i, "nityabloom_admin_orders"],
+      [/adminorders\.html/i, "nityabloom_admin_orders"],
+      [/admin-catalog\/admincatalog\.html/i, "nityabloom_admin_catalog"],
+      [/admincatalog\.html/i, "nityabloom_admin_catalog"],
+      [/admin-pricing\/adminpricing\.html/i, "nityabloom_admin_pricing_slots"],
+      [/adminpricing\.html/i, "nityabloom_admin_pricing_slots"],
+      [/admin-quotes-dispatch\/adminquotesdispatch\.html/i, "nityabloom_admin_quotes_dispatch"],
+      [/adminquotesdispatch\.html/i, "nityabloom_admin_quotes_dispatch"],
+      [/admin-customers\/admincustomers\.html/i, "nityabloom_admin_customers"],
+      [/admincustomers\.html/i, "nityabloom_admin_customers"],
+      [/#home-portal/i, "nityabloom_home_shop"],
+      [/#hotel-canteen-portal/i, "nityabloom_hotel_canteen_bulk_shop"],
+      [/#custom-portal/i, "nityabloom_custom_new_request"],
+      [/#catalog/i, "nityabloom_admin_catalog"],
+      [/#pricing/i, "nityabloom_admin_pricing_slots"],
+      [/#quotes/i, "nityabloom_admin_quotes_dispatch"],
+      [/#customers/i, "nityabloom_admin_customers"]
+    ];
+
+    const iframe = document.getElementById("screen");
+    const wrap = document.getElementById("frame-wrap");
+    const flowEl = document.getElementById("flow");
+    const selectEl = document.getElementById("all-screens");
+    const switchPortalBtn = document.getElementById("switch-portal-btn");
+    const backBtn = document.getElementById("back-btn");
+    const desktopBtn = document.getElementById("desktop-btn");
+    const mobileBtn = document.getElementById("mobile-btn");
+
+    let currentId = SCREENS[0].id;
+    let historyStack = [];
+    let mobile = false;
+
+    function isHotel(id) { return id.includes("hotel_canteen"); }
+    function isAdmin(id) { return id.includes("admin_"); }
+    function isCustom(id) { return id.includes("custom_"); }
+    function isMobileHome(id) { return id.includes("home_mobile"); }
+    function isHome(id) { return id.includes("nityabloom_home_"); }
+
+    function screenPortal(id) {
+      if (isHome(id)) return "home";
+      if (isHotel(id)) return "hotel";
+      if (isCustom(id)) return "custom";
+      return null;
+    }
+
+    function getActivePortal() {
+      try { return localStorage.getItem("nb_active_portal_v1") || null; } catch (e) { return null; }
+    }
+
+    function setActivePortal(p) {
+      try {
+        if (p) localStorage.setItem("nb_active_portal_v1", p);
+        else localStorage.removeItem("nb_active_portal_v1");
+      } catch (e) {}
+      syncPortalLock();
+    }
+
+    function syncPortalLock() {
+      const locked = getActivePortal();
+      if (switchPortalBtn) {
+        if (locked) {
+          switchPortalBtn.classList.remove("hidden");
+          switchPortalBtn.style.display = "inline-flex";
+          const label = locked === "home" ? "Home" : locked === "hotel" ? "Hotel" : "Custom";
+          switchPortalBtn.textContent = "Switch portal (" + label + ")";
+        } else {
+          switchPortalBtn.classList.add("hidden");
+          switchPortalBtn.style.display = "none";
+        }
+      }
+
+      flowEl.querySelectorAll("button").forEach((btn) => {
+        const p = screenPortal(btn.dataset.id);
+        const hiddenByLock = Boolean(locked && p && p !== locked);
+        btn.style.display = hiddenByLock ? "none" : "";
+      });
+
+      selectEl.querySelectorAll("option").forEach((opt) => {
+        const p = screenPortal(opt.value);
+        const blocked = Boolean(locked && p && p !== locked);
+        opt.hidden = blocked;
+        opt.disabled = blocked;
+      });
+    }
+
+    function screenUrl(id) {
+      return BASE + "/" + id + "/code.html";
+    }
+
+    function normalize(text) {
+      return (text || "")
+        .replace(/\u00a0/g, " ")
+        .replace(/\s+/g, " ")
+        .trim()
+        .toLowerCase();
+    }
+
+    function resolveHref(href) {
+      if (!href) return null;
+      const value = href.replace(location.origin, "");
+      for (const [re, id] of HREF_MAP) {
+        if (re.test(value)) return id;
+      }
+      return null;
+    }
+
+    function resolveLabel(text, current) {
+      const t = normalize(text);
+      if (!t) return null;
+
+      if (t === "login" || t === "get started") return "nityabloom_login";
+      if (t.includes("send otp on whatsapp")) return "nityabloom_otp_verification";
+      if (t.includes("verify") && t.includes("continue")) return "nityabloom_choose_portal";
+      if (t === "change number") return "nityabloom_login";
+      if (t === "enter home") return "nityabloom_home_shop";
+      if (t.includes("enter hotel")) return "nityabloom_hotel_canteen_bulk_shop";
+      if (t === "enter custom") return "nityabloom_custom_new_request";
+      if (t.includes("proceed to checkout")) {
+        if (isHotel(current) || current.includes("repeat")) return "nityabloom_hotel_canteen_checkout";
+        if (isMobileHome(current)) return "nityabloom_home_mobile_checkout";
+        return "nityabloom_home_checkout";
+      }
+      if (t.includes("phonepe") || t.includes("approve and pay")) {
+        if (isCustom(current)) return "nityabloom_custom_my_quotations";
+        if (isHotel(current)) return "nityabloom_hotel_canteen_orders";
+        if (isMobileHome(current)) return "nityabloom_home_mobile_order_tracking_nb_10482";
+        return "nityabloom_home_order_tracking_nb_10482";
+      }
+      if (t === "my quotations") return "nityabloom_custom_my_quotations";
+      if (t === "new request") return "nityabloom_custom_new_request";
+      if (t === "repeat order") return "nityabloom_hotel_canteen_repeat_order";
+      if (t === "bulk shop") return "nityabloom_hotel_canteen_bulk_shop";
+      if (t === "catalog") return "nityabloom_admin_catalog";
+      if (t.includes("pricing") && t.includes("slot")) return "nityabloom_admin_pricing_slots";
+      if (t.includes("quotes") && t.includes("dispatch")) return "nityabloom_admin_quotes_dispatch";
+      if (t === "customers") return "nityabloom_admin_customers";
+      if (t === "log out" || t === "logout") return "nityabloom_login";
+      if (t === "shop" || t === "back to shop") {
+        return isMobileHome(current) ? "nityabloom_home_mobile_shop" : "nityabloom_home_shop";
+      }
+      if (t === "orders") {
+        if (isAdmin(current)) return "nityabloom_admin_orders";
+        if (isHotel(current)) return "nityabloom_hotel_canteen_orders";
+        if (isMobileHome(current)) return "nityabloom_home_mobile_order_tracking_nb_10482";
+        return "nityabloom_home_orders";
+      }
+      if (t === "cart" || t === "view cart" || t === "back to cart" || t === "back to basket") {
+        if (isMobileHome(current)) return "nityabloom_home_mobile_cart";
+        if (isHotel(current)) return "nityabloom_hotel_canteen_checkout";
+        return "nityabloom_home_cart_drawer";
+      }
+      if (t === "back to bulk shop") return "nityabloom_hotel_canteen_bulk_shop";
+      if (t === "account" || t === "saved addresses") return "nityabloom_home_account";
+      if (t.includes("submit quote request")) return "nityabloom_custom_my_quotations";
+      if (t.includes("approve order")) return "nityabloom_hotel_canteen_checkout";
+      if (t.includes("express slot")) return "nityabloom_home_delivery_slots";
+      if (t === "back") {
+        if (current === "nityabloom_login") return "nityabloom_landing";
+        if (current === "nityabloom_otp_verification") return "nityabloom_login";
+        return "__history__";
+      }
+      if (t.startsWith("back to")) return "__history__";
+      return null;
+    }
+
+    function closestClickable(node, doc) {
+      let el = node && node.nodeType === 3 ? node.parentElement : node;
+      while (el && el !== doc.body && el !== doc.documentElement) {
+        if (el.matches && el.matches("a, button, [role='button'], [data-component-type='button'], [data-component-type='card']")) {
+          return el;
+        }
+        el = el.parentElement;
+      }
+      return null;
+    }
+
+    function clickText(el) {
+      const labelled = el.getAttribute("aria-label") || "";
+      const own = el.innerText || el.textContent || "";
+      return normalize(labelled || own).slice(0, 120);
+    }
+
+    function go(id, { push = true, forceMobile } = {}) {
+      if (!id || !SCREENS.some((s) => s.id === id)) return;
+
+      if (id === "nityabloom_choose_portal" || id === "nityabloom_login" || id === "nityabloom_landing") {
+        setActivePortal(null);
+      } else {
+        const locked = getActivePortal();
+        const targetPortal = screenPortal(id);
+        if (locked && targetPortal && targetPortal !== locked) {
+          id = "nityabloom_choose_portal";
+          setActivePortal(null);
+        }
+      }
+
+      if (push && currentId && currentId !== id) historyStack.push(currentId);
+      currentId = id;
+
+      if (typeof forceMobile === "boolean") {
+        setMobile(forceMobile);
+      } else if (isMobileHome(id)) {
+        setMobile(true);
+      }
+
+      iframe.classList.add("switching");
+      iframe.src = screenUrl(id);
+      syncChrome();
+      syncPortalLock();
+      history.replaceState(null, "", "#screen=" + id);
+    }
+
+    window.nbGo = go;
+    window.nbSyncPortalLock = syncPortalLock;
+
+    function goBack() {
+      const prev = historyStack.pop();
+      if (prev) go(prev, { push: false });
+      else if (currentId !== "nityabloom_landing") go("nityabloom_landing", { push: false });
+    }
+
+    function setMobile(on) {
+      mobile = on;
+      wrap.classList.toggle("mobile", on);
+      desktopBtn.classList.toggle("active", !on);
+      mobileBtn.classList.toggle("active", on);
+    }
+
+    function syncChrome() {
+      selectEl.value = currentId;
+      flowEl.querySelectorAll("button").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.id === currentId);
+      });
+    }
+
+    function repairScreen(doc) {
+      const byHint = [
+        ["jasmine", "../../images/prod_jasmine.jpg"],
+        ["marigold", "../../images/prod_marigold.jpg"],
+        ["tomato", "../../images/prod_tomato.jpg"],
+        ["banana", "../../images/prod_banana.jpg"],
+        ["camphor", "../../images/prod_camphor.jpg"],
+        ["onion", "../../images/prod_onion.jpg"],
+        ["potato", "../../images/prod_potato.jpg"],
+        ["rice", "../../images/prod_rice_flowers.jpg"],
+        ["map", "../../images/map_route.jpg"],
+        ["route", "../../images/map_route.jpg"],
+        ["harvest", "../../images/marigold_hero.jpg"],
+        ["basket", "../../images/landing_hero.jpg"],
+        ["nityabloom", "../../images/logo.svg"]
+      ];
+      const style = doc.createElement("style");
+      style.textContent = "img{background:#efebe4;object-fit:cover} img[alt='NityaBloom']{object-fit:contain;background:transparent}";
+      doc.head.appendChild(style);
+      doc.querySelectorAll("img").forEach((img) => {
+        img.addEventListener("error", () => {
+          if (img.dataset.fixed) return;
+          img.dataset.fixed = "1";
+          const hint = ((img.getAttribute("alt") || "") + " " + (img.getAttribute("src") || "")).toLowerCase();
+          const match = byHint.find(([key]) => hint.includes(key));
+          img.src = match ? match[1] : "../../images/marigold_hero.jpg";
+        });
+      });
+      const win = doc.defaultView;
+      const paintIcons = () => {
+        if (win.lucide && win.lucide.createIcons) win.lucide.createIcons();
+      };
+      paintIcons();
+      if (!win.lucide) {
+        const s = doc.createElement("script");
+        s.src = "https://cdn.jsdelivr.net/npm/lucide@latest/dist/umd/lucide.min.js";
+        s.onload = paintIcons;
+        doc.head.appendChild(s);
+      }
+    }
+
+    function injectClickRouter() {
+      const doc = iframe.contentDocument;
+      if (!doc) return;
+      repairScreen(doc);
+
+      doc.addEventListener("click", (event) => {
+        if (event.target && event.target.closest && event.target.closest("[data-nb-local], .nb-atc-slot, #login-form, #otp-form, #zone-form")) {
+          return;
+        }
+        const el = closestClickable(event.target, doc);
+        if (!el) return;
+        if (el.closest("input, textarea, select, summary")) return;
+
+        const href = el.getAttribute("href") || "";
+        if (/^(tel:|mailto:)/i.test(href)) return;
+
+        let target = resolveHref(href) || resolveLabel(clickText(el), currentId);
+
+        if (el.id === "header-cart-btn" || normalize(clickText(el)) === "cart") {
+          if (isMobileHome(currentId)) target = "nityabloom_home_mobile_cart";
+          else if (!isHotel(currentId) && !isAdmin(currentId) && !isCustom(currentId)) {
+            target = "nityabloom_home_cart_drawer";
+          }
+        }
+
+        if (target === "__history__") {
+          event.preventDefault();
+          event.stopPropagation();
+          goBack();
+          return;
+        }
+
+        if (!target || target === currentId) {
+          if (href && !href.startsWith("#") && el.tagName === "A") {
+            event.preventDefault();
+            event.stopPropagation();
+          }
+          return;
+        }
+
+        event.preventDefault();
+        event.stopPropagation();
+        go(target);
+      }, true);
+    }
+
+    FLOW.forEach(([id, label]) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.dataset.id = id;
+      btn.textContent = label;
+      btn.addEventListener("click", () => go(id));
+      flowEl.appendChild(btn);
+    });
+
+    let group = "";
+    SCREENS.forEach((screen) => {
+      if (screen.group !== group) {
+        const og = document.createElement("optgroup");
+        og.label = screen.group;
+        selectEl.appendChild(og);
+        group = screen.group;
+      }
+      const opt = document.createElement("option");
+      opt.value = screen.id;
+      opt.textContent = screen.name;
+      selectEl.lastChild.appendChild(opt);
+    });
+
+    selectEl.addEventListener("change", () => go(selectEl.value));
+    if (switchPortalBtn) {
+      switchPortalBtn.addEventListener("click", () => {
+        setActivePortal(null);
+        go("nityabloom_choose_portal");
+      });
+    }
+    backBtn.addEventListener("click", goBack);
+    desktopBtn.addEventListener("click", () => setMobile(false));
+    mobileBtn.addEventListener("click", () => setMobile(true));
+
+    iframe.addEventListener("load", () => {
+      iframe.classList.remove("switching");
+      injectClickRouter();
+      syncPortalLock();
+    });
+
+    const fromHash = (location.hash.match(/screen=([^&]+)/) || [])[1];
+    syncPortalLock();
+    go(fromHash || SCREENS[0].id, { push: false });
+  </script>
+</body>
+</html>

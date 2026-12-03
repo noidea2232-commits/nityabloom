@@ -1,0 +1,394 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NityaBloom Home (Mobile) — Shop</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#C74A17',
+        'on-primary': '#FFFFFF',
+        'surface': '#E8E4DD',
+        'on-surface': '#2B2622',
+        'surface-secondary': '#EFEBE4',
+        'on-surface-secondary': '#2B2622',
+        'on-surface-variant': '#5C554D',
+        'dark-bar': '#2B2622',
+        'on-dark-bar': '#FFFFFF',
+        'success': '#4F7A3A',
+        'on-success': '#FFFFFF',
+        'warning': '#8A5300',
+        'on-warning': '#FFFFFF',
+        'error': '#B3261E',
+        'on-error': '#FFFFFF',
+        'marigold-tint': '#EFC7A4',
+        'on-marigold-tint': '#2B2622',
+        'leaf-tint': '#DCE8CC',
+        'on-leaf-tint': '#2B2622',
+        'sand-tint': '#EADFC8',
+        'on-sand-tint': '#2B2622',
+        'shadow-dark': '#CBC5BA',
+        'shadow-light': '#FFFFFF',
+      },
+      borderRadius: {
+        'well': '20px',
+        'button': '22px',
+        'pill': '22px',
+        'card': '28px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        '2xl': '48px',
+        'touch-min': '44px',
+      },
+      fontFamily: {
+        'display': ['"Fraunces"', 'sans-serif'],
+        'headline': ['"Fraunces"', 'sans-serif'],
+        'price': ['"Fraunces"', 'sans-serif'],
+        'title': ['"Nunito"', 'sans-serif'],
+        'body': ['"Nunito"', 'sans-serif'],
+        'tabular': ['"Nunito"', 'sans-serif'],
+        'label': ['"Nunito"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'price-lg': ['28px', { lineHeight: '34px', fontWeight: '600' }],
+        'title-lg': ['20px', { lineHeight: '28px', fontWeight: '800' }],
+        'body-lg': ['16px', { lineHeight: '24px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '22px', fontWeight: '600' }],
+        'tabular-md': ['14px', { lineHeight: '20px', fontWeight: '700' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '700' }],
+      },
+      transitionDuration: {
+        'hover-lift': '150ms',
+        'press-in': '150ms',
+        'drawer-enter': '250ms',
+        'drawer-exit': '150ms',
+      },
+      transitionDelay: {
+        'hover-lift': '0ms',
+        'press-in': '0ms',
+        'drawer-enter': '0ms',
+        'drawer-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'hover-lift': 'ease',
+        'press-in': 'ease',
+        'drawer-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'drawer-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&amp;family=Nunito:wght@600;700;800&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../shared/tactile-interactions.css">
+  <link rel="stylesheet" href="../../shared/AddToCart.css">
+  <script src="https://cdn.jsdelivr.net/npm/lucide@latest/dist/umd/lucide.min.js"></script>
+  <script>document.addEventListener('DOMContentLoaded', () => lucide.createIcons());</script>
+  <script src="../../shared/nityabloom-state.js"></script>
+  <script src="../../shared/AddToCartButton.js"></script>
+  <style>
+    .shadow-raised { box-shadow: 8px 8px 18px #CBC5BA, -8px -8px 18px #FFFFFF; }
+    .shadow-raised-sm { box-shadow: 4px 4px 9px #CBC5BA, -4px -4px 9px #FFFFFF; }
+    .shadow-pressed { box-shadow: inset 4px 4px 9px #CBC5BA, inset -4px -4px 9px #FFFFFF; }
+    .shadow-floating { box-shadow: 16px 16px 36px rgba(120, 110, 95, 0.35), -8px -8px 24px #FFFFFF; }
+    .btn-primary-shadow { box-shadow: 6px 6px 14px #CBC5BA, -6px -6px 14px #FFFFFF; }
+    .btn-tactile { transition: transform 150ms ease, box-shadow 150ms ease; }
+    .btn-primary-tactile:active:not(:disabled) { transform: translateY(1px); box-shadow: inset 3px 3px 8px rgba(43, 38, 34, 0.35); }
+    .focus-ring:focus-visible { outline: 2px solid #C74A17; outline-offset: 2px; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    @media (prefers-reduced-motion: reduce) {
+      .btn-tactile { transition: none; }
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body min-h-[884px] flex flex-col justify-between" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+  <!-- Mobile Header (Home Portal Only, No Switcher) -->
+  <header class="bg-surface shadow-raised px-md py-sm flex items-center justify-between gap-sm sticky top-0 z-20">
+    <div class="flex items-center gap-sm min-w-0">
+      <img src="../../images/logo.svg" alt="NityaBloom" class="h-8 w-auto object-contain shrink-0">
+      <span class="inline-flex items-center gap-xs px-sm py-xs rounded-pill bg-marigold-tint text-on-marigold-tint font-label text-label-sm whitespace-nowrap">
+        <i data-lucide="home" class="w-3.5 h-3.5" stroke-width="2" aria-hidden="true"></i>
+        <span>Home</span>
+      </span>
+    </div>
+
+    <div class="flex items-center gap-xs">
+      <span class="min-h-touch-min px-sm rounded-pill shadow-raised-sm bg-surface inline-flex items-center gap-xs font-label text-label-sm text-on-surface whitespace-nowrap">
+        <i data-lucide="map-pin" class="w-3.5 h-3.5 text-on-surface-variant" stroke-width="2" aria-hidden="true"></i>
+        <span>Indiranagar</span>
+      </span>
+      <a id="header-cart-btn" href="../home-mobile-cart/HomeMobileCart.html" aria-label="Cart" class="min-h-touch-min min-w-touch-min px-sm rounded-pill shadow-raised-sm bg-surface text-on-surface focus-ring inline-flex items-center justify-center gap-xs">
+        <i data-lucide="shopping-bag" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
+        <span id="header-cart-count" aria-live="polite" class="font-tabular text-tabular-md tabular-nums">1</span>
+      </a>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 px-md py-md flex flex-col gap-md">
+
+    <!-- Search & Filter Sheet Trigger -->
+    <div class="flex items-center gap-sm">
+      <label class="min-h-touch-min flex-1 px-md bg-surface rounded-well shadow-pressed flex items-center gap-sm focus-within:outline focus-within:outline-2 focus-within:outline-primary">
+        <i data-lucide="search" class="w-4 h-4 text-on-surface-variant shrink-0" stroke-width="2" aria-hidden="true"></i>
+        <input id="mobile-search" type="search" placeholder="Search flowers, produce" aria-label="Search flowers or produce" class="w-full bg-transparent text-on-surface placeholder:text-on-surface-variant border-0 focus:ring-0 p-0 font-body text-body-md">
+      </label>
+      <button id="open-filter-sheet" type="button" aria-label="Open filters" class="min-h-touch-min min-w-touch-min px-md rounded-button shadow-raised-sm bg-surface text-on-surface btn-tactile focus-ring inline-flex items-center justify-center gap-xs font-label text-label-sm cursor-pointer whitespace-nowrap">
+        <i data-lucide="sliders-horizontal" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
+        <span>Filter</span>
+      </button>
+    </div>
+
+    <!-- Banner: Today's fresh picks -->
+    <section aria-label="Today&#39;s fresh picks" class="section-tactile bg-surface rounded-card shadow-raised p-md flex items-center gap-md">
+      <div class="w-20 h-20 rounded-well shadow-pressed bg-surface-secondary p-xs shrink-0 overflow-hidden">
+        <img src="../../images/marigold_hero.jpg" alt="Fresh morning marigold harvest" class="w-full h-full object-cover rounded-lg">
+      </div>
+      <div class="flex flex-col gap-xs min-w-0">
+        <h1 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Today&#39;s fresh picks</h1>
+        <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Morning harvest, delivered in 30–40 min.</p>
+      </div>
+    </section>
+
+    <!-- Category Pills -->
+    <nav aria-label="Categories" class="flex items-center gap-xs overflow-x-auto pb-xs">
+      <button type="button" data-cat="All" class="cat-pill min-h-touch-min px-md py-xs rounded-pill shadow-pressed bg-surface-secondary text-on-surface font-label text-label-sm whitespace-nowrap cursor-pointer focus-ring">All</button>
+      <button type="button" data-cat="Flowers" class="cat-pill min-h-touch-min px-md py-xs rounded-pill shadow-raised-sm bg-surface text-on-surface-variant font-label text-label-sm whitespace-nowrap cursor-pointer focus-ring">Flowers</button>
+      <button type="button" data-cat="Vegetables" class="cat-pill min-h-touch-min px-md py-xs rounded-pill shadow-raised-sm bg-surface text-on-surface-variant font-label text-label-sm whitespace-nowrap cursor-pointer focus-ring">Vegetables</button>
+      <button type="button" data-cat="Fruits" class="cat-pill min-h-touch-min px-md py-xs rounded-pill shadow-raised-sm bg-surface text-on-surface-variant font-label text-label-sm whitespace-nowrap cursor-pointer focus-ring">Fruits</button>
+      <button type="button" data-cat="Pooja essentials" class="cat-pill min-h-touch-min px-md py-xs rounded-pill shadow-raised-sm bg-surface text-on-surface-variant font-label text-label-sm whitespace-nowrap cursor-pointer focus-ring">Pooja</button>
+    </nav>
+
+    <!-- Mobile Product Cards -->
+    <section id="mobile-product-list" aria-label="Products" class="flex flex-col gap-md">
+      <!-- Rendered by JS -->
+    </section>
+
+  </main>
+
+  <!-- Sticky Cart Bar + Bottom Navigation Dock -->
+  <div class="bg-surface pt-xs px-md pb-sm flex flex-col gap-xs shadow-floating rounded-t-card">
+    <!-- Sticky Cart Bar -->
+    <div id="sticky-cart-bar" class="bg-dark-bar text-on-dark-bar rounded-button px-md py-xs flex items-center justify-between gap-sm">
+      <div class="flex flex-col">
+        <span id="sticky-cart-summary" class="font-tabular text-tabular-md tabular-nums">2 items · ₹185</span>
+        <span class="font-label text-label-sm text-on-dark-bar">Express 30–40 min available</span>
+      </div>
+      <a href="../home-mobile-cart/HomeMobileCart.html" class="min-h-touch-min px-md py-xs rounded-button bg-primary text-on-primary font-tabular text-tabular-md inline-flex items-center gap-xs whitespace-nowrap focus-ring">
+        <span>View cart</span>
+        <i data-lucide="arrow-right" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
+      </a>
+    </div>
+
+    <!-- Bottom Navigation Bar (Home Portal Own Items) -->
+    <nav aria-label="Home mobile navigation" class="grid grid-cols-3 gap-xs pt-xs">
+      <a href="HomeMobileShop.html" aria-current="page" class="min-h-touch-min rounded-button shadow-pressed bg-surface-secondary text-on-surface flex flex-col items-center justify-center gap-xs py-xs focus-ring">
+        <i data-lucide="store" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
+        <span class="font-label text-label-sm">Shop</span>
+      </a>
+      <a href="../home-mobile-tracking/HomeMobileOrderTracking.html" class="min-h-touch-min rounded-button bg-surface text-on-surface-variant flex flex-col items-center justify-center gap-xs py-xs focus-ring">
+        <i data-lucide="package" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
+        <span class="font-label text-label-sm">Orders</span>
+      </a>
+      <a href="../home-mobile-cart/HomeMobileCart.html" class="min-h-touch-min rounded-button bg-surface text-on-surface-variant flex flex-col items-center justify-center gap-xs py-xs focus-ring">
+        <i data-lucide="shopping-bag" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
+        <span class="font-label text-label-sm">Cart</span>
+      </a>
+    </nav>
+  </div>
+
+  <!-- Bottom Sheet: Pack Choice -->
+  <div id="pack-sheet-backdrop" class="hidden fixed inset-0 bg-on-surface/30 z-40 flex items-end justify-center">
+    <div role="dialog" aria-modal="true" aria-labelledby="pack-sheet-title" class="w-full max-w-[390px] bg-surface rounded-t-card shadow-floating p-lg flex flex-col gap-md">
+      <div class="flex items-center justify-between gap-sm">
+        <h2 id="pack-sheet-title" data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Choose pack</h2>
+        <button id="close-pack-sheet" type="button" aria-label="Close pack selector" class="min-h-touch-min min-w-touch-min rounded-button shadow-raised-sm bg-surface text-on-surface inline-flex items-center justify-center cursor-pointer focus-ring">
+          <i data-lucide="x" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
+        </button>
+      </div>
+      <div id="pack-sheet-options" class="flex flex-col gap-xs"></div>
+    </div>
+  </div>
+
+  <!-- Bottom Sheet: Filters -->
+  <div id="filter-sheet-backdrop" class="hidden fixed inset-0 bg-on-surface/30 z-40 flex items-end justify-center">
+    <div role="dialog" aria-modal="true" aria-labelledby="filter-sheet-title" class="w-full max-w-[390px] bg-surface rounded-t-card shadow-floating p-lg flex flex-col gap-md">
+      <div class="flex items-center justify-between gap-sm">
+        <h2 id="filter-sheet-title" data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Filter items</h2>
+        <button id="close-filter-sheet" type="button" aria-label="Close filters" class="min-h-touch-min min-w-touch-min rounded-button shadow-raised-sm bg-surface text-on-surface inline-flex items-center justify-center cursor-pointer focus-ring">
+          <i data-lucide="x" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
+        </button>
+      </div>
+      <label class="min-h-touch-min px-md py-sm rounded-well shadow-pressed bg-surface-secondary flex items-center justify-between gap-sm cursor-pointer">
+        <span class="font-body text-body-md text-on-surface">In stock only</span>
+        <input id="in-stock-only" type="checkbox" class="w-5 h-5 rounded text-primary focus:ring-primary">
+      </label>
+      <button id="apply-filter-sheet" type="button" class="min-h-touch-min w-full px-lg py-sm rounded-button btn-primary-shadow bg-primary text-on-primary font-tabular text-tabular-md cursor-pointer focus-ring">Apply filters</button>
+    </div>
+  </div>
+
+  <script data-stitch-original-script="1121a407b16015c6===../../images/prod_marigold.jpg|||199002bfd70a3308===../../images/prod_jasmine.jpg|||2bc193c62b179847===../../images/prod_tomato.jpg|||331758f3318a7a99===../../images/prod_banana.jpg|||7eee0b00b56d620d===../../images/prod_camphor.jpg">
+    (function () {
+      const products = [
+        { id: 'home:marigold', name: 'Gendu Marigold', cat: 'Flowers', img: '../../images/prod_marigold.jpg', packs: [{ label: '250g', price: 35 }, { label: '500g', price: 65 }, { label: '1kg', price: 120 }, { label: '2kg', price: 230 }], selectedPack: 1, inStock: true },
+        { id: 'home:jasmine', name: 'Madurai Malli Jasmine String', cat: 'Flowers', img: '../../images/prod_jasmine.jpg', packs: [{ label: '1m String', price: 120 }, { label: '3m String', price: 340 }], selectedPack: 0, inStock: true },
+        { id: 'home:tomato', name: 'Nati Tomato', cat: 'Vegetables', img: '../../images/prod_tomato.jpg', packs: [{ label: '500g', price: 24 }, { label: '1kg', price: 42 }, { label: '2kg', price: 80 }], selectedPack: 1, inStock: true },
+        { id: 'home:banana', name: 'Yelakki Banana', cat: 'Fruits', img: '../../images/prod_banana.jpg', packs: [{ label: 'Bunch', price: 88 }, { label: '1kg', price: 95 }], selectedPack: 0, inStock: true },
+        { id: 'home:camphor', name: 'Bhimseni Camphor', cat: 'Pooja essentials', img: '../../images/prod_camphor.jpg', packs: [{ label: '100g', price: 145 }, { label: '250g', price: 330 }], selectedPack: 0, inStock: false }
+      ];
+
+      let activeCat = 'All';
+      let activePackProductId = null;
+
+      function updateCartSummary() {
+        const summary = window.NityaBloomState.getPortalSummary('home');
+        document.getElementById('header-cart-count').textContent = summary.count;
+        document.getElementById('sticky-cart-summary').textContent = summary.count + (summary.count === 1 ? ' item' : ' items') + ' · ' + window.NityaBloomState.formatINR(summary.total);
+      }
+
+      function goToMobileCart(e) {
+        try {
+          if (window.parent && window.parent !== window && typeof window.parent.nbGo === 'function') {
+            e.preventDefault();
+            window.parent.nbGo('nityabloom_home_mobile_cart');
+          }
+        } catch (err) {}
+      }
+
+      function renderProducts() {
+        const q = document.getElementById('mobile-search').value.trim().toLowerCase();
+        const inStockOnly = document.getElementById('in-stock-only').checked;
+        const list = document.getElementById('mobile-product-list');
+
+        const filtered = products.filter(p => {
+          if (activeCat !== 'All' && p.cat !== activeCat) return false;
+          if (inStockOnly && !p.inStock) return false;
+          if (q && !p.name.toLowerCase().includes(q)) return false;
+          return true;
+        });
+
+        if (filtered.length === 0) {
+          list.innerHTML = '<div class="bg-surface rounded-card shadow-pressed p-lg text-center font-body text-body-md text-on-surface-variant">No products match your search.</div>';
+          updateCartSummary();
+          return;
+        }
+
+        list.innerHTML = filtered.map(p => {
+          const pack = p.packs[p.selectedPack];
+          return `
+            <article data-portal-vibe="marigold" class="card-wake bg-surface rounded-card shadow-raised p-md flex items-center gap-md">
+              <div class="w-24 h-24 rounded-well shadow-pressed bg-surface-secondary p-xs shrink-0 overflow-hidden">
+                <img src="${p.img}" alt="${p.name}" class="w-full h-full object-cover rounded-lg">
+              </div>
+              <div class="flex-1 min-w-0 flex flex-col gap-xs">
+                <h2 class="font-title text-body-lg text-on-surface">${p.name}</h2>
+                <div class="flex items-center justify-between gap-xs">
+                  <span class="font-price text-title-lg text-on-surface tabular-nums">₹${pack.price}</span>
+                  <button type="button" data-nb-local="true" data-open-pack="${p.id}" class="min-h-touch-min px-sm py-xs rounded-pill shadow-pressed bg-surface-secondary text-on-surface font-label text-label-sm inline-flex items-center gap-xs cursor-pointer focus-ring whitespace-nowrap">
+                    <span>${pack.label}</span>
+                    <i data-lucide="chevron-down" class="w-3.5 h-3.5" stroke-width="2" aria-hidden="true"></i>
+                  </button>
+                </div>
+                <div class="mobile-atc-mount" data-pid="${p.id}"></div>
+              </div>
+            </article>
+          `;
+        }).join('');
+
+        filtered.forEach(p => {
+          const mountEl = list.querySelector(`.mobile-atc-mount[data-pid="${p.id}"]`);
+          const pack = p.packs[p.selectedPack];
+          window.AddToCartButton.mount(mountEl, {
+            productId: p.id,
+            portal: 'home',
+            name: p.name,
+            pack: pack.label,
+            price: pack.price,
+            img: p.img,
+            disabled: !p.inStock,
+            disabledLabel: 'Out of stock',
+            viewCartUrl: '../nityabloom_home_mobile_cart/code.html',
+            onViewCart: goToMobileCart,
+            onChange: updateCartSummary
+          });
+        });
+
+        if (window.lucide) lucide.createIcons();
+        updateCartSummary();
+      }
+
+      document.querySelectorAll('.cat-pill').forEach(pill => {
+        pill.addEventListener('click', () => {
+          activeCat = pill.dataset.cat;
+          document.querySelectorAll('.cat-pill').forEach(b => {
+            const active = b.dataset.cat === activeCat;
+            b.classList.toggle('shadow-pressed', active);
+            b.classList.toggle('bg-surface-secondary', active);
+            b.classList.toggle('text-on-surface', active);
+            b.classList.toggle('shadow-raised-sm', !active);
+            b.classList.toggle('bg-surface', !active);
+            b.classList.toggle('text-on-surface-variant', !active);
+          });
+          renderProducts();
+        });
+      });
+
+      document.getElementById('mobile-product-list').addEventListener('click', e => {
+        const packBtn = e.target.closest('[data-open-pack]');
+        if (packBtn) {
+          activePackProductId = packBtn.dataset.openPack;
+          const p = products.find(x => x.id === activePackProductId);
+          if (p) {
+            document.getElementById('pack-sheet-title').textContent = p.name;
+            document.getElementById('pack-sheet-options').innerHTML = p.packs.map((pk, idx) => `
+              <button type="button" data-nb-local="true" data-pick-pack="${idx}" class="min-h-touch-min px-md py-sm rounded-button flex items-center justify-between gap-sm cursor-pointer focus-ring ${idx === p.selectedPack ? 'shadow-pressed bg-surface-secondary text-on-surface' : 'shadow-raised-sm bg-surface text-on-surface'}">
+                <span class="font-body text-body-md">${pk.label}</span>
+                <span class="font-tabular text-tabular-md tabular-nums">₹${pk.price}</span>
+              </button>
+            `).join('');
+            document.getElementById('pack-sheet-backdrop').classList.remove('hidden');
+          }
+        }
+      });
+
+      document.getElementById('pack-sheet-options').addEventListener('click', e => {
+        const btn = e.target.closest('[data-pick-pack]');
+        if (btn && activePackProductId) {
+          const p = products.find(x => x.id === activePackProductId);
+          if (p) p.selectedPack = Number(btn.dataset.pickPack);
+          document.getElementById('pack-sheet-backdrop').classList.add('hidden');
+          renderProducts();
+        }
+      });
+
+      document.getElementById('close-pack-sheet').addEventListener('click', () => document.getElementById('pack-sheet-backdrop').classList.add('hidden'));
+      document.getElementById('open-filter-sheet').addEventListener('click', () => document.getElementById('filter-sheet-backdrop').classList.remove('hidden'));
+      document.getElementById('close-filter-sheet').addEventListener('click', () => document.getElementById('filter-sheet-backdrop').classList.add('hidden'));
+      document.getElementById('apply-filter-sheet').addEventListener('click', () => {
+        document.getElementById('filter-sheet-backdrop').classList.add('hidden');
+        renderProducts();
+      });
+      document.getElementById('mobile-search').addEventListener('input', renderProducts);
+      window.addEventListener('nb:cart-changed', updateCartSummary);
+
+      renderProducts();
+    })();
+  </script>
+
+
+</body></html>

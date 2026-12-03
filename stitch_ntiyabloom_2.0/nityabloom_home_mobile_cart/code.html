@@ -1,0 +1,238 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NityaBloom Home (Mobile) — Cart</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#C74A17',
+        'on-primary': '#FFFFFF',
+        'surface': '#E8E4DD',
+        'on-surface': '#2B2622',
+        'surface-secondary': '#EFEBE4',
+        'on-surface-secondary': '#2B2622',
+        'on-surface-variant': '#5C554D',
+        'dark-bar': '#2B2622',
+        'on-dark-bar': '#FFFFFF',
+        'success': '#4F7A3A',
+        'on-success': '#FFFFFF',
+        'warning': '#8A5300',
+        'on-warning': '#FFFFFF',
+        'error': '#B3261E',
+        'on-error': '#FFFFFF',
+        'marigold-tint': '#EFC7A4',
+        'on-marigold-tint': '#2B2622',
+        'leaf-tint': '#DCE8CC',
+        'on-leaf-tint': '#2B2622',
+        'sand-tint': '#EADFC8',
+        'on-sand-tint': '#2B2622',
+        'shadow-dark': '#CBC5BA',
+        'shadow-light': '#FFFFFF',
+      },
+      borderRadius: {
+        'well': '20px',
+        'button': '22px',
+        'pill': '22px',
+        'card': '28px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        '2xl': '48px',
+        'touch-min': '44px',
+      },
+      fontFamily: {
+        'display': ['"Fraunces"', 'sans-serif'],
+        'headline': ['"Fraunces"', 'sans-serif'],
+        'price': ['"Fraunces"', 'sans-serif'],
+        'title': ['"Nunito"', 'sans-serif'],
+        'body': ['"Nunito"', 'sans-serif'],
+        'tabular': ['"Nunito"', 'sans-serif'],
+        'label': ['"Nunito"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'price-lg': ['28px', { lineHeight: '34px', fontWeight: '600' }],
+        'title-lg': ['20px', { lineHeight: '28px', fontWeight: '800' }],
+        'body-lg': ['16px', { lineHeight: '24px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '22px', fontWeight: '600' }],
+        'tabular-md': ['14px', { lineHeight: '20px', fontWeight: '700' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '700' }],
+      },
+      transitionDuration: {
+        'hover-lift': '150ms',
+        'press-in': '150ms',
+        'drawer-enter': '250ms',
+        'drawer-exit': '150ms',
+      },
+      transitionDelay: {
+        'hover-lift': '0ms',
+        'press-in': '0ms',
+        'drawer-enter': '0ms',
+        'drawer-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'hover-lift': 'ease',
+        'press-in': 'ease',
+        'drawer-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'drawer-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&amp;family=Nunito:wght@600;700;800&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../shared/tactile-interactions.css">
+  <script src="https://cdn.jsdelivr.net/npm/lucide@latest/dist/umd/lucide.min.js"></script>
+  <script>document.addEventListener('DOMContentLoaded', () => lucide.createIcons());</script>
+  <script src="../../shared/nityabloom-state.js"></script>
+  <style>
+    .shadow-raised { box-shadow: 8px 8px 18px #CBC5BA, -8px -8px 18px #FFFFFF; }
+    .shadow-raised-sm { box-shadow: 4px 4px 9px #CBC5BA, -4px -4px 9px #FFFFFF; }
+    .shadow-pressed { box-shadow: inset 4px 4px 9px #CBC5BA, inset -4px -4px 9px #FFFFFF; }
+    .shadow-floating { box-shadow: 16px 16px 36px rgba(120, 110, 95, 0.35), -8px -8px 24px #FFFFFF; }
+    .btn-primary-shadow { box-shadow: 6px 6px 14px #CBC5BA, -6px -6px 14px #FFFFFF; }
+    .focus-ring:focus-visible { outline: 2px solid #C74A17; outline-offset: 2px; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body min-h-[884px] flex flex-col justify-between" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+  <!-- Mobile Header -->
+  <header class="bg-surface shadow-raised px-md py-sm flex items-center justify-between gap-sm sticky top-0 z-20">
+    <div class="flex items-center gap-sm">
+      <a href="../home-mobile-shop/HomeMobileShop.html" aria-label="Back to shop" class="min-h-touch-min min-w-touch-min rounded-button shadow-raised-sm bg-surface text-on-surface inline-flex items-center justify-center focus-ring">
+        <i data-lucide="arrow-left" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
+      </a>
+      <img src="../../images/logo.svg" alt="NityaBloom" class="h-8 w-auto object-contain">
+    </div>
+    <span class="inline-flex items-center gap-xs px-sm py-xs rounded-pill bg-marigold-tint text-on-marigold-tint font-label text-label-sm whitespace-nowrap">
+      <i data-lucide="home" class="w-3.5 h-3.5" stroke-width="2" aria-hidden="true"></i>
+      <span>Home</span>
+    </span>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 px-md py-md flex flex-col gap-md">
+    <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Your cart</h1>
+
+    <!-- Cart Items -->
+    <section id="mobile-cart-items" aria-label="Cart items" class="flex flex-col gap-sm"></section>
+
+    <!-- Bill Summary -->
+    <section aria-label="Bill summary" class="section-tactile bg-surface-secondary rounded-card shadow-pressed p-md flex flex-col gap-sm">
+      <div class="flex items-center justify-between">
+        <span class="font-body text-body-md text-on-surface-variant">Item total</span>
+        <span id="mobile-cart-item-total" class="font-tabular text-tabular-md text-on-surface tabular-nums">₹120</span>
+      </div>
+      <div class="flex items-center justify-between">
+        <span class="font-body text-body-md text-on-surface-variant">Express delivery</span>
+        <span id="mobile-cart-fee" class="font-tabular text-tabular-md text-on-surface tabular-nums">₹29</span>
+      </div>
+      <div class="flex items-center justify-between pt-sm border-t border-shadow-dark">
+        <span class="font-title text-title-lg text-on-surface">To pay</span>
+        <span id="mobile-cart-to-pay" class="font-price text-price-lg text-on-surface tabular-nums">₹149</span>
+      </div>
+    </section>
+  </main>
+
+  <!-- Sticky Checkout CTA + Bottom Nav -->
+  <div class="sticky bottom-0 z-20 bg-surface px-md pt-sm pb-sm flex flex-col gap-xs shadow-floating rounded-t-card">
+    <a href="../home-mobile-checkout/HomeMobileCheckout.html" class="min-h-touch-min w-full px-lg py-sm rounded-button btn-primary-shadow bg-primary text-on-primary font-tabular text-tabular-md inline-flex items-center justify-center gap-sm focus-ring">
+      <span id="mobile-cart-cta">Proceed to checkout · ₹149</span>
+      <i data-lucide="arrow-right" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
+    </a>
+
+    <nav aria-label="Home mobile navigation" class="grid grid-cols-3 gap-xs pt-xs">
+      <a href="../home-mobile-shop/HomeMobileShop.html" class="min-h-touch-min rounded-button bg-surface text-on-surface-variant flex flex-col items-center justify-center gap-xs py-xs focus-ring">
+        <i data-lucide="store" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
+        <span class="font-label text-label-sm">Shop</span>
+      </a>
+      <a href="../home-mobile-tracking/HomeMobileOrderTracking.html" class="min-h-touch-min rounded-button bg-surface text-on-surface-variant flex flex-col items-center justify-center gap-xs py-xs focus-ring">
+        <i data-lucide="package" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
+        <span class="font-label text-label-sm">Orders</span>
+      </a>
+      <a href="HomeMobileCart.html" aria-current="page" class="min-h-touch-min rounded-button shadow-pressed bg-surface-secondary text-on-surface flex flex-col items-center justify-center gap-xs py-xs focus-ring">
+        <i data-lucide="shopping-bag" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
+        <span class="font-label text-label-sm">Cart</span>
+      </a>
+    </nav>
+  </div>
+
+  <script>
+    (function () {
+      var itemsEl = document.getElementById('mobile-cart-items');
+      var itemTotalEl = document.getElementById('mobile-cart-item-total');
+      var feeEl = document.getElementById('mobile-cart-fee');
+      var toPayEl = document.getElementById('mobile-cart-to-pay');
+      var ctaEl = document.getElementById('mobile-cart-cta');
+
+      function renderMobileCart() {
+        var summary = window.NityaBloomState.getPortalSummary('home');
+        var fee = summary.total > 0 ? 29 : 0;
+        var grand = summary.total + fee;
+        itemTotalEl.textContent = window.NityaBloomState.formatINR(summary.total);
+        feeEl.textContent = window.NityaBloomState.formatINR(fee);
+        toPayEl.textContent = window.NityaBloomState.formatINR(grand);
+        ctaEl.textContent = 'Proceed to checkout · ' + window.NityaBloomState.formatINR(grand);
+
+        if (summary.items.length === 0) {
+          itemsEl.innerHTML = '<div class="bg-surface rounded-card shadow-pressed p-md text-center font-body text-body-md text-on-surface-variant">Your cart is empty.</div>';
+          return;
+        }
+
+        itemsEl.innerHTML = summary.items.map(function (item) {
+          return '<article data-portal-vibe="marigold" class="card-wake bg-surface rounded-card shadow-raised p-md flex items-center gap-md">' +
+            '<div class="w-16 h-16 rounded-well shadow-pressed bg-surface-secondary p-xs shrink-0 overflow-hidden">' +
+              '<img src="' + item.img + '" alt="' + item.name + '" class="w-full h-full object-cover rounded-lg">' +
+            '</div>' +
+            '<div class="flex-1 min-w-0 flex flex-col gap-xs">' +
+              '<span class="font-title text-body-lg text-on-surface">' + item.name + '</span>' +
+              '<span class="font-label text-label-sm text-on-surface-variant tabular-nums">' + item.pack + ' · ' + window.NityaBloomState.formatINR(item.price) + '</span>' +
+              '<div class="flex items-center justify-between gap-sm">' +
+                '<div class="min-h-touch-min rounded-button shadow-pressed bg-surface inline-flex items-center px-xs gap-sm">' +
+                  '<button type="button" data-nb-local="true" data-dec="' + item.id + '" aria-label="Decrease ' + item.name + '" class="min-h-touch-min min-w-touch-min text-on-surface font-title text-title-lg focus-ring cursor-pointer">-</button>' +
+                  '<span class="font-tabular text-tabular-md tabular-nums">' + item.qty + '</span>' +
+                  '<button type="button" data-nb-local="true" data-inc="' + item.id + '" aria-label="Increase ' + item.name + '" class="min-h-touch-min min-w-touch-min text-on-surface font-title text-title-lg focus-ring cursor-pointer">+</button>' +
+                '</div>' +
+                '<span class="font-tabular text-tabular-md text-on-surface tabular-nums">' + window.NityaBloomState.formatINR(item.price * item.qty) + '</span>' +
+              '</div>' +
+            '</div>' +
+          '</article>';
+        }).join('');
+      }
+
+      itemsEl.addEventListener('click', function (e) {
+        var dec = e.target.closest('[data-dec]');
+        var inc = e.target.closest('[data-inc]');
+        if (dec) {
+          var id = dec.getAttribute('data-dec');
+          var item = window.NityaBloomState.getItem(id);
+          if (item) window.NityaBloomState.updateCartQty(id, Math.max(0, item.qty - 1));
+          renderMobileCart();
+        } else if (inc) {
+          var id2 = inc.getAttribute('data-inc');
+          var item2 = window.NityaBloomState.getItem(id2);
+          if (item2) window.NityaBloomState.updateCartQty(id2, item2.qty + 1);
+          renderMobileCart();
+        }
+      });
+
+      renderMobileCart();
+    })();
+  </script>
+
+
+</body></html>

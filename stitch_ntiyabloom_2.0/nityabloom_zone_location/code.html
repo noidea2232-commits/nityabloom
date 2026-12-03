@@ -1,0 +1,325 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NityaBloom — Choose Zone &amp; Location</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#C74A17',
+        'on-primary': '#FFFFFF',
+        'surface': '#E8E4DD',
+        'on-surface': '#2B2622',
+        'surface-secondary': '#EFEBE4',
+        'on-surface-secondary': '#2B2622',
+        'on-surface-variant': '#5C554D',
+        'dark-bar': '#2B2622',
+        'on-dark-bar': '#FFFFFF',
+        'success': '#4F7A3A',
+        'on-success': '#FFFFFF',
+        'warning': '#8A5300',
+        'on-warning': '#FFFFFF',
+        'error': '#B3261E',
+        'on-error': '#FFFFFF',
+        'marigold-tint': '#EFC7A4',
+        'on-marigold-tint': '#2B2622',
+        'leaf-tint': '#DCE8CC',
+        'on-leaf-tint': '#2B2622',
+        'sand-tint': '#EADFC8',
+        'on-sand-tint': '#2B2622',
+        'shadow-dark': '#CBC5BA',
+        'shadow-light': '#FFFFFF',
+      },
+      borderRadius: {
+        'well': '20px',
+        'button': '22px',
+        'pill': '22px',
+        'card': '28px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        '2xl': '48px',
+        'touch-min': '44px',
+      },
+      fontFamily: {
+        'display': ['"Fraunces"', 'sans-serif'],
+        'headline': ['"Fraunces"', 'sans-serif'],
+        'price': ['"Fraunces"', 'sans-serif'],
+        'title': ['"Nunito"', 'sans-serif'],
+        'body': ['"Nunito"', 'sans-serif'],
+        'tabular': ['"Nunito"', 'sans-serif'],
+        'label': ['"Nunito"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'price-lg': ['28px', { lineHeight: '34px', fontWeight: '600' }],
+        'title-lg': ['20px', { lineHeight: '28px', fontWeight: '800' }],
+        'body-lg': ['16px', { lineHeight: '24px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '22px', fontWeight: '600' }],
+        'tabular-md': ['14px', { lineHeight: '20px', fontWeight: '700' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '700' }],
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&amp;family=Nunito:wght@600;700;800&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../shared/tactile-interactions.css">
+  <script src="https://cdn.jsdelivr.net/npm/lucide@latest/dist/umd/lucide.min.js"></script>
+  <script>document.addEventListener('DOMContentLoaded', () => lucide.createIcons());</script>
+  <script src="../../shared/nityabloom-state.js"></script>
+  <style>
+    .shadow-raised { box-shadow: 8px 8px 18px #CBC5BA, -8px -8px 18px #FFFFFF; }
+    .shadow-raised-sm { box-shadow: 4px 4px 9px #CBC5BA, -4px -4px 9px #FFFFFF; }
+    .shadow-pressed { box-shadow: inset 4px 4px 9px #CBC5BA, inset -4px -4px 9px #FFFFFF; }
+    .shadow-floating { box-shadow: 16px 16px 36px rgba(120, 110, 95, 0.35), -8px -8px 24px #FFFFFF; }
+    .btn-primary-shadow { box-shadow: 6px 6px 14px #CBC5BA, -6px -6px 14px #FFFFFF; }
+    .btn-tactile { transition: transform 150ms ease, box-shadow 150ms ease; }
+    .btn-tactile:hover:not(:disabled) { transform: translateY(-1px); }
+    .btn-primary-tactile:active:not(:disabled) { transform: translateY(1px); box-shadow: inset 3px 3px 8px rgba(43, 38, 34, 0.35); }
+    .focus-ring:focus-visible { outline: 2px solid #C74A17; outline-offset: 2px; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <div class="w-full max-w-[1200px] mx-auto px-md md:px-xl py-lg flex-1 flex flex-col gap-xl">
+    <!-- Auth Header -->
+    <header class="flex items-center justify-between gap-md">
+      <a href="../nityabloom_landing/code.html" class="focus-ring rounded-well inline-flex items-center">
+        <img src="../../images/logo.svg" alt="NityaBloom" class="h-10 md:h-12 w-auto object-contain">
+      </a>
+      <a href="../nityabloom_otp_verification/code.html" class="min-h-touch-min px-md py-sm bg-surface text-on-surface rounded-button shadow-raised-sm btn-tactile focus-ring inline-flex items-center gap-xs">
+        <i data-lucide="arrow-left" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
+        <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Back</span>
+      </a>
+    </header>
+
+    <main class="flex-1 flex items-center justify-center py-md">
+      <section aria-labelledby="zone-heading" data-portal-vibe="marigold" class="section-tactile w-full max-w-2xl bg-surface rounded-card shadow-raised p-lg md:p-xl flex flex-col gap-lg">
+        <div class="flex flex-col gap-xs">
+          <span id="welcome-user-pill" class="self-start px-md py-xs rounded-pill bg-marigold-tint text-on-marigold-tint font-label text-label-sm">Verified · Bengaluru Dispatch</span>
+          <h1 id="zone-heading" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Choose your delivery zone</h1>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Select Zone 1 to Zone 5 so we can fetch your area or let you enter your delivery address.</p>
+        </div>
+
+        <form id="zone-form" novalidate class="flex flex-col gap-lg" data-nb-local="true">
+          <!-- Zones 1 to 5 Grid -->
+          <div id="zones-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-md" role="radiogroup" aria-label="Delivery zones 1 to 5">
+            <!-- Rendered by JS -->
+          </div>
+
+          <!-- Address Section (Auto-filled via location pop-up OR filled manually) -->
+          <div id="address-box" class="bg-surface-secondary rounded-well shadow-pressed p-md flex flex-col gap-md">
+            <div class="flex flex-wrap items-center justify-between gap-sm">
+              <div class="flex items-center gap-xs">
+                <i data-lucide="map-pin" class="w-4 h-4 text-on-surface-variant" stroke-width="2" aria-hidden="true"></i>
+                <span class="font-label text-label-sm text-on-surface">Delivery address</span>
+              </div>
+              <div class="flex items-center gap-xs">
+                <span id="location-status-badge" class="hidden px-sm py-xs rounded-pill bg-success text-on-success font-label text-label-sm">Location fetched</span>
+                <button id="reopen-location-popup" type="button" data-nb-local="true" class="min-h-touch-min px-md py-xs bg-surface text-on-surface rounded-pill shadow-raised-sm btn-tactile focus-ring font-label text-label-sm inline-flex items-center gap-xs cursor-pointer">
+                  <i data-lucide="locate-fixed" class="w-3.5 h-3.5" stroke-width="2" aria-hidden="true"></i>
+                  <span>Use location</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-md">
+              <label class="flex flex-col gap-xs">
+                <span class="font-label text-label-sm text-on-surface-variant">Flat / House / Gate</span>
+                <input id="addr-line1" type="text" placeholder="e.g. No. 42, Lotus Villa" class="min-h-touch-min px-md py-sm bg-surface text-on-surface rounded-well shadow-pressed border-0 focus:ring-0 focus-ring font-body text-body-md">
+              </label>
+              <label class="flex flex-col gap-xs">
+                <span class="font-label text-label-sm text-on-surface-variant">Street / Locality / Pincode</span>
+                <input id="addr-line2" type="text" placeholder="Select a zone or type address" class="min-h-touch-min px-md py-sm bg-surface text-on-surface rounded-well shadow-pressed border-0 focus:ring-0 focus-ring font-body text-body-md">
+              </label>
+            </div>
+          </div>
+
+          <p id="zone-error" role="alert" class="hidden font-label text-label-sm text-error inline-flex items-center gap-xs">
+            <i data-lucide="alert-circle" class="w-4 h-4 shrink-0" stroke-width="2" aria-hidden="true"></i>
+            <span id="zone-error-text">Please select a zone (1–5) and enter your delivery address.</span>
+          </p>
+
+          <button type="submit" data-nb-local="true" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="min-h-touch-min w-full px-lg py-md bg-primary text-on-primary rounded-button btn-primary-shadow btn-tactile btn-primary-tactile focus-ring inline-flex items-center justify-center gap-sm cursor-pointer">
+            <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Continue to Choose Portal</span>
+            <i data-lucide="arrow-right" class="w-5 h-5" stroke-width="2" aria-hidden="true"></i>
+          </button>
+        </form>
+      </section>
+    </main>
+  </div>
+
+  <!-- Small Location Access Notification Pop-up -->
+  <div id="location-popup" class="hidden fixed bottom-6 right-4 left-4 sm:left-auto sm:right-6 z-50 flex justify-end pointer-events-none">
+    <section role="dialog" aria-label="Location access prompt" class="pointer-events-auto w-full max-w-sm bg-surface-secondary rounded-card shadow-floating p-lg flex flex-col gap-md">
+      <div class="flex items-start gap-md">
+        <span class="min-h-touch-min min-w-touch-min rounded-well shadow-pressed bg-surface inline-flex items-center justify-center text-on-surface shrink-0">
+          <i data-lucide="navigation" class="w-5 h-5 text-primary" stroke-width="2" aria-hidden="true"></i>
+        </span>
+        <div class="flex flex-col gap-xs">
+          <h2 class="font-title text-body-lg text-on-surface">Allow location access?</h2>
+          <p id="location-popup-sub" class="font-body text-body-md text-on-surface-variant">Auto-fill your Zone 1 street address, or enter it manually below.</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-sm">
+        <button id="allow-location-btn" type="button" data-nb-local="true" class="min-h-touch-min flex-1 px-md py-xs bg-primary text-on-primary rounded-button btn-primary-shadow btn-tactile btn-primary-tactile focus-ring font-tabular text-tabular-md cursor-pointer">Allow location</button>
+        <button id="manual-location-btn" type="button" data-nb-local="true" class="min-h-touch-min flex-1 px-md py-xs bg-surface text-on-surface rounded-button shadow-raised-sm btn-tactile focus-ring font-tabular text-tabular-md cursor-pointer">Enter manually</button>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      var zones = window.NityaBloomState.ZONES;
+      var grid = document.getElementById('zones-grid');
+      var welcomePill = document.getElementById('welcome-user-pill');
+      var addr1 = document.getElementById('addr-line1');
+      var addr2 = document.getElementById('addr-line2');
+      var statusBadge = document.getElementById('location-status-badge');
+      var errEl = document.getElementById('zone-error');
+      var errText = document.getElementById('zone-error-text');
+      var popup = document.getElementById('location-popup');
+      var popupSub = document.getElementById('location-popup-sub');
+      var allowBtn = document.getElementById('allow-location-btn');
+      var manualBtn = document.getElementById('manual-location-btn');
+      var reopenBtn = document.getElementById('reopen-location-popup');
+      var form = document.getElementById('zone-form');
+
+      var user = window.NityaBloomState.getUser();
+      if (user && user.name) {
+        welcomePill.textContent = 'Namaste, ' + user.name + ' · Verified';
+      }
+
+      var savedZone = window.NityaBloomState.getZone();
+      var selectedZoneId = savedZone ? savedZone.zoneId : null;
+      var addressMode = (savedZone && savedZone.mode) || 'manual';
+      if (savedZone) {
+        if (savedZone.line1) addr1.value = savedZone.line1;
+        if (savedZone.line2) addr2.value = savedZone.line2;
+      }
+
+      function renderZones() {
+        grid.innerHTML = '';
+        zones.forEach(function (z) {
+          var active = z.id === selectedZoneId;
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.setAttribute('data-nb-local', 'true');
+          btn.setAttribute('role', 'radio');
+          btn.setAttribute('aria-checked', active ? 'true' : 'false');
+          btn.setAttribute('data-portal-vibe', 'marigold');
+          btn.className = (active
+            ? 'bg-marigold-tint shadow-pressed text-on-marigold-tint '
+            : 'bg-surface shadow-raised-sm text-on-surface card-wake ') +
+            'min-h-touch-min rounded-card p-md text-left focus-ring flex flex-col gap-xs cursor-pointer transition-all';
+
+          btn.innerHTML =
+            '<div class="flex items-center justify-between gap-sm w-full">' +
+              '<span class="font-title text-title-lg">' + z.name + '</span>' +
+              '<span class="px-sm py-xs rounded-pill ' + (active ? 'bg-surface text-on-surface shadow-raised-sm' : 'bg-surface-secondary text-on-surface-variant shadow-pressed') + ' font-label text-label-sm tabular-nums">' + z.eta + '</span>' +
+            '</div>' +
+            '<span class="font-body text-body-md ' + (active ? 'text-on-marigold-tint' : 'text-on-surface-variant') + '">' + z.area + '</span>';
+
+          btn.addEventListener('click', function () {
+            selectedZoneId = z.id;
+            errEl.classList.add('hidden');
+            renderZones();
+            popupSub.textContent = 'Auto-fetch location for ' + z.name + ' (' + z.area + '), or enter address manually.';
+            popup.classList.remove('hidden');
+          });
+          grid.appendChild(btn);
+        });
+      }
+
+      allowBtn.addEventListener('click', function () {
+        var z = zones.find(function (item) { return item.id === selectedZoneId; }) || zones[0];
+        selectedZoneId = z.id;
+        addressMode = 'auto';
+        popup.classList.add('hidden');
+        statusBadge.textContent = 'Fetching location...';
+        statusBadge.className = 'px-sm py-xs rounded-pill bg-marigold-tint text-on-marigold-tint font-label text-label-sm';
+        setTimeout(function () {
+          addr1.value = 'No. 14, Ground Floor';
+          addr2.value = z.defaultAddress;
+          statusBadge.textContent = 'Location fetched';
+          statusBadge.className = 'px-sm py-xs rounded-pill bg-success text-on-success font-label text-label-sm';
+          errEl.classList.add('hidden');
+          renderZones();
+        }, 300);
+      });
+
+      manualBtn.addEventListener('click', function () {
+        addressMode = 'manual';
+        popup.classList.add('hidden');
+        statusBadge.classList.add('hidden');
+        addr1.focus();
+      });
+
+      reopenBtn.addEventListener('click', function () {
+        var z = zones.find(function (item) { return item.id === selectedZoneId; }) || zones[0];
+        if (!selectedZoneId) {
+          selectedZoneId = z.id;
+          renderZones();
+        }
+        popupSub.textContent = 'Auto-fetch location for ' + z.name + ' (' + z.area + '), or enter address manually.';
+        popup.classList.remove('hidden');
+      });
+
+      function goToChoosePortal() {
+        try {
+          if (window.parent && window.parent !== window && typeof window.parent.nbGo === 'function') {
+            window.parent.nbGo('nityabloom_choose_portal');
+            return;
+          }
+        } catch (e) {}
+        window.location.href = '../nityabloom_choose_portal/code.html';
+      }
+
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        if (!selectedZoneId) {
+          errText.textContent = 'Please choose one delivery zone (Zone 1 to Zone 5).';
+          errEl.classList.remove('hidden');
+          return;
+        }
+        var l1 = (addr1.value || '').trim();
+        var l2 = (addr2.value || '').trim();
+        if (!l1 && !l2) {
+          errText.textContent = 'Allow location access or enter your delivery address manually.';
+          errEl.classList.remove('hidden');
+          addr1.focus();
+          return;
+        }
+        var z = zones.find(function (item) { return item.id === selectedZoneId; });
+        window.NityaBloomState.setZone({
+          zoneId: z.id,
+          zoneLabel: z.name + ' · ' + z.area,
+          shortArea: z.shortArea,
+          line1: l1,
+          line2: l2 || z.defaultAddress,
+          address: (l1 ? l1 + ', ' : '') + (l2 || z.defaultAddress),
+          mode: addressMode
+        });
+        goToChoosePortal();
+      });
+
+      renderZones();
+    })();
+  </script>
+
+</body></html>
+
