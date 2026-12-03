@@ -94,6 +94,7 @@ globalThis.tailwind.config = {
 if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 </script>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&amp;family=Nunito:wght@600;700;800&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../shared/tactile-interactions.css">
   <script src="https://cdn.jsdelivr.net/npm/lucide@latest/dist/umd/lucide.min.js"></script>
   <script>document.addEventListener('DOMContentLoaded', () => lucide.createIcons());</script>
   <style>
@@ -114,10 +115,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     }
   </style>
 </head>
-<body class="bg-surface text-on-surface font-body min-h-[1024px] flex" data-stitch-vh="min-h-[1024px]===min-h-screen">
+<body class="bg-surface text-on-surface font-body min-h-screen flex" data-stitch-vh="min-h-screen===min-h-screen">
 
   <!-- Fixed Raised Left Sidebar (Reused Verbatim from AdminOrders) -->
-  <aside class="w-60 shrink-0 hidden md:flex flex-col justify-between bg-surface rounded-r-card shadow-raised p-lg sticky top-0 min-h-[1024px]" data-stitch-vh="min-h-[1024px]===min-h-screen">
+  <aside class="w-60 shrink-0 hidden md:flex flex-col justify-between bg-surface rounded-r-card shadow-raised p-lg sticky top-0 min-h-screen" data-stitch-vh="min-h-screen===min-h-screen">
     <div class="flex flex-col gap-xl">
       <div class="flex flex-col gap-xs">
         <img src="../../images/logo.svg" alt="NityaBloom" class="h-10 w-auto object-contain self-start">
@@ -162,7 +163,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
     <!-- Top Bar: Title & Pressed Portal Selector -->
     <header class="flex flex-wrap items-center justify-between gap-md">
-      <div class="flex items-center gap-md">
+      <div class="flex flex-wrap items-center gap-md">
         <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Catalog</h1>
         <span id="portal-badge" class="inline-flex items-center gap-xs px-md py-xs rounded-pill bg-marigold-tint text-on-marigold-tint font-label text-label-sm whitespace-nowrap">Home catalog</span>
       </div>
@@ -268,7 +269,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         </section>
 
         <!-- Flat Item Table with Pressed Header Well and Thin Row Dividers -->
-        <section aria-label="Catalog items" class="overflow-x-auto">
+        <section aria-label="Catalog items" class="min-w-0 w-full overflow-x-auto">
           <table class="w-full text-left border-collapse">
             <thead>
               <tr class="bg-surface-secondary shadow-pressed">
@@ -299,7 +300,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     <aside role="dialog" aria-modal="true" aria-labelledby="item-drawer-title" class="w-full max-w-2xl bg-surface rounded-card shadow-floating p-lg md:p-xl flex flex-col justify-between gap-lg overflow-y-auto">
       <div class="flex flex-col gap-lg">
         <header class="flex items-center justify-between gap-md">
-          <div class="flex items-center gap-sm">
+          <div class="flex flex-wrap items-center gap-sm">
             <h2 id="item-drawer-title" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Add item</h2>
             <span id="drawer-portal-chip" class="px-sm py-xs rounded-pill bg-marigold-tint text-on-marigold-tint font-label text-label-sm whitespace-nowrap">Home</span>
           </div>

@@ -115,7 +115,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     }
   </style>
 </head>
-<body class="bg-surface text-on-surface font-body min-h-[884px] flex flex-col justify-between" data-stitch-vh="min-h-[884px]===min-h-screen">
+<body class="bg-surface text-on-surface font-body min-h-screen flex flex-col justify-between" data-stitch-vh="min-h-screen===min-h-screen">
 
   <!-- Mobile Header (Home Portal Only, No Switcher) -->
   <header class="bg-surface shadow-raised px-md py-sm flex items-center justify-between gap-sm sticky top-0 z-20">
@@ -166,7 +166,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     </section>
 
     <!-- Category Pills -->
-    <nav aria-label="Categories" class="flex items-center gap-xs overflow-x-auto pb-xs">
+    <nav aria-label="Categories" class="min-w-0 w-full flex items-center gap-xs overflow-x-auto pb-xs">
       <button type="button" data-cat="All" class="cat-pill min-h-touch-min px-md py-xs rounded-pill shadow-pressed bg-surface-secondary text-on-surface font-label text-label-sm whitespace-nowrap cursor-pointer focus-ring">All</button>
       <button type="button" data-cat="Flowers" class="cat-pill min-h-touch-min px-md py-xs rounded-pill shadow-raised-sm bg-surface text-on-surface-variant font-label text-label-sm whitespace-nowrap cursor-pointer focus-ring">Flowers</button>
       <button type="button" data-cat="Vegetables" class="cat-pill min-h-touch-min px-md py-xs rounded-pill shadow-raised-sm bg-surface text-on-surface-variant font-label text-label-sm whitespace-nowrap cursor-pointer focus-ring">Vegetables</button>
@@ -214,7 +214,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
   <!-- Bottom Sheet: Pack Choice -->
   <div id="pack-sheet-backdrop" class="hidden fixed inset-0 bg-on-surface/30 z-40 flex items-end justify-center">
-    <div role="dialog" aria-modal="true" aria-labelledby="pack-sheet-title" class="w-full max-w-[390px] bg-surface rounded-t-card shadow-floating p-lg flex flex-col gap-md">
+    <div role="dialog" aria-modal="true" aria-labelledby="pack-sheet-title" class="w-full max-w-md bg-surface rounded-t-card shadow-floating p-lg flex flex-col gap-md">
       <div class="flex items-center justify-between gap-sm">
         <h2 id="pack-sheet-title" data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Choose pack</h2>
         <button id="close-pack-sheet" type="button" aria-label="Close pack selector" class="min-h-touch-min min-w-touch-min rounded-button shadow-raised-sm bg-surface text-on-surface inline-flex items-center justify-center cursor-pointer focus-ring">
@@ -227,7 +227,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
   <!-- Bottom Sheet: Filters -->
   <div id="filter-sheet-backdrop" class="hidden fixed inset-0 bg-on-surface/30 z-40 flex items-end justify-center">
-    <div role="dialog" aria-modal="true" aria-labelledby="filter-sheet-title" class="w-full max-w-[390px] bg-surface rounded-t-card shadow-floating p-lg flex flex-col gap-md">
+    <div role="dialog" aria-modal="true" aria-labelledby="filter-sheet-title" class="w-full max-w-md bg-surface rounded-t-card shadow-floating p-lg flex flex-col gap-md">
       <div class="flex items-center justify-between gap-sm">
         <h2 id="filter-sheet-title" data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Filter items</h2>
         <button id="close-filter-sheet" type="button" aria-label="Close filters" class="min-h-touch-min min-w-touch-min rounded-button shadow-raised-sm bg-surface text-on-surface inline-flex items-center justify-center cursor-pointer focus-ring">

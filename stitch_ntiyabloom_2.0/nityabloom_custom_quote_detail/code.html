@@ -94,6 +94,7 @@ globalThis.tailwind.config = {
 if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 </script>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&amp;family=Nunito:wght@600;700;800&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../shared/tactile-interactions.css">
   <script src="https://cdn.jsdelivr.net/npm/lucide@latest/dist/umd/lucide.min.js"></script>
   <script>document.addEventListener('DOMContentLoaded', () => lucide.createIcons());</script>
   <style>
@@ -109,13 +110,13 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     .tabular-nums { font-variant-numeric: tabular-nums; }
   </style>
 </head>
-<body class="bg-surface text-on-surface font-body min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+<body class="bg-surface text-on-surface font-body min-h-screen flex flex-col" data-stitch-vh="min-h-screen===min-h-screen">
 
   <div class="w-full max-w-[1200px] mx-auto px-md md:px-xl py-lg flex-1 flex flex-col gap-xl">
 
     <!-- Custom Portal Header -->
     <header class="bg-surface rounded-card shadow-raised px-lg py-md flex flex-wrap items-center justify-between gap-md">
-      <div class="flex items-center gap-md">
+      <div class="flex flex-wrap items-center gap-md">
         <a href="../custom-new-request/CustomNewRequest.html" class="focus-ring rounded-well inline-flex items-center shrink-0">
           <img src="../../images/logo.svg" alt="NityaBloom" class="h-10 w-auto object-contain">
         </a>
@@ -180,7 +181,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         </header>
 
         <!-- Itemised Unit Rates Table -->
-        <div class="bg-surface-secondary rounded-well shadow-pressed p-md overflow-x-auto">
+        <div class="min-w-0 w-full bg-surface-secondary rounded-well shadow-pressed p-md overflow-x-auto">
           <table class="w-full text-left border-collapse">
             <thead>
               <tr>

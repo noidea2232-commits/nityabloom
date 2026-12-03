@@ -125,13 +125,13 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     }
   </style>
 </head>
-<body class="bg-surface text-on-surface font-body min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+<body class="bg-surface text-on-surface font-body min-h-screen flex flex-col" data-stitch-vh="min-h-screen===min-h-screen">
 
   <div class="w-full max-w-[1200px] mx-auto px-md md:px-xl py-lg flex-1 flex flex-col gap-xl">
 
     <!-- Hotel & Canteen Header -->
     <header class="bg-surface rounded-card shadow-raised px-lg py-md flex flex-wrap items-center justify-between gap-md">
-      <div class="flex items-center gap-md">
+      <div class="flex flex-wrap items-center gap-md">
         <a href="HotelBulkShop.html" class="focus-ring rounded-well inline-flex items-center shrink-0">
           <img src="../../images/logo.svg" alt="NityaBloom" class="h-10 w-auto object-contain">
         </a>
@@ -209,7 +209,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     <!-- Main Two-Column Bulk Layout -->
     <main class="grid grid-cols-1 lg:grid-cols-12 gap-xl items-start">
       <!-- Dense Table-Style Bulk List -->
-      <section aria-label="Bulk items table" data-portal-vibe="leaf" class="section-tactile lg:col-span-8 bg-surface rounded-card shadow-raised p-md md:p-lg overflow-x-auto">
+      <section aria-label="Bulk items table" data-portal-vibe="leaf" class="min-w-0 w-full section-tactile lg:col-span-8 bg-surface rounded-card shadow-raised p-md md:p-lg overflow-x-auto">
         <table class="w-full text-left border-collapse min-w-[640px]">
           <thead>
             <tr class="bg-surface-secondary shadow-pressed">

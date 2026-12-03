@@ -94,6 +94,7 @@ globalThis.tailwind.config = {
 if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 </script>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&amp;family=Nunito:wght@600;700;800&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../shared/tactile-interactions.css">
   <script src="https://cdn.jsdelivr.net/npm/lucide@latest/dist/umd/lucide.min.js"></script>
   <script>document.addEventListener('DOMContentLoaded', () => lucide.createIcons());</script>
   <style>
@@ -106,11 +107,11 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     .tabular-nums { font-variant-numeric: tabular-nums; }
   </style>
 </head>
-<body class="bg-surface text-on-surface font-body min-h-[884px] flex flex-col justify-between" data-stitch-vh="min-h-[884px]===min-h-screen">
+<body class="bg-surface text-on-surface font-body min-h-screen flex flex-col justify-between" data-stitch-vh="min-h-screen===min-h-screen">
 
   <!-- Mobile Header -->
   <header class="bg-surface shadow-raised px-md py-sm flex items-center justify-between gap-sm sticky top-0 z-20">
-    <div class="flex items-center gap-sm">
+    <div class="flex flex-wrap items-center gap-sm">
       <a href="../home-mobile-cart/HomeMobileCart.html" aria-label="Back to cart" class="min-h-touch-min min-w-touch-min rounded-button shadow-raised-sm bg-surface text-on-surface inline-flex items-center justify-center focus-ring">
         <i data-lucide="arrow-left" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
       </a>

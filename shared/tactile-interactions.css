@@ -64,6 +64,37 @@
     6px 8px 16px var(--nb-shade-ambient);
 }
 
+/* Global Responsive Fit Across All Web & Mobile Aspect Ratios */
+html,
+body {
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+body {
+  min-height: 100dvh !important;
+}
+
+main > *,
+header > *,
+.grid > * {
+  min-width: 0;
+}
+
+img {
+  max-width: 100%;
+}
+
+@media (max-width: 639px) {
+  header nav {
+    flex-wrap: wrap;
+    padding-left: 0 !important;
+  }
+  header details > div {
+    max-width: calc(100vw - 2rem);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .section-tactile,
   .card-wake {

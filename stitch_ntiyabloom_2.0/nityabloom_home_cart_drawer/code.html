@@ -111,12 +111,12 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     .tabular-nums { font-variant-numeric: tabular-nums; }
   </style>
 </head>
-<body class="bg-surface text-on-surface font-body min-h-[1024px] relative overflow-x-hidden" data-stitch-vh="min-h-[1024px]===min-h-screen">
+<body class="bg-surface text-on-surface font-body min-h-screen relative overflow-x-hidden" data-stitch-vh="min-h-screen===min-h-screen">
 
   <!-- Background Home Shop Shell -->
   <div class="w-full max-w-[1200px] mx-auto px-md md:px-xl py-lg hidden md:flex flex-col gap-xl pointer-events-none" aria-hidden="true">
     <header class="bg-surface rounded-card shadow-raised px-lg py-md flex items-center justify-between gap-md">
-      <div class="flex items-center gap-md">
+      <div class="flex flex-wrap items-center gap-md">
         <img src="../../images/logo.svg" alt="NityaBloom" class="h-10 w-auto object-contain">
         <span class="px-md py-xs rounded-pill bg-marigold-tint text-on-marigold-tint inline-flex items-center gap-xs">
           <i data-lucide="home" class="w-4 h-4" stroke-width="2"></i>
@@ -143,7 +143,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     <aside role="dialog" aria-modal="true" aria-labelledby="drawer-title" class="w-full max-w-md bg-surface rounded-card shadow-floating p-lg md:p-xl flex flex-col justify-between gap-lg z-40">
       <div class="flex flex-col gap-lg">
         <header class="flex items-center justify-between gap-md">
-          <div class="flex items-center gap-sm">
+          <div class="flex flex-wrap items-center gap-sm">
             <h1 id="drawer-title" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Your basket</h1>
             <span id="drawer-count-pill" data-design-text-token="label-sm" class="px-md py-xs rounded-pill bg-marigold-tint text-on-marigold-tint font-label text-label-sm tabular-nums">1 item</span>
           </div>

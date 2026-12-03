@@ -114,13 +114,13 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     .tabular-nums { font-variant-numeric: tabular-nums; }
   </style>
 </head>
-<body class="bg-surface text-on-surface font-body min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+<body class="bg-surface text-on-surface font-body min-h-screen flex flex-col" data-stitch-vh="min-h-screen===min-h-screen">
 
   <div class="w-full max-w-[1200px] mx-auto px-md md:px-xl py-lg flex-1 flex flex-col gap-xl">
 
     <!-- Home Portal Header -->
     <header class="bg-surface rounded-card shadow-raised px-lg py-md flex flex-wrap items-center justify-between gap-md">
-      <div class="flex items-center gap-md">
+      <div class="flex flex-wrap items-center gap-md">
         <a href="../home-shop/HomeShop.html" class="focus-ring rounded-well inline-flex items-center shrink-0">
           <img src="../../images/logo.svg" alt="NityaBloom" class="h-10 w-auto object-contain">
         </a>
@@ -191,7 +191,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     <main data-portal-vibe="marigold" class="section-tactile card-wake bg-surface rounded-card shadow-raised p-lg md:p-xl grid grid-cols-1 lg:grid-cols-12 gap-xl items-start">
       <div class="lg:col-span-6">
         <div class="rounded-well shadow-pressed bg-surface-secondary p-md overflow-hidden">
-          <img src="../../images/prod_jasmine.jpg" alt="Fresh white Madurai Malli Jasmine string on a banana leaf" class="w-full h-80 md:h-[420px] object-cover rounded-well">
+          <img src="../../images/prod_jasmine.jpg" alt="Fresh white Madurai Malli Jasmine string on a banana leaf" class="w-full h-60 sm:h-80 md:h-[420px] object-cover rounded-well">
         </div>
       </div>
 

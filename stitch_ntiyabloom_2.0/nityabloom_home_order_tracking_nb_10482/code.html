@@ -110,13 +110,13 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     .tabular-nums { font-variant-numeric: tabular-nums; }
   </style>
 </head>
-<body class="bg-surface text-on-surface font-body min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+<body class="bg-surface text-on-surface font-body min-h-screen flex flex-col" data-stitch-vh="min-h-screen===min-h-screen">
 
   <div class="w-full max-w-[1200px] mx-auto px-md md:px-xl py-lg flex-1 flex flex-col gap-xl">
 
     <!-- Home Portal Header -->
     <header class="bg-surface rounded-card shadow-raised px-lg py-md flex flex-wrap items-center justify-between gap-md">
-      <div class="flex items-center gap-md">
+      <div class="flex flex-wrap items-center gap-md">
         <a href="../home-shop/HomeShop.html" class="focus-ring rounded-well inline-flex items-center shrink-0">
           <img src="../../images/logo.svg" alt="NityaBloom" class="h-10 w-auto object-contain">
         </a>
@@ -243,7 +243,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <span data-design-text-token="label-sm" class="px-md py-xs rounded-pill bg-marigold-tint text-on-marigold-tint font-label text-label-sm tabular-nums">12 min away · 1.4 km</span>
           </div>
           <div class="relative rounded-well shadow-pressed bg-surface-secondary p-sm overflow-hidden">
-            <img src="../../images/map_route.jpg" alt="Live delivery route map through Indiranagar" class="w-full h-96 object-cover rounded-well">
+            <img src="../../images/map_route.jpg" alt="Live delivery route map through Indiranagar" class="w-full h-64 sm:h-80 lg:h-96 object-cover rounded-well">
             <!-- Route & Rider Marker Overlay -->
             <svg class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 400 300" aria-hidden="true">
               <path d="M85 220 Q 170 190 220 140 T 315 85" fill="none" stroke="#C74A17" stroke-width="4" stroke-dasharray="8 6" stroke-linecap="round"></path>
