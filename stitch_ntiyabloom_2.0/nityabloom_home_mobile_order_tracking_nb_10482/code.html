@@ -127,7 +127,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   <main class="flex-1 px-md py-md flex flex-col gap-md">
     <div class="flex items-center justify-between gap-sm">
       <h1 id="mob-track-order-title" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface tabular-nums">NB-10482</h1>
-      <span class="px-md py-xs rounded-pill bg-marigold-tint text-on-marigold-tint font-label text-label-sm whitespace-nowrap">Out for delivery</span>
+      <span id="mob-track-status-pill" class="px-md py-xs rounded-pill bg-marigold-tint text-on-marigold-tint font-label text-label-sm whitespace-nowrap">Out for delivery</span>
     </div>
 
     <!-- Highlighted Delivery OTP Card -->
@@ -139,11 +139,11 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         </div>
       </div>
 
-      <div class="grid grid-cols-4 gap-sm">
-        <div class="min-h-touch-min rounded-well shadow-pressed bg-surface flex items-center justify-center font-price text-price-lg text-on-surface tabular-nums">4</div>
-        <div class="min-h-touch-min rounded-well shadow-pressed bg-surface flex items-center justify-center font-price text-price-lg text-on-surface tabular-nums">8</div>
-        <div class="min-h-touch-min rounded-well shadow-pressed bg-surface flex items-center justify-center font-price text-price-lg text-on-surface tabular-nums">2</div>
-        <div class="min-h-touch-min rounded-well shadow-pressed bg-surface flex items-center justify-center font-price text-price-lg text-on-surface tabular-nums">9</div>
+      <div id="mob-otp-digits" class="grid grid-cols-4 gap-sm">
+        <div class="mob-otp-digit min-h-touch-min rounded-well shadow-pressed bg-surface flex items-center justify-center font-price text-price-lg text-on-surface tabular-nums">7</div>
+        <div class="mob-otp-digit min-h-touch-min rounded-well shadow-pressed bg-surface flex items-center justify-center font-price text-price-lg text-on-surface tabular-nums">3</div>
+        <div class="mob-otp-digit min-h-touch-min rounded-well shadow-pressed bg-surface flex items-center justify-center font-price text-price-lg text-on-surface tabular-nums">9</div>
+        <div class="mob-otp-digit min-h-touch-min rounded-well shadow-pressed bg-surface flex items-center justify-center font-price text-price-lg text-on-surface tabular-nums">2</div>
       </div>
     </section>
 
@@ -152,7 +152,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       <div class="flex flex-col">
         <span class="font-label text-label-sm text-on-surface-variant">Delivery partner</span>
         <span class="font-title text-body-lg text-on-surface">Manjunath K.</span>
-        <span class="font-label text-label-sm text-on-surface-variant">Arriving in 12 mins</span>
+        <span id="mob-eta-line" class="font-label text-label-sm text-on-surface-variant">Arriving in 12 mins</span>
       </div>
       <a href="tel:+919845099887" class="min-h-touch-min px-md py-xs rounded-button shadow-raised-sm bg-surface text-on-surface inline-flex items-center gap-xs font-tabular text-tabular-md focus-ring">
         <i data-lucide="phone" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
@@ -215,18 +215,37 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 document.addEventListener('DOMContentLoaded', function() {
   if (!window.NityaBloomState) return;
   var S = window.NityaBloomState;
-  var sel = S.getSelectedOrder ? S.getSelectedOrder() : '';
-  var orders = S.getOrders ? S.getOrders('home') : [];
-  var active = (sel && orders.find(function(o){ return o.id === sel; })) || orders[0];
-  var titleEl = document.getElementById('mob-track-order-title');
-  if (titleEl && active && active.id) {
-    titleEl.textContent = active.id;
-  }
-  if (active && active.rider && active.rider !== 'Unassigned') {
-    document.querySelectorAll('span.font-title.text-body-lg').forEach(function(el) {
-      if (el.textContent.indexOf('Manjunath') !== -1) el.textContent = active.rider;
+  function syncMobileTrack() {
+    var sel = S.getSelectedOrder ? S.getSelectedOrder() : '';
+    var orders = S.getOrders ? S.getOrders('home') : [];
+    var active = (sel && orders.find(function(o){ return o.id === sel; })) || orders[0];
+    if (!active) return;
+    var titleEl = document.getElementById('mob-track-order-title');
+    if (titleEl && active.id) titleEl.textContent = active.id;
+    var statusEl = document.getElementById('mob-track-status-pill');
+    if (statusEl) statusEl.textContent = active.badge || 'Out for delivery';
+    var otpStr = String(active.deliveryOtp || '7392').padStart(4, '0').slice(0, 4);
+    document.querySelectorAll('.mob-otp-digit').forEach(function(el, idx) {
+      el.textContent = otpStr[idx] || '0';
     });
+    var etaEl = document.getElementById('mob-eta-line');
+    if (etaEl && active.riderLocation) {
+      etaEl.textContent = active.status === 'delivered'
+        ? 'Delivered'
+        : ('Arriving in ' + (active.riderLocation.etaMin || 12) + ' mins · ' + (active.riderLocation.distanceKm || 1.4) + ' km');
+    }
+    if (active.rider && active.rider !== 'Unassigned') {
+      document.querySelectorAll('span.font-title.text-body-lg').forEach(function(el) {
+        if (el.textContent.indexOf('Manjunath') !== -1 || el.dataset.riderName) {
+          el.dataset.riderName = '1';
+          el.textContent = active.rider;
+        }
+      });
+    }
   }
+  syncMobileTrack();
+  window.addEventListener('nb:rider-location', syncMobileTrack);
+  window.addEventListener('storage', syncMobileTrack);
 });
 </script>
 </body></html>

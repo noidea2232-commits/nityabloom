@@ -328,9 +328,13 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       });
 
       const quotes = window.NityaBloomState.getQuotes();
+      const firstQuoted = quotes.find((x) => x.status === 'Quoted' || x.status === 'Paid');
+      const firstPending = quotes.find((x) => x.status === 'Pending');
+      if (firstQuoted) tabQuoted.textContent = 'Quoted (#' + firstQuoted.id + ')';
+      if (firstPending) tabPending.textContent = 'Pending (#' + firstPending.id + ')';
       const initial = window.location.search.indexOf('state=pending') !== -1
-        ? (quotes.find((x) => x.status === 'Pending') || quotes[0])
-        : (quotes.find((x) => x.id === currentQuoteId) || quotes.find((x) => x.status === 'Quoted') || quotes[0]);
+        ? (firstPending || quotes[0])
+        : (quotes.find((x) => x.id === currentQuoteId) || firstQuoted || quotes[0]);
       renderQuote(initial);
     })();
   </script>

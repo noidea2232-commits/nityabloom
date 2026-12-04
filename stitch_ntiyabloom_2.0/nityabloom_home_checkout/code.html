@@ -246,9 +246,35 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       const saveAddrBtn = document.getElementById('save-add-addr');
       const cancelAddrBtn = document.getElementById('cancel-add-addr');
 
+      const pricingCfg = window.NityaBloomState.getPricingConfig ? window.NityaBloomState.getPricingConfig() : null;
+      if (pricingCfg && pricingCfg.home && pricingCfg.home.zones && pricingCfg.home.zones.length) {
+        const prevVal = zoneSelect.value;
+        zoneSelect.innerHTML = pricingCfg.home.zones.map((z, idx) =>
+          `<option value="${z.fee}" ${idx === 0 ? 'selected' : ''}>${z.name} (+₹${z.fee})</option>`
+        ).join('') + `<option value="outside">Zone D: Yelahanka Outer (Outside delivery zone)</option>`;
+        if (prevVal && Array.from(zoneSelect.options).some(o => o.value === prevVal)) {
+          zoneSelect.value = prevVal;
+        }
+      }
+      if (pricingCfg && pricingCfg.home && pricingCfg.home.slots) {
+        document.querySelectorAll('.home-slot-opt').forEach((btn, idx) => {
+          const sl = pricingCfg.home.slots[idx];
+          if (!sl) return;
+          btn.setAttribute('data-slot-name', sl.name);
+          btn.setAttribute('data-slot-fee', String(sl.fee));
+          const nameSpan = btn.querySelector('span');
+          if (nameSpan) nameSpan.textContent = sl.name;
+          if (!sl.enabled) {
+            btn.disabled = true;
+            btn.classList.add('opacity-50', 'cursor-not-allowed');
+          }
+        });
+      }
       let selectedAddrIdx = 0;
       let selectedSlot = '30-40 min Express';
-      let currentTotal = subtotal + 29;
+      let initialZoneFee = zoneSelect.value !== 'outside' ? (Number(zoneSelect.value) || 29) : 29;
+      let currentTotal = subtotal + initialZoneFee;
+      if (zoneFeeEl && zoneSelect.value !== 'outside') zoneFeeEl.textContent = '₹' + initialZoneFee;
 
       function renderAddresses() {
         const list = window.NityaBloomState.getAddresses('home');
@@ -370,10 +396,13 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           id: orderId,
           status: 'active',
           badge: 'Out for delivery',
+          slot: selectedSlot,
+          itemsText: names,
           meta: 'Just now · ' + selectedSlot + ' · ' + names,
           total: currentTotal,
           address: chosenAddr
         });
+        window.NityaBloomState.clearPortalCart('home');
         setTimeout(() => {
           window.NityaBloomState.navigate('nityabloom_home_order_tracking_nb_10482', '../nityabloom_home_order_tracking_nb_10482/code.html');
         }, 450);
