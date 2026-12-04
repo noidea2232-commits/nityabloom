@@ -70,24 +70,6 @@ globalThis.tailwind.config = {
         'tabular-md': ['14px', { lineHeight: '20px', fontWeight: '700' }],
         'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '700' }],
       },
-      transitionDuration: {
-        'hover-lift': '150ms',
-        'press-in': '150ms',
-        'drawer-enter': '250ms',
-        'drawer-exit': '150ms',
-      },
-      transitionDelay: {
-        'hover-lift': '0ms',
-        'press-in': '0ms',
-        'drawer-enter': '0ms',
-        'drawer-exit': '0ms',
-      },
-      transitionTimingFunction: {
-        'hover-lift': 'ease',
-        'press-in': 'ease',
-        'drawer-enter': 'cubic-bezier(0.2, 0, 0, 1)',
-        'drawer-exit': 'cubic-bezier(0.3, 0, 1, 1)',
-      },
     },
   },
 };
@@ -97,6 +79,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   <link rel="stylesheet" href="../../shared/tactile-interactions.css">
   <script src="https://cdn.jsdelivr.net/npm/lucide@latest/dist/umd/lucide.min.js"></script>
   <script>document.addEventListener('DOMContentLoaded', () => lucide.createIcons());</script>
+  <script src="../../shared/nityabloom-state.js"></script>
   <style>
     .shadow-raised { box-shadow: 8px 8px 18px #CBC5BA, -8px -8px 18px #FFFFFF; }
     .shadow-raised-sm { box-shadow: 4px 4px 9px #CBC5BA, -4px -4px 9px #FFFFFF; }
@@ -112,7 +95,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   <!-- Mobile Header -->
   <header class="bg-surface shadow-raised px-md py-sm flex items-center justify-between gap-sm sticky top-0 z-20">
     <div class="flex flex-wrap items-center gap-sm">
-      <a href="../home-mobile-cart/HomeMobileCart.html" aria-label="Back to cart" class="min-h-touch-min min-w-touch-min rounded-button shadow-raised-sm bg-surface text-on-surface inline-flex items-center justify-center focus-ring">
+      <a href="../nityabloom_home_mobile_cart/code.html" aria-label="Back to cart" class="min-h-touch-min min-w-touch-min rounded-button shadow-raised-sm bg-surface text-on-surface inline-flex items-center justify-center focus-ring">
         <i data-lucide="arrow-left" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
       </a>
       <img src="../../images/logo.svg" alt="NityaBloom" class="h-8 w-auto object-contain">
@@ -128,34 +111,34 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Checkout</h1>
 
     <!-- Delivery Address -->
-    <section aria-label="Delivery address" class="bg-surface rounded-card shadow-raised p-md flex flex-col gap-sm">
+    <section aria-label="Delivery address" data-portal-vibe="marigold" class="section-tactile bg-surface rounded-card shadow-raised p-md flex flex-col gap-sm">
       <div class="flex items-center justify-between gap-sm">
         <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Delivery address</h2>
-        <span class="px-sm py-xs rounded-pill bg-marigold-tint text-on-marigold-tint font-label text-label-sm whitespace-nowrap">Zone A · ₹29</span>
+        <span id="mob-zone-badge" class="px-sm py-xs rounded-pill bg-marigold-tint text-on-marigold-tint font-label text-label-sm whitespace-nowrap">Zone 1 · ₹29</span>
       </div>
       <div class="p-md rounded-button shadow-pressed bg-surface-secondary flex flex-col gap-xs">
-        <span class="font-tabular text-tabular-md text-on-surface">Home · Ramesh Nair</span>
-        <span class="font-body text-body-md text-on-surface-variant">12th Main, HAL 2nd Stage, Indiranagar, Bengaluru 560038</span>
+        <span id="mob-addr-name" class="font-tabular text-tabular-md text-on-surface">Home · Ramesh Nair</span>
+        <span id="mob-addr-line" class="font-body text-body-md text-on-surface-variant">12th Main, HAL 2nd Stage, Indiranagar, Bengaluru 560038</span>
       </div>
     </section>
 
     <!-- Delivery Slot -->
-    <section aria-label="Delivery slot" class="bg-surface rounded-card shadow-raised p-md flex flex-col gap-sm">
+    <section aria-label="Delivery slot" data-portal-vibe="marigold" class="section-tactile bg-surface rounded-card shadow-raised p-md flex flex-col gap-sm">
       <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Delivery slot</h2>
-      <div class="grid grid-cols-2 gap-xs">
-        <button type="button" class="min-h-touch-min p-sm rounded-button shadow-pressed bg-surface-secondary text-left flex flex-col focus-ring">
+      <div class="grid grid-cols-2 gap-xs" role="radiogroup" aria-label="Mobile delivery slots">
+        <button type="button" data-nb-local="true" data-slot-fee="29" data-slot-name="30–40 min Express" class="mob-slot-btn min-h-touch-min p-sm rounded-button shadow-pressed bg-surface-secondary text-left flex flex-col focus-ring cursor-pointer">
           <span class="font-tabular text-tabular-md text-on-surface">30–40 min Express</span>
           <span class="font-label text-label-sm text-on-surface-variant">₹29</span>
         </button>
-        <button type="button" class="min-h-touch-min p-sm rounded-button shadow-raised-sm bg-surface text-left flex flex-col focus-ring">
+        <button type="button" data-nb-local="true" data-slot-fee="15" data-slot-name="Within 1 hour" class="mob-slot-btn min-h-touch-min p-sm rounded-button shadow-raised-sm bg-surface text-left flex flex-col focus-ring cursor-pointer">
           <span class="font-tabular text-tabular-md text-on-surface">Within 1 hour</span>
           <span class="font-label text-label-sm text-on-surface-variant">₹15</span>
         </button>
-        <button type="button" class="min-h-touch-min p-sm rounded-button shadow-raised-sm bg-surface text-left flex flex-col focus-ring">
+        <button type="button" data-nb-local="true" data-slot-fee="0" data-slot-name="Evening" class="mob-slot-btn min-h-touch-min p-sm rounded-button shadow-raised-sm bg-surface text-left flex flex-col focus-ring cursor-pointer">
           <span class="font-tabular text-tabular-md text-on-surface">Evening</span>
           <span class="font-label text-label-sm text-on-surface-variant">Free</span>
         </button>
-        <button type="button" class="min-h-touch-min p-sm rounded-button shadow-raised-sm bg-surface text-left flex flex-col focus-ring">
+        <button type="button" data-nb-local="true" data-slot-fee="0" data-slot-name="Night" class="mob-slot-btn min-h-touch-min p-sm rounded-button shadow-raised-sm bg-surface text-left flex flex-col focus-ring cursor-pointer">
           <span class="font-tabular text-tabular-md text-on-surface">Night</span>
           <span class="font-label text-label-sm text-on-surface-variant">Free</span>
         </button>
@@ -165,41 +148,131 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     <!-- Bill Summary -->
     <section aria-label="Bill summary" class="bg-surface-secondary rounded-card shadow-pressed p-md flex flex-col gap-sm">
       <div class="flex items-center justify-between">
-        <span class="font-body text-body-md text-on-surface-variant">Items (4)</span>
-        <span class="font-tabular text-tabular-md text-on-surface tabular-nums">₹813</span>
+        <span id="mob-items-label" class="font-body text-body-md text-on-surface-variant">Items (1)</span>
+        <span id="mob-items-total" class="font-tabular text-tabular-md text-on-surface tabular-nums">₹120</span>
       </div>
       <div class="flex items-center justify-between">
-        <span class="font-body text-body-md text-on-surface-variant">Express slot fee</span>
-        <span class="font-tabular text-tabular-md text-on-surface tabular-nums">₹29</span>
+        <span id="mob-slot-fee-label" class="font-body text-body-md text-on-surface-variant">Express slot fee</span>
+        <span id="mob-slot-fee" class="font-tabular text-tabular-md text-on-surface tabular-nums">₹29</span>
       </div>
       <div class="flex items-center justify-between pt-sm border-t border-shadow-dark">
         <span class="font-title text-title-lg text-on-surface">Total payable</span>
-        <span class="font-price text-price-lg text-on-surface tabular-nums">₹842</span>
+        <span id="mob-grand-total" class="font-price text-price-lg text-on-surface tabular-nums">₹149</span>
       </div>
     </section>
   </main>
 
   <!-- Sticky Pay CTA + Bottom Nav -->
   <div class="sticky bottom-0 z-20 bg-surface px-md pt-sm pb-sm flex flex-col gap-xs shadow-floating rounded-t-card">
-    <a href="../home-mobile-tracking/HomeMobileOrderTracking.html" class="min-h-touch-min w-full px-lg py-sm rounded-button btn-primary-shadow bg-primary text-on-primary font-tabular text-tabular-md inline-flex items-center justify-center gap-sm focus-ring">
-      <span>Pay ₹842 with PhonePe</span>
-    </a>
+    <button id="mob-pay-btn" type="button" data-nb-local="true" class="min-h-touch-min w-full px-lg py-sm rounded-button btn-primary-shadow bg-primary text-on-primary font-tabular text-tabular-md inline-flex items-center justify-center gap-sm focus-ring cursor-pointer">
+      <span id="mob-pay-label">Pay ₹149 with PhonePe</span>
+    </button>
 
     <nav aria-label="Home mobile navigation" class="grid grid-cols-3 gap-xs pt-xs">
-      <a href="../home-mobile-shop/HomeMobileShop.html" class="min-h-touch-min rounded-button bg-surface text-on-surface-variant flex flex-col items-center justify-center gap-xs py-xs focus-ring">
+      <a href="../nityabloom_home_mobile_shop/code.html" class="min-h-touch-min rounded-button bg-surface text-on-surface-variant flex flex-col items-center justify-center gap-xs py-xs focus-ring">
         <i data-lucide="store" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
         <span class="font-label text-label-sm">Shop</span>
       </a>
-      <a href="../home-mobile-tracking/HomeMobileOrderTracking.html" class="min-h-touch-min rounded-button bg-surface text-on-surface-variant flex flex-col items-center justify-center gap-xs py-xs focus-ring">
+      <a href="../nityabloom_home_mobile_order_tracking_nb_10482/code.html" class="min-h-touch-min rounded-button bg-surface text-on-surface-variant flex flex-col items-center justify-center gap-xs py-xs focus-ring">
         <i data-lucide="package" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
         <span class="font-label text-label-sm">Orders</span>
       </a>
-      <a href="../home-mobile-cart/HomeMobileCart.html" class="min-h-touch-min rounded-button bg-surface text-on-surface-variant flex flex-col items-center justify-center gap-xs py-xs focus-ring">
+      <a href="../nityabloom_home_mobile_cart/code.html" class="min-h-touch-min rounded-button bg-surface text-on-surface-variant flex flex-col items-center justify-center gap-xs py-xs focus-ring">
         <i data-lucide="shopping-bag" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
         <span class="font-label text-label-sm">Cart</span>
       </a>
     </nav>
   </div>
 
+  <script>
+    (function () {
+      const user = window.NityaBloomState.getUser();
+      const zone = window.NityaBloomState.getZone();
+      if (user && user.name) {
+        document.getElementById('mob-addr-name').textContent = 'Home · ' + user.name;
+      }
+      if (zone && zone.address) {
+        document.getElementById('mob-addr-line').textContent = zone.address;
+      }
+
+      const summary = window.NityaBloomState.getPortalSummary('home');
+      const itemsSub = summary.total > 0 ? summary.total : 120;
+      const itemsCount = summary.count > 0 ? summary.count : 1;
+      document.getElementById('mob-items-label').textContent = 'Items (' + itemsCount + ')';
+      document.getElementById('mob-items-total').textContent = window.NityaBloomState.formatINR(itemsSub);
+
+      const pricingCfg = window.NityaBloomState.getPricingConfig ? window.NityaBloomState.getPricingConfig() : null;
+      const slotBtns = Array.from(document.querySelectorAll('.mob-slot-btn'));
+      if (pricingCfg && pricingCfg.home && pricingCfg.home.slots) {
+        slotBtns.forEach((btn, idx) => {
+          const sl = pricingCfg.home.slots[idx];
+          if (!sl) return;
+          btn.setAttribute('data-slot-fee', String(sl.fee));
+          btn.setAttribute('data-slot-name', sl.name);
+          const spans = btn.querySelectorAll('span');
+          if (spans[0]) spans[0].textContent = sl.name;
+          if (spans[1]) spans[1].textContent = sl.enabled ? (sl.fee === 0 ? 'Free' : '₹' + sl.fee) : 'Unavailable';
+          if (!sl.enabled) {
+            btn.disabled = true;
+            btn.classList.add('opacity-50', 'cursor-not-allowed');
+          }
+        });
+      }
+      const firstSlot = slotBtns.find((b) => !b.disabled) || slotBtns[0];
+      let slotFee = firstSlot ? (Number(firstSlot.getAttribute('data-slot-fee')) || 0) : 29;
+      let slotName = firstSlot ? (firstSlot.getAttribute('data-slot-name') || '30–40 min Express') : '30–40 min Express';
+      const feeLabelEl = document.getElementById('mob-slot-fee-label');
+      const feeEl = document.getElementById('mob-slot-fee');
+      const grandEl = document.getElementById('mob-grand-total');
+      const payLabel = document.getElementById('mob-pay-label');
+      const payBtn = document.getElementById('mob-pay-btn');
+      const zoneBadge = document.getElementById('mob-zone-badge');
+
+      function updateTotals() {
+        const total = itemsSub + slotFee;
+        feeLabelEl.textContent = slotName + ' fee';
+        feeEl.textContent = slotFee === 0 ? 'Free' : '₹' + slotFee;
+        grandEl.textContent = window.NityaBloomState.formatINR(total);
+        payLabel.textContent = 'Pay ' + window.NityaBloomState.formatINR(total) + ' with PhonePe';
+        zoneBadge.textContent = (zone ? 'Zone ' + zone.zoneId : 'Zone 1') + ' · ' + (slotFee === 0 ? 'Free' : '₹' + slotFee);
+      }
+
+      slotBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          slotBtns.forEach((b) => {
+            b.className = 'mob-slot-btn min-h-touch-min p-sm rounded-button shadow-raised-sm bg-surface text-left flex flex-col focus-ring cursor-pointer';
+          });
+          btn.className = 'mob-slot-btn min-h-touch-min p-sm rounded-button shadow-pressed bg-surface-secondary text-left flex flex-col focus-ring cursor-pointer';
+          slotFee = Number(btn.getAttribute('data-slot-fee')) || 0;
+          slotName = btn.getAttribute('data-slot-name') || 'Delivery slot';
+          updateTotals();
+        });
+      });
+
+      payBtn.addEventListener('click', () => {
+        payBtn.disabled = true;
+        payLabel.textContent = 'Processing PhonePe...';
+        const total = itemsSub + slotFee;
+        const orderId = 'NB-' + Math.floor(10500 + Math.random() * 400);
+        const names = summary.items.map((i) => i.name).join(', ') || 'Jasmine string';
+        window.NityaBloomState.addOrder('home', {
+          id: orderId,
+          status: 'active',
+          badge: 'Out for delivery',
+          slot: slotName,
+          itemsText: names,
+          meta: 'Just now · ' + slotName + ' · ' + names,
+          total: total,
+          address: (zone && zone.address) ? zone.address : '12th Main, HAL 2nd Stage, Indiranagar, Bengaluru 560038'
+        });
+        window.NityaBloomState.clearPortalCart('home');
+        setTimeout(() => {
+          window.NityaBloomState.navigate('nityabloom_home_mobile_order_tracking_nb_10482', '../nityabloom_home_mobile_order_tracking_nb_10482/code.html');
+        }, 400);
+      });
+
+      updateTotals();
+    })();
+  </script>
 
 </body></html>

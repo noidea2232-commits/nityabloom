@@ -132,7 +132,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <i data-lucide="map-pin" class="w-3.5 h-3.5 text-on-surface-variant" stroke-width="2" aria-hidden="true"></i>
         <span>Indiranagar</span>
       </span>
-      <a id="header-cart-btn" href="../home-mobile-cart/HomeMobileCart.html" aria-label="Cart" class="min-h-touch-min min-w-touch-min px-sm rounded-pill shadow-raised-sm bg-surface text-on-surface focus-ring inline-flex items-center justify-center gap-xs">
+      <a id="header-cart-btn" href="../nityabloom_home_mobile_cart/code.html" aria-label="Cart" class="min-h-touch-min min-w-touch-min px-sm rounded-pill shadow-raised-sm bg-surface text-on-surface focus-ring inline-flex items-center justify-center gap-xs">
         <i data-lucide="shopping-bag" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
         <span id="header-cart-count" aria-live="polite" class="font-tabular text-tabular-md tabular-nums">1</span>
       </a>
@@ -189,7 +189,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <span id="sticky-cart-summary" class="font-tabular text-tabular-md tabular-nums">2 items · ₹185</span>
         <span class="font-label text-label-sm text-on-dark-bar">Express 30–40 min available</span>
       </div>
-      <a href="../home-mobile-cart/HomeMobileCart.html" class="min-h-touch-min px-md py-xs rounded-button bg-primary text-on-primary font-tabular text-tabular-md inline-flex items-center gap-xs whitespace-nowrap focus-ring">
+      <a href="../nityabloom_home_mobile_cart/code.html" class="min-h-touch-min px-md py-xs rounded-button bg-primary text-on-primary font-tabular text-tabular-md inline-flex items-center gap-xs whitespace-nowrap focus-ring">
         <span>View cart</span>
         <i data-lucide="arrow-right" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
       </a>
@@ -197,15 +197,15 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
     <!-- Bottom Navigation Bar (Home Portal Own Items) -->
     <nav aria-label="Home mobile navigation" class="grid grid-cols-3 gap-xs pt-xs">
-      <a href="HomeMobileShop.html" aria-current="page" class="min-h-touch-min rounded-button shadow-pressed bg-surface-secondary text-on-surface flex flex-col items-center justify-center gap-xs py-xs focus-ring">
+      <a href="../nityabloom_home_mobile_shop/code.html" aria-current="page" class="min-h-touch-min rounded-button shadow-pressed bg-surface-secondary text-on-surface flex flex-col items-center justify-center gap-xs py-xs focus-ring">
         <i data-lucide="store" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
         <span class="font-label text-label-sm">Shop</span>
       </a>
-      <a href="../home-mobile-tracking/HomeMobileOrderTracking.html" class="min-h-touch-min rounded-button bg-surface text-on-surface-variant flex flex-col items-center justify-center gap-xs py-xs focus-ring">
+      <a href="../nityabloom_home_mobile_order_tracking_nb_10482/code.html" class="min-h-touch-min rounded-button bg-surface text-on-surface-variant flex flex-col items-center justify-center gap-xs py-xs focus-ring">
         <i data-lucide="package" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
         <span class="font-label text-label-sm">Orders</span>
       </a>
-      <a href="../home-mobile-cart/HomeMobileCart.html" class="min-h-touch-min rounded-button bg-surface text-on-surface-variant flex flex-col items-center justify-center gap-xs py-xs focus-ring">
+      <a href="../nityabloom_home_mobile_cart/code.html" class="min-h-touch-min rounded-button bg-surface text-on-surface-variant flex flex-col items-center justify-center gap-xs py-xs focus-ring">
         <i data-lucide="shopping-bag" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
         <span class="font-label text-label-sm">Cart</span>
       </a>
@@ -244,13 +244,15 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
   <script data-stitch-original-script="1121a407b16015c6===../../images/prod_marigold.jpg|||199002bfd70a3308===../../images/prod_jasmine.jpg|||2bc193c62b179847===../../images/prod_tomato.jpg|||331758f3318a7a99===../../images/prod_banana.jpg|||7eee0b00b56d620d===../../images/prod_camphor.jpg">
     (function () {
-      const products = [
-        { id: 'home:marigold', name: 'Gendu Marigold', cat: 'Flowers', img: '../../images/prod_marigold.jpg', packs: [{ label: '250g', price: 35 }, { label: '500g', price: 65 }, { label: '1kg', price: 120 }, { label: '2kg', price: 230 }], selectedPack: 1, inStock: true },
-        { id: 'home:jasmine', name: 'Madurai Malli Jasmine String', cat: 'Flowers', img: '../../images/prod_jasmine.jpg', packs: [{ label: '1m String', price: 120 }, { label: '3m String', price: 340 }], selectedPack: 0, inStock: true },
-        { id: 'home:tomato', name: 'Nati Tomato', cat: 'Vegetables', img: '../../images/prod_tomato.jpg', packs: [{ label: '500g', price: 24 }, { label: '1kg', price: 42 }, { label: '2kg', price: 80 }], selectedPack: 1, inStock: true },
-        { id: 'home:banana', name: 'Yelakki Banana', cat: 'Fruits', img: '../../images/prod_banana.jpg', packs: [{ label: 'Bunch', price: 88 }, { label: '1kg', price: 95 }], selectedPack: 0, inStock: true },
-        { id: 'home:camphor', name: 'Bhimseni Camphor', cat: 'Pooja essentials', img: '../../images/prod_camphor.jpg', packs: [{ label: '100g', price: 145 }, { label: '250g', price: 330 }], selectedPack: 0, inStock: false }
-      ];
+      const products = window.NityaBloomState.getPublishedCatalogItems('home').map((it) => ({
+        id: it.clientId || ('home:' + it.id),
+        name: it.name,
+        cat: it.category,
+        img: it.img,
+        packs: (it.packs || []).map((pk) => ({ label: pk.label, price: Number(pk.price) || 0 })),
+        selectedPack: Math.max(0, (it.packs || []).findIndex((pk) => pk.default)),
+        inStock: it.stock !== 'out'
+      }));
 
       let activeCat = 'All';
       let activePackProductId = null;

@@ -117,7 +117,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     <!-- Home Portal Header -->
     <header class="bg-surface rounded-card shadow-raised px-lg py-md flex flex-wrap items-center justify-between gap-md">
       <div class="flex flex-wrap items-center gap-md">
-        <a href="../home-shop/HomeShop.html" class="focus-ring rounded-well inline-flex items-center shrink-0">
+        <a href="../nityabloom_home_shop/code.html" class="focus-ring rounded-well inline-flex items-center shrink-0">
           <img src="../../images/logo.svg" alt="NityaBloom" class="h-10 w-auto object-contain">
         </a>
         <span class="px-md py-xs rounded-pill bg-marigold-tint text-on-marigold-tint inline-flex items-center gap-xs shrink-0">
@@ -125,17 +125,17 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <span data-design-text-token="label-sm" class="font-label text-label-sm">Home</span>
         </span>
         <nav aria-label="Home portal" class="flex items-center gap-sm pl-sm">
-          <a href="../home-shop/HomeShop.html" class="min-h-touch-min px-md py-xs rounded-pill shadow-raised-sm bg-surface text-on-surface btn-tactile focus-ring inline-flex items-center">
+          <a href="../nityabloom_home_shop/code.html" class="min-h-touch-min px-md py-xs rounded-pill shadow-raised-sm bg-surface text-on-surface btn-tactile focus-ring inline-flex items-center">
             <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Shop</span>
           </a>
-          <a href="../home-orders/HomeOrders.html" aria-current="page" class="min-h-touch-min px-md py-xs rounded-pill shadow-pressed bg-marigold-tint text-on-marigold-tint focus-ring inline-flex items-center">
+          <a href="../nityabloom_home_orders/code.html" aria-current="page" class="min-h-touch-min px-md py-xs rounded-pill shadow-pressed bg-marigold-tint text-on-marigold-tint focus-ring inline-flex items-center">
             <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Orders</span>
           </a>
         </nav>
       </div>
 
       <div class="flex items-center gap-md">
-        <a href="../home-orders/HomeOrders.html" class="min-h-touch-min px-md py-sm bg-surface text-on-surface rounded-button shadow-raised-sm btn-tactile focus-ring inline-flex items-center gap-xs">
+        <a href="../nityabloom_home_orders/code.html" class="min-h-touch-min px-md py-sm bg-surface text-on-surface rounded-button shadow-raised-sm btn-tactile focus-ring inline-flex items-center gap-xs">
           <i data-lucide="arrow-left" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
           <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">All orders</span>
         </a>
@@ -145,8 +145,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     <!-- Title + State Switcher -->
     <div class="flex flex-wrap items-center justify-between gap-md">
       <div>
-        <h1 data-design-text-token="display-lg" class="font-display text-display-lg-mobile md:text-display-lg text-on-surface tabular-nums">Order NB-10482</h1>
-        <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">30-40 min Express · 12th Main, Indiranagar, Bengaluru 560038</p>
+        <h1 id="track-order-title" data-design-text-token="display-lg" class="font-display text-display-lg-mobile md:text-display-lg text-on-surface tabular-nums">Order NB-10482</h1>
+        <p id="track-order-sub" data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">30-40 min Express · 12th Main, Indiranagar, Bengaluru 560038</p>
       </div>
       <div class="flex flex-wrap items-center gap-xs" role="tablist" aria-label="Tracking state view">
         <button type="button" data-track="out" class="track-tab min-h-touch-min px-md py-xs rounded-pill shadow-pressed bg-marigold-tint text-on-marigold-tint font-label text-label-sm focus-ring cursor-pointer">Out for delivery</button>
@@ -279,12 +279,47 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
   <script>
     (function () {
+      const selectedId = window.NityaBloomState.getSelectedOrder();
+      const orders = window.NityaBloomState.getOrders('home');
+      const activeOrder = orders.find((o) => o.id === selectedId) || orders[0];
+      const zone = window.NityaBloomState.getZone();
+
+      if (activeOrder) {
+        document.getElementById('track-order-title').textContent = 'Order ' + activeOrder.id;
+        document.getElementById('track-order-sub').textContent = (activeOrder.address || (zone && zone.address) || '12th Main, Indiranagar, Bengaluru 560038');
+        const riderTitle = partnerCard && partnerCard.querySelector('[data-design-text-token="title-lg"]');
+        if (riderTitle && activeOrder.rider && activeOrder.rider !== 'Unassigned') {
+          riderTitle.textContent = activeOrder.rider;
+        }
+      }
+
       const tabs = document.querySelectorAll('.track-tab');
       const mapPanel = document.getElementById('panel-map');
       const waitPanel = document.getElementById('panel-waiting');
       const delivPanel = document.getElementById('panel-delivered');
       const partnerCard = document.getElementById('partner-card');
       const otpCard = document.getElementById('otp-card');
+
+      function activateTrackMode(mode) {
+        const t = Array.from(tabs).find((b) => b.getAttribute('data-track') === mode) || tabs[0];
+        if (!t) return;
+        tabs.forEach((b) => {
+          b.className = 'track-tab min-h-touch-min px-md py-xs rounded-pill shadow-raised-sm bg-surface text-on-surface font-label text-label-sm focus-ring cursor-pointer';
+        });
+        t.className = 'track-tab min-h-touch-min px-md py-xs rounded-pill shadow-pressed bg-marigold-tint text-on-marigold-tint font-label text-label-sm focus-ring cursor-pointer';
+        mapPanel.classList.toggle('hidden', mode !== 'out');
+        waitPanel.classList.toggle('hidden', mode !== 'waiting');
+        delivPanel.classList.toggle('hidden', mode !== 'delivered');
+        partnerCard.classList.toggle('hidden', mode === 'waiting');
+        otpCard.classList.toggle('hidden', mode === 'delivered');
+      }
+
+      if (activeOrder) {
+        const b = (activeOrder.badge || activeOrder.status || '').toLowerCase();
+        if (b.indexOf('deliver') !== -1 && b.indexOf('out') === -1) activateTrackMode('delivered');
+        else if (!activeOrder.rider || activeOrder.rider === 'Unassigned') activateTrackMode('waiting');
+        else activateTrackMode('out');
+      }
 
       tabs.forEach((t) => {
         t.addEventListener('click', () => {

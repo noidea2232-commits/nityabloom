@@ -120,7 +120,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     <!-- Custom Portal Header -->
     <header class="bg-surface rounded-card shadow-raised px-lg py-md flex flex-wrap items-center justify-between gap-md">
       <div class="flex flex-wrap items-center gap-md">
-        <a href="CustomNewRequest.html" class="focus-ring rounded-well inline-flex items-center shrink-0">
+        <a href="../nityabloom_custom_new_request/code.html" class="focus-ring rounded-well inline-flex items-center shrink-0">
           <img src="../../images/logo.svg" alt="NityaBloom" class="h-10 w-auto object-contain">
         </a>
         <!-- Non-clickable sand Custom badge -->
@@ -130,10 +130,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         </span>
         <!-- Primary Navigation: New request, My quotations -->
         <nav aria-label="Custom portal" class="flex items-center gap-sm pl-sm">
-          <a href="CustomNewRequest.html" aria-current="page" class="min-h-touch-min px-md py-xs rounded-pill shadow-pressed bg-sand-tint text-on-sand-tint focus-ring inline-flex items-center">
+          <a href="../nityabloom_custom_new_request/code.html" aria-current="page" class="min-h-touch-min px-md py-xs rounded-pill shadow-pressed bg-sand-tint text-on-sand-tint focus-ring inline-flex items-center">
             <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">New request</span>
           </a>
-          <a href="../custom-quotations/CustomQuotations.html" class="min-h-touch-min px-md py-xs rounded-pill shadow-raised-sm bg-surface text-on-surface btn-tactile focus-ring inline-flex items-center">
+          <a href="../nityabloom_custom_my_quotations/code.html" class="min-h-touch-min px-md py-xs rounded-pill shadow-raised-sm bg-surface text-on-surface btn-tactile focus-ring inline-flex items-center">
             <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">My quotations</span>
           </a>
         </nav>
@@ -151,7 +151,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               <i data-lucide="map-pin" class="w-4 h-4 text-on-surface-variant" stroke-width="2" aria-hidden="true"></i>
               <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Saved addresses</span>
             </a>
-            <a href="../login/Login.html" class="min-h-touch-min px-md py-xs rounded-well hover:bg-surface-secondary focus-ring flex items-center gap-sm">
+            <a href="../nityabloom_login/code.html" class="min-h-touch-min px-md py-xs rounded-well hover:bg-surface-secondary focus-ring flex items-center gap-sm">
               <i data-lucide="log-out" class="w-4 h-4 text-on-surface-variant" stroke-width="2" aria-hidden="true"></i>
               <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Log out</span>
             </a>
@@ -326,10 +326,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
         <div class="bg-surface-secondary rounded-well shadow-pressed p-md flex flex-col gap-xs">
           <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Delivery target</span>
-          <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">6 Dec 2026 · Malleswaram</span>
+          <span id="summary-delivery-target" data-design-text-token="body-md" class="font-body text-body-md text-on-surface">6 Dec 2026 · Malleswaram</span>
         </div>
 
-        <button type="submit" form="quote-request-form" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="min-h-touch-min w-full px-lg py-md bg-primary text-on-primary rounded-button btn-primary-shadow btn-tactile btn-primary-tactile focus-ring inline-flex items-center justify-center gap-sm cursor-pointer">
+        <button id="submit-quote-btn" type="submit" form="quote-request-form" data-nb-local="true" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="min-h-touch-min w-full px-lg py-md bg-primary text-on-primary rounded-button btn-primary-shadow btn-tactile btn-primary-tactile focus-ring inline-flex items-center justify-center gap-sm cursor-pointer">
           <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Submit quote request</span>
         </button>
       </aside>
@@ -433,10 +433,62 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       itemsList.addEventListener('input', syncSummary);
       itemsList.addEventListener('change', syncSummary);
 
+      const dateInput = document.getElementById('delivery-date');
+      const addrInput = document.getElementById('delivery-address');
+      const targetEl = document.getElementById('summary-delivery-target');
+      const formEl = document.getElementById('quote-request-form');
+
+      function syncDeliveryTarget() {
+        const dVal = dateInput ? dateInput.value : '2026-12-06';
+        const aVal = addrInput ? addrInput.value.trim() : 'Malleswaram';
+        const shortLoc = aVal.split(',')[0] || aVal || 'Bengaluru';
+        let formattedDate = dVal;
+        if (/^\d{4}-\d{2}-\d{2}$/.test(dVal)) {
+          const dt = new Date(dVal + 'T00:00:00');
+          formattedDate = dt.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+        }
+        if (targetEl) targetEl.textContent = formattedDate + ' · ' + shortLoc;
+      }
+
+      if (dateInput) dateInput.addEventListener('input', syncDeliveryTarget);
+      if (addrInput) addrInput.addEventListener('input', syncDeliveryTarget);
+      syncDeliveryTarget();
+
       addRowBtn.addEventListener('click', () => {
         const row = appendItemRow('', 10, 'kg');
         row.querySelector('.item-name').focus();
       });
+
+      if (formEl) {
+        formEl.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const rows = Array.from(itemsList.querySelectorAll('.item-row'));
+          const items = [];
+          rows.forEach((row) => {
+            const name = (row.querySelector('.item-name').value || '').trim();
+            const qty = Math.max(1, Number(row.querySelector('.item-qty').value) || 1);
+            const unit = row.querySelector('.item-unit').value || 'kg';
+            if (name) items.push({ name, qty, unit, rate: 0 });
+          });
+          if (items.length === 0) return;
+
+          const aVal = (addrInput && addrInput.value.trim()) || 'Sri Lakshmi Temple Hall, Malleswaram';
+          const title = aVal.split(',')[0] || 'Custom Event Request';
+          const quoteId = 'NB-Q-' + Math.floor(2050 + Math.random() * 90);
+          window.NityaBloomState.addQuote({
+            id: quoteId,
+            date: 'Just now',
+            title: title,
+            delivery: (targetEl ? targetEl.textContent : '6 Dec 2026') + ' · ' + aVal,
+            status: 'Pending',
+            items: items,
+            deliveryFee: 0,
+            total: 0
+          });
+          window.NityaBloomState.setSelectedQuoteId(quoteId);
+          window.NityaBloomState.navigate('nityabloom_custom_my_quotations', '../nityabloom_custom_my_quotations/code.html');
+        });
+      }
     })();
   </script>
 

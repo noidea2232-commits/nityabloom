@@ -70,24 +70,6 @@ globalThis.tailwind.config = {
         'tabular-md': ['14px', { lineHeight: '20px', fontWeight: '700' }],
         'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '700' }],
       },
-      transitionDuration: {
-        'hover-lift': '150ms',
-        'press-in': '150ms',
-        'drawer-enter': '250ms',
-        'drawer-exit': '150ms',
-      },
-      transitionDelay: {
-        'hover-lift': '0ms',
-        'press-in': '0ms',
-        'drawer-enter': '0ms',
-        'drawer-exit': '0ms',
-      },
-      transitionTimingFunction: {
-        'hover-lift': 'ease',
-        'press-in': 'ease',
-        'drawer-enter': 'cubic-bezier(0.2, 0, 0, 1)',
-        'drawer-exit': 'cubic-bezier(0.3, 0, 1, 1)',
-      },
     },
   },
 };
@@ -95,8 +77,11 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 </script>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&amp;family=Nunito:wght@600;700;800&amp;display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../../shared/tactile-interactions.css">
+  <link rel="stylesheet" href="../../shared/AddToCart.css">
   <script src="https://cdn.jsdelivr.net/npm/lucide@latest/dist/umd/lucide.min.js"></script>
   <script>document.addEventListener('DOMContentLoaded', () => lucide.createIcons());</script>
+  <script src="../../shared/nityabloom-state.js"></script>
+  <script src="../../shared/AddToCartButton.js"></script>
   <style>
     .shadow-raised { box-shadow: 8px 8px 18px #CBC5BA, -8px -8px 18px #FFFFFF; }
     .shadow-raised-sm { box-shadow: 4px 4px 9px #CBC5BA, -4px -4px 9px #FFFFFF; }
@@ -117,7 +102,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     <!-- Hotel & Canteen Header -->
     <header class="bg-surface rounded-card shadow-raised px-lg py-md flex flex-wrap items-center justify-between gap-md">
       <div class="flex flex-wrap items-center gap-md">
-        <a href="../hotel-bulk-shop/HotelBulkShop.html" class="focus-ring rounded-well inline-flex items-center shrink-0">
+        <a href="../nityabloom_hotel_canteen_bulk_shop/code.html" class="focus-ring rounded-well inline-flex items-center shrink-0">
           <img src="../../images/logo.svg" alt="NityaBloom" class="h-10 w-auto object-contain">
         </a>
         <span class="px-md py-xs rounded-pill bg-leaf-tint text-on-leaf-tint inline-flex items-center gap-xs shrink-0">
@@ -125,13 +110,13 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <span data-design-text-token="label-sm" class="font-label text-label-sm">Hotel &amp; Canteen</span>
         </span>
         <nav aria-label="Hotel and Canteen portal" class="flex items-center gap-sm pl-sm">
-          <a href="../hotel-bulk-shop/HotelBulkShop.html" class="min-h-touch-min px-md py-xs rounded-pill shadow-raised-sm bg-surface text-on-surface btn-tactile focus-ring inline-flex items-center">
+          <a href="../nityabloom_hotel_canteen_bulk_shop/code.html" class="min-h-touch-min px-md py-xs rounded-pill shadow-raised-sm bg-surface text-on-surface btn-tactile focus-ring inline-flex items-center">
             <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Bulk shop</span>
           </a>
-          <a href="HotelRepeatOrder.html" aria-current="page" class="min-h-touch-min px-md py-xs rounded-pill shadow-pressed bg-leaf-tint text-on-leaf-tint focus-ring inline-flex items-center">
+          <a href="../nityabloom_hotel_canteen_repeat_order/code.html" aria-current="page" class="min-h-touch-min px-md py-xs rounded-pill shadow-pressed bg-leaf-tint text-on-leaf-tint focus-ring inline-flex items-center">
             <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Repeat order</span>
           </a>
-          <a href="../hotel-orders/HotelOrders.html" class="min-h-touch-min px-md py-xs rounded-pill shadow-raised-sm bg-surface text-on-surface btn-tactile focus-ring inline-flex items-center">
+          <a href="../nityabloom_hotel_canteen_orders/code.html" class="min-h-touch-min px-md py-xs rounded-pill shadow-raised-sm bg-surface text-on-surface btn-tactile focus-ring inline-flex items-center">
             <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Orders</span>
           </a>
         </nav>
@@ -140,7 +125,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       <div class="flex flex-wrap items-center gap-md flex-1 justify-end">
         <label class="min-h-touch-min px-md bg-surface rounded-well shadow-pressed flex items-center gap-sm w-full sm:w-52 focus-within:outline focus-within:outline-2 focus-within:outline-primary focus-within:outline-offset-2">
           <i data-lucide="search" class="w-4 h-4 text-on-surface-variant shrink-0" stroke-width="2" aria-hidden="true"></i>
-          <input type="search" placeholder="Search bulk bags, crates" aria-label="Search bulk bags or crates" class="w-full bg-transparent text-on-surface placeholder:text-on-surface-variant border-0 focus:ring-0 p-0 font-body text-body-md">
+          <input id="repeat-search" type="search" placeholder="Search bulk bags, crates" aria-label="Search bulk bags or crates" class="w-full bg-transparent text-on-surface placeholder:text-on-surface-variant border-0 focus:ring-0 p-0 font-body text-body-md">
         </label>
 
         <div class="min-h-touch-min px-md py-xs rounded-pill shadow-pressed bg-surface-secondary inline-flex items-center gap-xs shrink-0">
@@ -148,10 +133,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">Koramangala, 560034</span>
         </div>
 
-        <a href="../hotel-bulk-shop/HotelBulkShop.html" class="min-h-touch-min px-md py-xs rounded-button shadow-raised-sm bg-surface text-on-surface btn-tactile focus-ring inline-flex items-center gap-sm shrink-0">
+        <a id="header-cart-btn" href="../nityabloom_hotel_canteen_bulk_shop/code.html" class="min-h-touch-min px-md py-xs rounded-button shadow-raised-sm bg-surface text-on-surface btn-tactile focus-ring inline-flex items-center gap-sm shrink-0">
           <i data-lucide="shopping-basket" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
           <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Cart</span>
-          <span data-design-text-token="label-sm" class="px-sm py-xs rounded-pill bg-leaf-tint text-on-leaf-tint font-label text-label-sm tabular-nums">4</span>
+          <span id="header-cart-count" data-design-text-token="label-sm" class="px-sm py-xs rounded-pill bg-leaf-tint text-on-leaf-tint font-label text-label-sm tabular-nums">4</span>
         </a>
 
         <details class="relative">
@@ -161,7 +146,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <i data-lucide="chevron-down" class="w-4 h-4 text-on-surface-variant" stroke-width="2" aria-hidden="true"></i>
           </summary>
           <div class="absolute right-0 mt-sm w-48 bg-surface rounded-card shadow-floating p-sm flex flex-col gap-xs z-20">
-            <a href="../hotel-orders/HotelOrders.html" class="min-h-touch-min px-md py-xs rounded-well hover:bg-surface-secondary focus-ring flex items-center gap-sm">
+            <a href="../nityabloom_hotel_canteen_orders/code.html" class="min-h-touch-min px-md py-xs rounded-well hover:bg-surface-secondary focus-ring flex items-center gap-sm">
               <i data-lucide="package" class="w-4 h-4 text-on-surface-variant" stroke-width="2" aria-hidden="true"></i>
               <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Orders</span>
             </a>
@@ -169,7 +154,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               <i data-lucide="map-pin" class="w-4 h-4 text-on-surface-variant" stroke-width="2" aria-hidden="true"></i>
               <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Saved addresses</span>
             </a>
-            <a href="../login/Login.html" class="min-h-touch-min px-md py-xs rounded-well hover:bg-surface-secondary focus-ring flex items-center gap-sm">
+            <a href="../nityabloom_login/code.html" class="min-h-touch-min px-md py-xs rounded-well hover:bg-surface-secondary focus-ring flex items-center gap-sm">
               <i data-lucide="log-out" class="w-4 h-4 text-on-surface-variant" stroke-width="2" aria-hidden="true"></i>
               <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Log out</span>
             </a>
@@ -180,7 +165,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
     <main class="flex flex-col gap-xl">
       <!-- Last Order Card -->
-      <section aria-labelledby="last-order-heading" class="bg-surface rounded-card shadow-raised p-lg md:p-xl flex flex-col gap-lg">
+      <section aria-labelledby="last-order-heading" data-portal-vibe="leaf" class="section-tactile card-wake bg-surface rounded-card shadow-raised p-lg md:p-xl flex flex-col gap-lg">
         <div class="flex flex-wrap items-center justify-between gap-md">
           <div class="flex flex-col gap-xs">
             <span data-design-text-token="label-sm" class="self-start px-md py-xs rounded-pill bg-success text-on-success font-label text-label-sm inline-flex items-center gap-xs">
@@ -191,10 +176,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           </div>
           <div class="flex items-center gap-lg">
             <span data-design-text-token="price-lg" class="font-price text-price-lg text-on-surface tabular-nums">₹2,900</span>
-            <a href="../hotel-bulk-shop/HotelBulkShop.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="min-h-touch-min px-xl py-sm bg-primary text-on-primary rounded-button btn-primary-shadow btn-tactile btn-primary-tactile focus-ring inline-flex items-center gap-sm">
+            <button id="reorder-last-btn" type="button" data-nb-local="true" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="min-h-touch-min px-xl py-sm bg-primary text-on-primary rounded-button btn-primary-shadow btn-tactile btn-primary-tactile focus-ring inline-flex items-center gap-sm cursor-pointer">
               <i data-lucide="rotate-cw" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
               <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Reorder</span>
-            </a>
+            </button>
           </div>
         </div>
 
@@ -215,10 +200,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       </section>
 
       <!-- Favourites List -->
-      <section aria-labelledby="favourites-heading" class="bg-surface rounded-card shadow-raised p-lg md:p-xl flex flex-col gap-lg">
+      <section aria-labelledby="favourites-heading" data-portal-vibe="leaf" class="section-tactile bg-surface rounded-card shadow-raised p-lg md:p-xl flex flex-col gap-lg">
         <h2 id="favourites-heading" data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Kitchen favourites</h2>
         <div class="flex flex-col gap-md">
-          <div class="bg-surface-secondary rounded-well shadow-pressed px-lg py-md flex flex-wrap items-center justify-between gap-md">
+          <div class="fav-row bg-surface-secondary rounded-well shadow-pressed px-lg py-md flex flex-wrap items-center justify-between gap-md" data-name="Banana bunches">
             <div class="flex items-center gap-md">
               <img src="../../images/prod_banana.jpg" alt="Banana bunches" class="w-12 h-12 rounded-well object-cover">
               <div>
@@ -226,13 +211,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                 <p data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant tabular-nums">₹900 / crate · ₹60/kg</p>
               </div>
             </div>
-            <a href="../hotel-bulk-shop/HotelBulkShop.html" class="min-h-touch-min px-lg py-sm bg-surface text-on-surface rounded-button shadow-raised-sm btn-tactile focus-ring inline-flex items-center gap-xs">
-              <i data-lucide="plus" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
-              <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Add to cart</span>
-            </a>
+            <div class="fav-atc-mount" data-pid="hotel:banana" data-name="Banana bunches" data-pack="Bulk crate" data-price="900" data-img="../../images/prod_banana.jpg"></div>
           </div>
 
-          <div class="bg-surface-secondary rounded-well shadow-pressed px-lg py-md flex flex-wrap items-center justify-between gap-md">
+          <div class="fav-row bg-surface-secondary rounded-well shadow-pressed px-lg py-md flex flex-wrap items-center justify-between gap-md" data-name="Rice flowers">
             <div class="flex items-center gap-md">
               <img src="../../images/prod_rice_flowers.jpg" alt="Rice flowers" class="w-12 h-12 rounded-well object-cover">
               <div>
@@ -240,10 +222,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                 <p data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant tabular-nums">₹1,100 / crate · ₹110/kg</p>
               </div>
             </div>
-            <a href="../hotel-bulk-shop/HotelBulkShop.html" class="min-h-touch-min px-lg py-sm bg-surface text-on-surface rounded-button shadow-raised-sm btn-tactile focus-ring inline-flex items-center gap-xs">
-              <i data-lucide="plus" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
-              <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Add to cart</span>
-            </a>
+            <div class="fav-atc-mount" data-pid="hotel:rice-flowers" data-name="Rice flowers" data-pack="Bulk crate" data-price="1100" data-img="../../images/prod_rice_flowers.jpg"></div>
           </div>
         </div>
       </section>
@@ -251,6 +230,51 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
   </div>
 
+  <script>
+    (function () {
+      document.querySelectorAll('.fav-atc-mount').forEach((mount) => {
+        window.AddToCartButton.mount(mount, {
+          productId: mount.getAttribute('data-pid'),
+          portal: 'hotel',
+          name: mount.getAttribute('data-name'),
+          pack: mount.getAttribute('data-pack'),
+          price: Number(mount.getAttribute('data-price')),
+          img: mount.getAttribute('data-img'),
+          variant: 'compact',
+          viewCartUrl: '../nityabloom_hotel_canteen_bulk_shop/code.html',
+          onViewCart: function (e) {
+            e.preventDefault();
+            window.NityaBloomState.navigate('nityabloom_hotel_canteen_bulk_shop', '../nityabloom_hotel_canteen_bulk_shop/code.html');
+          }
+        });
+      });
 
+      document.getElementById('reorder-last-btn').addEventListener('click', () => {
+        window.NityaBloomState.updateCartQty('hotel:onion', 2, { portal: 'hotel', name: 'Nashik Red Onion', pack: '25 kg bag', price: 750, img: '../../images/prod_onion.jpg' });
+        window.NityaBloomState.updateCartQty('hotel:potato', 1, { portal: 'hotel', name: 'Kolar Potato', pack: '30 kg bag', price: 660, img: '../../images/prod_potato.jpg' });
+        window.NityaBloomState.updateCartQty('hotel:tomato', 1, { portal: 'hotel', name: 'Nati Tomato', pack: 'Bulk crate', price: 740, img: '../../images/prod_tomato.jpg' });
+        window.NityaBloomState.animateHeaderCart('hotel');
+        window.NityaBloomState.navigate('nityabloom_hotel_canteen_bulk_shop', '../nityabloom_hotel_canteen_bulk_shop/code.html');
+      });
+
+      const searchEl = document.getElementById('repeat-search');
+      if (searchEl) {
+        searchEl.addEventListener('input', () => {
+          const q = searchEl.value.trim().toLowerCase();
+          document.querySelectorAll('.fav-row').forEach((row) => {
+            const name = (row.getAttribute('data-name') || '').toLowerCase();
+            row.classList.toggle('hidden', Boolean(q && name.indexOf(q) === -1));
+          });
+        });
+        searchEl.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            window.NityaBloomState.setSearchQuery(searchEl.value.trim());
+            window.NityaBloomState.navigate('nityabloom_hotel_canteen_bulk_shop', '../nityabloom_hotel_canteen_bulk_shop/code.html');
+          }
+        });
+      }
+    })();
+  </script>
 
 </body></html>

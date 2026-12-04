@@ -147,7 +147,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <h1 id="drawer-title" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Your basket</h1>
             <span id="drawer-count-pill" data-design-text-token="label-sm" class="px-md py-xs rounded-pill bg-marigold-tint text-on-marigold-tint font-label text-label-sm tabular-nums">1 item</span>
           </div>
-          <a href="../home-shop/HomeShop.html" aria-label="Close basket" class="min-h-touch-min min-w-touch-min bg-surface text-on-surface rounded-button shadow-raised-sm btn-tactile focus-ring inline-flex items-center justify-center">
+          <a href="../nityabloom_home_shop/code.html" aria-label="Close basket" class="min-h-touch-min min-w-touch-min bg-surface text-on-surface rounded-button shadow-raised-sm btn-tactile focus-ring inline-flex items-center justify-center">
             <i data-lucide="x" class="w-5 h-5" stroke-width="2" aria-hidden="true"></i>
           </a>
         </header>
@@ -162,7 +162,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Items subtotal</span>
           <span id="drawer-subtotal" data-design-text-token="price-lg" class="font-price text-price-lg text-on-surface tabular-nums">₹120</span>
         </div>
-        <a href="../home-checkout/HomeCheckout.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="min-h-touch-min w-full px-lg py-md bg-primary text-on-primary rounded-button btn-primary-shadow btn-tactile focus-ring inline-flex items-center justify-center gap-sm">
+        <a href="../nityabloom_home_checkout/code.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="min-h-touch-min w-full px-lg py-md bg-primary text-on-primary rounded-button btn-primary-shadow btn-tactile focus-ring inline-flex items-center justify-center gap-sm">
           <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Proceed to checkout</span>
           <i data-lucide="arrow-right" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
         </a>
@@ -181,6 +181,20 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         countPill.textContent = summary.count === 1 ? '1 item' : summary.count + ' items';
         subtotalEl.textContent = window.NityaBloomState.formatINR(summary.total);
 
+        var checkoutBtn = document.querySelector('a[href*="nityabloom_home_checkout"]');
+        if (checkoutBtn) {
+          checkoutBtn.classList.toggle('opacity-50', summary.items.length === 0);
+          checkoutBtn.setAttribute('aria-disabled', summary.items.length === 0 ? 'true' : 'false');
+          if (!checkoutBtn.dataset.guarded) {
+            checkoutBtn.dataset.guarded = '1';
+            checkoutBtn.addEventListener('click', function (ev) {
+              if (window.NityaBloomState.getPortalSummary('home').items.length === 0) {
+                ev.preventDefault();
+                window.NityaBloomState.navigate('nityabloom_home_shop', '../nityabloom_home_shop/code.html');
+              }
+            });
+          }
+        }
         if (summary.items.length === 0) {
           listEl.innerHTML = '<div class="bg-surface-secondary rounded-well shadow-pressed p-lg text-center font-body text-body-md text-on-surface-variant">Your basket is empty. Add flowers or produce from Home Shop.</div>';
           return;

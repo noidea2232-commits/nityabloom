@@ -70,24 +70,6 @@ globalThis.tailwind.config = {
         'tabular-md': ['14px', { lineHeight: '20px', fontWeight: '700' }],
         'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '700' }],
       },
-      transitionDuration: {
-        'hover-lift': '150ms',
-        'press-in': '150ms',
-        'drawer-enter': '250ms',
-        'drawer-exit': '150ms',
-      },
-      transitionDelay: {
-        'hover-lift': '0ms',
-        'press-in': '0ms',
-        'drawer-enter': '0ms',
-        'drawer-exit': '0ms',
-      },
-      transitionTimingFunction: {
-        'hover-lift': 'ease',
-        'press-in': 'ease',
-        'drawer-enter': 'cubic-bezier(0.2, 0, 0, 1)',
-        'drawer-exit': 'cubic-bezier(0.3, 0, 1, 1)',
-      },
     },
   },
 };
@@ -97,6 +79,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   <link rel="stylesheet" href="../../shared/tactile-interactions.css">
   <script src="https://cdn.jsdelivr.net/npm/lucide@latest/dist/umd/lucide.min.js"></script>
   <script>document.addEventListener('DOMContentLoaded', () => lucide.createIcons());</script>
+  <script src="../../shared/nityabloom-state.js"></script>
   <style>
     .shadow-raised { box-shadow: 8px 8px 18px #CBC5BA, -8px -8px 18px #FFFFFF; }
     .shadow-raised-sm { box-shadow: 4px 4px 9px #CBC5BA, -4px -4px 9px #FFFFFF; }
@@ -117,7 +100,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     <!-- Custom Portal Header -->
     <header class="bg-surface rounded-card shadow-raised px-lg py-md flex flex-wrap items-center justify-between gap-md">
       <div class="flex flex-wrap items-center gap-md">
-        <a href="../custom-new-request/CustomNewRequest.html" class="focus-ring rounded-well inline-flex items-center shrink-0">
+        <a href="../nityabloom_custom_new_request/code.html" class="focus-ring rounded-well inline-flex items-center shrink-0">
           <img src="../../images/logo.svg" alt="NityaBloom" class="h-10 w-auto object-contain">
         </a>
         <span class="px-md py-xs rounded-pill bg-sand-tint text-on-sand-tint inline-flex items-center gap-xs shrink-0">
@@ -125,10 +108,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <span data-design-text-token="label-sm" class="font-label text-label-sm">Custom</span>
         </span>
         <nav aria-label="Custom portal" class="flex items-center gap-sm pl-sm">
-          <a href="../custom-new-request/CustomNewRequest.html" class="min-h-touch-min px-md py-xs rounded-pill shadow-raised-sm bg-surface text-on-surface btn-tactile focus-ring inline-flex items-center">
+          <a href="../nityabloom_custom_new_request/code.html" class="min-h-touch-min px-md py-xs rounded-pill shadow-raised-sm bg-surface text-on-surface btn-tactile focus-ring inline-flex items-center">
             <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">New request</span>
           </a>
-          <a href="../custom-quotations/CustomQuotations.html" aria-current="page" class="min-h-touch-min px-md py-xs rounded-pill shadow-pressed bg-sand-tint text-on-sand-tint focus-ring inline-flex items-center">
+          <a href="../nityabloom_custom_my_quotations/code.html" aria-current="page" class="min-h-touch-min px-md py-xs rounded-pill shadow-pressed bg-sand-tint text-on-sand-tint focus-ring inline-flex items-center">
             <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">My quotations</span>
           </a>
         </nav>
@@ -146,7 +129,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               <i data-lucide="map-pin" class="w-4 h-4 text-on-surface-variant" stroke-width="2" aria-hidden="true"></i>
               <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Saved addresses</span>
             </a>
-            <a href="../login/Login.html" class="min-h-touch-min px-md py-xs rounded-well hover:bg-surface-secondary focus-ring flex items-center gap-sm">
+            <a href="../nityabloom_login/code.html" class="min-h-touch-min px-md py-xs rounded-well hover:bg-surface-secondary focus-ring flex items-center gap-sm">
               <i data-lucide="log-out" class="w-4 h-4 text-on-surface-variant" stroke-width="2" aria-hidden="true"></i>
               <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Log out</span>
             </a>
@@ -158,67 +141,40 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     <main class="max-w-3xl w-full mx-auto flex flex-col gap-lg">
       <!-- Top Controls: Back & Quoted/Pending State Switch -->
       <div class="flex flex-wrap items-center justify-between gap-md">
-        <a href="../custom-quotations/CustomQuotations.html" class="min-h-touch-min px-md py-sm bg-surface text-on-surface rounded-button shadow-raised-sm btn-tactile focus-ring inline-flex items-center gap-xs">
+        <a href="../nityabloom_custom_my_quotations/code.html" class="min-h-touch-min px-md py-sm bg-surface text-on-surface rounded-button shadow-raised-sm btn-tactile focus-ring inline-flex items-center gap-xs">
           <i data-lucide="arrow-left" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
           <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">All quotations</span>
         </a>
 
         <div class="flex items-center gap-sm" role="tablist" aria-label="Quote state view">
-          <button id="tab-quoted" type="button" role="tab" aria-selected="true" class="min-h-touch-min px-md py-xs rounded-pill shadow-pressed bg-sand-tint text-on-sand-tint font-tabular text-tabular-md focus-ring cursor-pointer">Quoted (#NB-Q-2041)</button>
-          <button id="tab-pending" type="button" role="tab" aria-selected="false" class="min-h-touch-min px-md py-xs rounded-pill shadow-raised-sm bg-surface text-on-surface font-tabular text-tabular-md btn-tactile focus-ring cursor-pointer">Pending (#NB-Q-2048)</button>
+          <button id="tab-quoted" type="button" data-nb-local="true" role="tab" aria-selected="true" class="min-h-touch-min px-md py-xs rounded-pill shadow-pressed bg-sand-tint text-on-sand-tint font-tabular text-tabular-md focus-ring cursor-pointer">Quoted (#NB-Q-2041)</button>
+          <button id="tab-pending" type="button" data-nb-local="true" role="tab" aria-selected="false" class="min-h-touch-min px-md py-xs rounded-pill shadow-raised-sm bg-surface text-on-surface font-tabular text-tabular-md btn-tactile focus-ring cursor-pointer">Pending (#NB-Q-2048)</button>
         </div>
       </div>
 
-      <!-- Quoted Document Card -->
-      <article id="panel-quoted" class="bg-surface rounded-card shadow-raised p-lg md:p-xl flex flex-col gap-xl">
+      <!-- Quoted / Paid Document Card -->
+      <article id="panel-quoted" data-portal-vibe="sand" class="section-tactile card-wake bg-surface rounded-card shadow-raised p-lg md:p-xl flex flex-col gap-xl">
         <header class="flex flex-wrap items-start justify-between gap-md">
           <div class="flex flex-col gap-xs">
-            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant tabular-nums">Quotation #NB-Q-2041 · Issued 1 Dec 2026</span>
-            <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Jayanagar 4th Block Function</h1>
-            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Delivery: 6 Dec 2026, 5:30 AM – 6:30 AM · 28th Main, Jayanagar</p>
+            <span id="qd-meta" data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant tabular-nums">Quotation #NB-Q-2041 · Issued 1 Dec 2026</span>
+            <h1 id="qd-title" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Jayanagar 4th Block Function</h1>
+            <p id="qd-delivery" data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Delivery: 6 Dec 2026, 5:30 AM – 6:30 AM · 28th Main, Jayanagar</p>
           </div>
-          <span data-design-text-token="label-sm" class="px-md py-xs rounded-pill bg-dark-bar text-on-dark-bar font-label text-label-sm">Quoted</span>
+          <span id="qd-status-badge" data-design-text-token="label-sm" class="px-md py-xs rounded-pill bg-dark-bar text-on-dark-bar font-label text-label-sm">Quoted</span>
         </header>
 
-        <!-- Itemised Unit Rates Table -->
+        <!-- Line Items Table -->
         <div class="min-w-0 w-full bg-surface-secondary rounded-well shadow-pressed p-md overflow-x-auto">
-          <table class="w-full text-left border-collapse">
+          <table class="w-full text-left border-collapse min-w-[480px]">
             <thead>
               <tr>
-                <th scope="col" class="py-sm px-sm">
-                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Item</span>
-                </th>
-                <th scope="col" class="py-sm px-sm text-right">
-                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Qty</span>
-                </th>
-                <th scope="col" class="py-sm px-sm text-right">
-                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Unit rate</span>
-                </th>
-                <th scope="col" class="py-sm px-sm text-right">
-                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Amount</span>
-                </th>
+                <th scope="col" class="py-sm px-sm font-label text-label-sm text-on-surface-variant">Item</th>
+                <th scope="col" class="py-sm px-sm text-right font-label text-label-sm text-on-surface-variant">Qty</th>
+                <th scope="col" class="py-sm px-sm text-right font-label text-label-sm text-on-surface-variant">Unit rate</th>
+                <th scope="col" class="py-sm px-sm text-right font-label text-label-sm text-on-surface-variant">Line total</th>
               </tr>
             </thead>
-            <tbody>
-              <tr>
-                <td class="py-sm px-sm font-body text-body-md text-on-surface">Gendu Marigold Garland (2m)</td>
-                <td class="py-sm px-sm text-right font-tabular text-tabular-md text-on-surface tabular-nums">25</td>
-                <td class="py-sm px-sm text-right font-tabular text-tabular-md text-on-surface-variant tabular-nums">₹140.00</td>
-                <td class="py-sm px-sm text-right font-tabular text-tabular-md text-on-surface tabular-nums">₹3,500.00</td>
-              </tr>
-              <tr>
-                <td class="py-sm px-sm font-body text-body-md text-on-surface">Madurai Malli Jasmine String (m)</td>
-                <td class="py-sm px-sm text-right font-tabular text-tabular-md text-on-surface tabular-nums">40</td>
-                <td class="py-sm px-sm text-right font-tabular text-tabular-md text-on-surface-variant tabular-nums">₹95.00</td>
-                <td class="py-sm px-sm text-right font-tabular text-tabular-md text-on-surface tabular-nums">₹3,800.00</td>
-              </tr>
-              <tr>
-                <td class="py-sm px-sm font-body text-body-md text-on-surface">Bhimseni Camphor (250 g pack)</td>
-                <td class="py-sm px-sm text-right font-tabular text-tabular-md text-on-surface tabular-nums">3</td>
-                <td class="py-sm px-sm text-right font-tabular text-tabular-md text-on-surface-variant tabular-nums">₹300.00</td>
-                <td class="py-sm px-sm text-right font-tabular text-tabular-md text-on-surface tabular-nums">₹900.00</td>
-              </tr>
-            </tbody>
+            <tbody id="qd-items-tbody"></tbody>
           </table>
         </div>
 
@@ -226,54 +182,37 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <div class="flex flex-col gap-sm">
           <div class="flex items-center justify-between">
             <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Dedicated van delivery fee</span>
-            <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md text-on-surface tabular-nums">₹250.00</span>
+            <span id="qd-fee" data-design-text-token="tabular-md" class="font-tabular text-tabular-md text-on-surface tabular-nums">₹250.00</span>
           </div>
           <div class="flex items-baseline justify-between pt-sm">
             <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Total payable</span>
-            <span data-design-text-token="price-lg" class="font-price text-price-lg text-on-surface tabular-nums">₹8,450.00</span>
+            <span id="qd-total" data-design-text-token="price-lg" class="font-price text-price-lg text-on-surface tabular-nums">₹8,450.00</span>
           </div>
         </div>
 
         <footer class="flex flex-wrap items-center justify-between gap-md pt-sm">
           <div class="inline-flex items-center gap-xs text-on-surface-variant">
             <i data-lucide="clock" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
-            <span data-design-text-token="label-sm" class="font-label text-label-sm tabular-nums">Valid until 4 Dec 2026, 6:00 PM</span>
+            <span id="qd-validity" data-design-text-token="label-sm" class="font-label text-label-sm tabular-nums">Valid until 4 Dec 2026, 6:00 PM</span>
           </div>
-          <button type="button" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="min-h-touch-min px-xl py-md bg-primary text-on-primary rounded-button btn-primary-shadow btn-tactile btn-primary-tactile focus-ring inline-flex items-center justify-center gap-sm cursor-pointer">
-            <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Approve and pay with PhonePe</span>
+          <button id="approve-pay-btn" type="button" data-nb-local="true" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="min-h-touch-min px-xl py-md bg-primary text-on-primary rounded-button btn-primary-shadow btn-tactile btn-primary-tactile focus-ring inline-flex items-center justify-center gap-sm cursor-pointer">
+            <span id="approve-pay-label" data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Approve and pay with PhonePe</span>
           </button>
         </footer>
       </article>
 
       <!-- Pending Document Card (Strictly No Prices) -->
-      <article id="panel-pending" class="hidden bg-surface rounded-card shadow-raised p-lg md:p-xl flex flex-col gap-xl">
+      <article id="panel-pending" data-portal-vibe="sand" class="hidden section-tactile card-wake bg-surface rounded-card shadow-raised p-lg md:p-xl flex flex-col gap-xl">
         <header class="flex flex-wrap items-start justify-between gap-md">
           <div class="flex flex-col gap-xs">
-            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant tabular-nums">Request #NB-Q-2048 · Submitted 2 Dec 2026</span>
-            <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Malleswaram Temple Hall</h2>
-            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Delivery: 6 Dec 2026, 5:30 AM – 6:30 AM · 8th Cross, Malleswaram</p>
+            <span id="qp-meta" data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant tabular-nums">Request #NB-Q-2048 · Submitted 2 Dec 2026</span>
+            <h2 id="qp-title" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Malleswaram Temple Hall</h2>
+            <p id="qp-delivery" data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Delivery: 6 Dec 2026, 5:30 AM – 6:30 AM · 8th Cross, Malleswaram</p>
           </div>
           <span data-design-text-token="label-sm" class="px-md py-xs rounded-pill bg-sand-tint text-on-sand-tint font-label text-label-sm">Pending</span>
         </header>
 
-        <div class="bg-surface-secondary rounded-well shadow-pressed p-md flex flex-col gap-sm">
-          <div class="flex items-center justify-between">
-            <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Gendu Marigold Garland (2m)</span>
-            <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md text-on-surface-variant tabular-nums">25 garland</span>
-          </div>
-          <div class="flex items-center justify-between">
-            <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Madurai Malli Jasmine String</span>
-            <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md text-on-surface-variant tabular-nums">40 m</span>
-          </div>
-          <div class="flex items-center justify-between">
-            <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Banana Leaves (Whole)</span>
-            <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md text-on-surface-variant tabular-nums">200 bunch</span>
-          </div>
-          <div class="flex items-center justify-between">
-            <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Paneer Rose Petals</span>
-            <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md text-on-surface-variant tabular-nums">12 kg</span>
-          </div>
-        </div>
+        <div id="qp-items" class="bg-surface-secondary rounded-well shadow-pressed p-md flex flex-col gap-sm"></div>
 
         <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">
           Awaiting morning mandi rate confirmation from NityaBloom sourcing desk. Unit rates will appear here once quoted.
@@ -289,33 +228,111 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       const tabPending = document.getElementById('tab-pending');
       const panelQuoted = document.getElementById('panel-quoted');
       const panelPending = document.getElementById('panel-pending');
+      const payBtn = document.getElementById('approve-pay-btn');
+      const payLabel = document.getElementById('approve-pay-label');
+      const statusBadge = document.getElementById('qd-status-badge');
 
-      function showState(isPending) {
-        if (isPending) {
-          panelQuoted.classList.add('hidden');
-          panelPending.classList.remove('hidden');
-          tabPending.className = 'min-h-touch-min px-md py-xs rounded-pill shadow-pressed bg-sand-tint text-on-sand-tint font-tabular text-tabular-md focus-ring cursor-pointer';
-          tabQuoted.className = 'min-h-touch-min px-md py-xs rounded-pill shadow-raised-sm bg-surface text-on-surface font-tabular text-tabular-md btn-tactile focus-ring cursor-pointer';
-          tabPending.setAttribute('aria-selected', 'true');
-          tabQuoted.setAttribute('aria-selected', 'false');
+      let currentQuoteId = window.NityaBloomState.getSelectedQuoteId();
+
+      function renderQuote(q) {
+        if (!q) return;
+        currentQuoteId = q.id;
+        if (q.status === 'Pending') {
+          showPendingPanel(q);
         } else {
-          panelPending.classList.add('hidden');
-          panelQuoted.classList.remove('hidden');
-          tabQuoted.className = 'min-h-touch-min px-md py-xs rounded-pill shadow-pressed bg-sand-tint text-on-sand-tint font-tabular text-tabular-md focus-ring cursor-pointer';
-          tabPending.className = 'min-h-touch-min px-md py-xs rounded-pill shadow-raised-sm bg-surface text-on-surface font-tabular text-tabular-md btn-tactile focus-ring cursor-pointer';
-          tabQuoted.setAttribute('aria-selected', 'true');
-          tabPending.setAttribute('aria-selected', 'false');
+          showQuotedPanel(q);
         }
       }
 
-      tabQuoted.addEventListener('click', () => showState(false));
-      tabPending.addEventListener('click', () => showState(true));
-      if (window.location.search.indexOf('state=pending') !== -1) {
-        showState(true);
+      function showQuotedPanel(q) {
+        panelPending.classList.add('hidden');
+        panelQuoted.classList.remove('hidden');
+        tabQuoted.className = 'min-h-touch-min px-md py-xs rounded-pill shadow-pressed bg-sand-tint text-on-sand-tint font-tabular text-tabular-md focus-ring cursor-pointer';
+        tabPending.className = 'min-h-touch-min px-md py-xs rounded-pill shadow-raised-sm bg-surface text-on-surface font-tabular text-tabular-md btn-tactile focus-ring cursor-pointer';
+        tabQuoted.setAttribute('aria-selected', 'true');
+        tabPending.setAttribute('aria-selected', 'false');
+
+        document.getElementById('qd-meta').textContent = 'Quotation #' + q.id + ' · Issued ' + q.date;
+        document.getElementById('qd-title').textContent = q.title;
+        document.getElementById('qd-delivery').textContent = 'Delivery: ' + q.delivery;
+        document.getElementById('qd-items-tbody').innerHTML = q.items.map((it) => `
+          <tr>
+            <td class="py-sm px-sm font-body text-body-md text-on-surface">${it.name}</td>
+            <td class="py-sm px-sm text-right font-tabular text-tabular-md text-on-surface tabular-nums">${it.qty}</td>
+            <td class="py-sm px-sm text-right font-tabular text-tabular-md text-on-surface-variant tabular-nums">₹${Number(it.rate).toFixed(2)}</td>
+            <td class="py-sm px-sm text-right font-tabular text-tabular-md text-on-surface tabular-nums">₹${(it.qty * it.rate).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</td>
+          </tr>
+        `).join('');
+        document.getElementById('qd-fee').textContent = '₹' + Number(q.deliveryFee).toFixed(2);
+        document.getElementById('qd-total').textContent = '₹' + Number(q.total).toLocaleString('en-IN', { minimumFractionDigits: 2 });
+
+        if (q.status === 'Paid') {
+          statusBadge.className = 'inline-flex items-center gap-xs px-md py-xs rounded-pill bg-success text-on-success font-label text-label-sm';
+          statusBadge.textContent = 'Paid';
+          document.getElementById('qd-validity').textContent = 'Settled via PhonePe UPI';
+          payBtn.disabled = true;
+          payBtn.className = 'min-h-touch-min px-xl py-md bg-success text-on-success rounded-button shadow-raised-sm inline-flex items-center justify-center gap-sm cursor-default';
+          payLabel.textContent = 'Paid with PhonePe';
+        } else {
+          statusBadge.className = 'px-md py-xs rounded-pill bg-dark-bar text-on-dark-bar font-label text-label-sm';
+          statusBadge.textContent = 'Quoted';
+          document.getElementById('qd-validity').textContent = 'Valid until 4 Dec 2026, 6:00 PM';
+          payBtn.disabled = false;
+          payBtn.className = 'min-h-touch-min px-xl py-md bg-primary text-on-primary rounded-button btn-primary-shadow btn-tactile btn-primary-tactile focus-ring inline-flex items-center justify-center gap-sm cursor-pointer';
+          payLabel.textContent = 'Approve and pay with PhonePe';
+        }
       }
+
+      function showPendingPanel(q) {
+        panelQuoted.classList.add('hidden');
+        panelPending.classList.remove('hidden');
+        tabPending.className = 'min-h-touch-min px-md py-xs rounded-pill shadow-pressed bg-sand-tint text-on-sand-tint font-tabular text-tabular-md focus-ring cursor-pointer';
+        tabQuoted.className = 'min-h-touch-min px-md py-xs rounded-pill shadow-raised-sm bg-surface text-on-surface font-tabular text-tabular-md btn-tactile focus-ring cursor-pointer';
+        tabPending.setAttribute('aria-selected', 'true');
+        tabQuoted.setAttribute('aria-selected', 'false');
+
+        document.getElementById('qp-meta').textContent = 'Request #' + q.id + ' · Submitted ' + q.date;
+        document.getElementById('qp-title').textContent = q.title;
+        document.getElementById('qp-delivery').textContent = 'Delivery: ' + q.delivery;
+        document.getElementById('qp-items').innerHTML = q.items.map((it) => `
+          <div class="flex items-center justify-between">
+            <span class="font-body text-body-md text-on-surface">${it.name}</span>
+            <span class="font-tabular text-tabular-md text-on-surface-variant tabular-nums">${it.qty} ${it.unit}</span>
+          </div>
+        `).join('');
+      }
+
+      tabQuoted.addEventListener('click', () => {
+        const quotes = window.NityaBloomState.getQuotes();
+        const q = quotes.find((x) => x.id === currentQuoteId && x.status !== 'Pending') || quotes.find((x) => x.status === 'Quoted' || x.status === 'Paid');
+        if (q) showQuotedPanel(q);
+      });
+
+      tabPending.addEventListener('click', () => {
+        const quotes = window.NityaBloomState.getQuotes();
+        const q = quotes.find((x) => x.status === 'Pending') || quotes[0];
+        if (q) showPendingPanel(q);
+      });
+
+      payBtn.addEventListener('click', () => {
+        if (payBtn.disabled) return;
+        payBtn.disabled = true;
+        payLabel.textContent = 'Processing PhonePe...';
+        const updated = window.NityaBloomState.markQuotePaid(currentQuoteId);
+        setTimeout(() => {
+          if (updated) showQuotedPanel(updated);
+          setTimeout(() => {
+            window.NityaBloomState.navigate('nityabloom_custom_my_quotations', '../nityabloom_custom_my_quotations/code.html');
+          }, 600);
+        }, 450);
+      });
+
+      const quotes = window.NityaBloomState.getQuotes();
+      const initial = window.location.search.indexOf('state=pending') !== -1
+        ? (quotes.find((x) => x.status === 'Pending') || quotes[0])
+        : (quotes.find((x) => x.id === currentQuoteId) || quotes.find((x) => x.status === 'Quoted') || quotes[0]);
+      renderQuote(initial);
     })();
   </script>
-
-
 
 </body></html>

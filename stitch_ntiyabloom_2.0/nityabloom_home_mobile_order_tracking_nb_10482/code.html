@@ -112,7 +112,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   <!-- Mobile Header -->
   <header class="bg-surface shadow-raised px-md py-sm flex items-center justify-between gap-sm sticky top-0 z-20">
     <div class="flex flex-wrap items-center gap-sm">
-      <a href="../home-mobile-shop/HomeMobileShop.html" aria-label="Back to shop" class="min-h-touch-min min-w-touch-min rounded-button shadow-raised-sm bg-surface text-on-surface inline-flex items-center justify-center focus-ring">
+      <a href="../nityabloom_home_mobile_shop/code.html" aria-label="Back to shop" class="min-h-touch-min min-w-touch-min rounded-button shadow-raised-sm bg-surface text-on-surface inline-flex items-center justify-center focus-ring">
         <i data-lucide="arrow-left" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
       </a>
       <img src="../../images/logo.svg" alt="NityaBloom" class="h-8 w-auto object-contain">
@@ -126,7 +126,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   <!-- Main Content -->
   <main class="flex-1 px-md py-md flex flex-col gap-md">
     <div class="flex items-center justify-between gap-sm">
-      <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface tabular-nums">NB-10482</h1>
+      <h1 id="mob-track-order-title" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface tabular-nums">NB-10482</h1>
       <span class="px-md py-xs rounded-pill bg-marigold-tint text-on-marigold-tint font-label text-label-sm whitespace-nowrap">Out for delivery</span>
     </div>
 
@@ -195,15 +195,15 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   <!-- Bottom Navigation Bar -->
   <div class="sticky bottom-0 z-20 bg-surface px-md pt-xs pb-sm shadow-floating rounded-t-card">
     <nav aria-label="Home mobile navigation" class="grid grid-cols-3 gap-xs">
-      <a href="../home-mobile-shop/HomeMobileShop.html" class="min-h-touch-min rounded-button bg-surface text-on-surface-variant flex flex-col items-center justify-center gap-xs py-xs focus-ring">
+      <a href="../nityabloom_home_mobile_shop/code.html" class="min-h-touch-min rounded-button bg-surface text-on-surface-variant flex flex-col items-center justify-center gap-xs py-xs focus-ring">
         <i data-lucide="store" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
         <span class="font-label text-label-sm">Shop</span>
       </a>
-      <a href="HomeMobileOrderTracking.html" aria-current="page" class="min-h-touch-min rounded-button shadow-pressed bg-surface-secondary text-on-surface flex flex-col items-center justify-center gap-xs py-xs focus-ring">
+      <a href="../nityabloom_home_mobile_order_tracking_nb_10482/code.html" aria-current="page" class="min-h-touch-min rounded-button shadow-pressed bg-surface-secondary text-on-surface flex flex-col items-center justify-center gap-xs py-xs focus-ring">
         <i data-lucide="package" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
         <span class="font-label text-label-sm">Orders</span>
       </a>
-      <a href="../home-mobile-cart/HomeMobileCart.html" class="min-h-touch-min rounded-button bg-surface text-on-surface-variant flex flex-col items-center justify-center gap-xs py-xs focus-ring">
+      <a href="../nityabloom_home_mobile_cart/code.html" class="min-h-touch-min rounded-button bg-surface text-on-surface-variant flex flex-col items-center justify-center gap-xs py-xs focus-ring">
         <i data-lucide="shopping-bag" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
         <span class="font-label text-label-sm">Cart</span>
       </a>
@@ -211,4 +211,22 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   </div>
 
 
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  if (!window.NityaBloomState) return;
+  var S = window.NityaBloomState;
+  var sel = S.getSelectedOrder ? S.getSelectedOrder() : '';
+  var orders = S.getOrders ? S.getOrders('home') : [];
+  var active = (sel && orders.find(function(o){ return o.id === sel; })) || orders[0];
+  var titleEl = document.getElementById('mob-track-order-title');
+  if (titleEl && active && active.id) {
+    titleEl.textContent = active.id;
+  }
+  if (active && active.rider && active.rider !== 'Unassigned') {
+    document.querySelectorAll('span.font-title.text-body-lg').forEach(function(el) {
+      if (el.textContent.indexOf('Manjunath') !== -1) el.textContent = active.rider;
+    });
+  }
+});
+</script>
 </body></html>

@@ -70,24 +70,6 @@ globalThis.tailwind.config = {
         'tabular-md': ['14px', { lineHeight: '20px', fontWeight: '700' }],
         'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '700' }],
       },
-      transitionDuration: {
-        'hover-lift': '150ms',
-        'press-in': '150ms',
-        'drawer-enter': '250ms',
-        'drawer-exit': '150ms',
-      },
-      transitionDelay: {
-        'hover-lift': '0ms',
-        'press-in': '0ms',
-        'drawer-enter': '0ms',
-        'drawer-exit': '0ms',
-      },
-      transitionTimingFunction: {
-        'hover-lift': 'ease',
-        'press-in': 'ease',
-        'drawer-enter': 'cubic-bezier(0.2, 0, 0, 1)',
-        'drawer-exit': 'cubic-bezier(0.3, 0, 1, 1)',
-      },
     },
   },
 };
@@ -97,12 +79,15 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   <link rel="stylesheet" href="../../shared/tactile-interactions.css">
   <script src="https://cdn.jsdelivr.net/npm/lucide@latest/dist/umd/lucide.min.js"></script>
   <script>document.addEventListener('DOMContentLoaded', () => lucide.createIcons());</script>
+  <script src="../../shared/nityabloom-state.js"></script>
   <style>
     .shadow-raised { box-shadow: 8px 8px 18px #CBC5BA, -8px -8px 18px #FFFFFF; }
     .shadow-raised-sm { box-shadow: 4px 4px 9px #CBC5BA, -4px -4px 9px #FFFFFF; }
     .shadow-pressed { box-shadow: inset 4px 4px 9px #CBC5BA, inset -4px -4px 9px #FFFFFF; }
+    .btn-primary-shadow { box-shadow: 6px 6px 14px #CBC5BA, -6px -6px 14px #FFFFFF; }
     .btn-tactile { transition: transform 150ms ease, box-shadow 150ms ease; }
     .btn-tactile:hover { transform: translateY(-1px); }
+    .btn-primary-tactile:active { transform: translateY(1px); box-shadow: inset 3px 3px 8px rgba(43, 38, 34, 0.35); }
     .focus-ring:focus-visible { outline: 2px solid #C74A17; outline-offset: 2px; }
     .tabular-nums { font-variant-numeric: tabular-nums; }
   </style>
@@ -114,7 +99,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     <!-- Home Portal Header -->
     <header class="bg-surface rounded-card shadow-raised px-lg py-md flex flex-wrap items-center justify-between gap-md">
       <div class="flex flex-wrap items-center gap-md">
-        <a href="../home-shop/HomeShop.html" class="focus-ring rounded-well inline-flex items-center shrink-0">
+        <a href="../nityabloom_home_shop/code.html" class="focus-ring rounded-well inline-flex items-center shrink-0">
           <img src="../../images/logo.svg" alt="NityaBloom" class="h-10 w-auto object-contain">
         </a>
         <span class="px-md py-xs rounded-pill bg-marigold-tint text-on-marigold-tint inline-flex items-center gap-xs shrink-0">
@@ -122,17 +107,17 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <span data-design-text-token="label-sm" class="font-label text-label-sm">Home</span>
         </span>
         <nav aria-label="Home portal" class="flex items-center gap-sm pl-sm">
-          <a href="../home-shop/HomeShop.html" class="min-h-touch-min px-md py-xs rounded-pill shadow-raised-sm bg-surface text-on-surface btn-tactile focus-ring inline-flex items-center">
+          <a href="../nityabloom_home_shop/code.html" class="min-h-touch-min px-md py-xs rounded-pill shadow-raised-sm bg-surface text-on-surface btn-tactile focus-ring inline-flex items-center">
             <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Shop</span>
           </a>
-          <a href="../home-orders/HomeOrders.html" class="min-h-touch-min px-md py-xs rounded-pill shadow-raised-sm bg-surface text-on-surface btn-tactile focus-ring inline-flex items-center">
+          <a href="../nityabloom_home_orders/code.html" class="min-h-touch-min px-md py-xs rounded-pill shadow-raised-sm bg-surface text-on-surface btn-tactile focus-ring inline-flex items-center">
             <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Orders</span>
           </a>
         </nav>
       </div>
 
       <div class="flex items-center gap-md">
-        <a href="../home-shop/HomeShop.html" class="min-h-touch-min px-md py-sm bg-surface text-on-surface rounded-button shadow-raised-sm btn-tactile focus-ring inline-flex items-center gap-xs">
+        <a href="../nityabloom_home_shop/code.html" class="min-h-touch-min px-md py-sm bg-surface text-on-surface rounded-button shadow-raised-sm btn-tactile focus-ring inline-flex items-center gap-xs">
           <i data-lucide="arrow-left" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
           <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Back to shop</span>
         </a>
@@ -143,14 +128,15 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       <h1 data-design-text-token="display-lg" class="font-display text-display-lg-mobile md:text-display-lg text-on-surface">Account</h1>
 
       <!-- Phone Number Card -->
-      <section aria-labelledby="phone-heading" class="bg-surface rounded-card shadow-raised p-lg flex items-center justify-between gap-md">
+      <section aria-labelledby="phone-heading" data-portal-vibe="marigold" class="section-tactile card-wake bg-surface rounded-card shadow-raised p-lg flex flex-wrap items-center justify-between gap-md">
         <div class="flex items-center gap-md">
           <span class="w-12 h-12 rounded-well shadow-pressed bg-surface-secondary inline-flex items-center justify-center text-on-surface shrink-0">
             <i data-lucide="phone" class="w-5 h-5" stroke-width="2" aria-hidden="true"></i>
           </span>
           <div>
             <h2 id="phone-heading" data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">WhatsApp mobile number</h2>
-            <p data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface tabular-nums">+91 98450 12345</p>
+            <p id="acc-phone" data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface tabular-nums">+91 98450 12345</p>
+            <p id="acc-name-sub" class="font-body text-body-md text-on-surface-variant">Kavitha Subramanian</p>
           </div>
         </div>
         <span data-design-text-token="label-sm" class="inline-flex items-center gap-xs px-md py-xs rounded-pill bg-success text-on-success font-label text-label-sm">
@@ -160,34 +146,34 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       </section>
 
       <!-- Saved Addresses Card -->
-      <section aria-labelledby="saved-addr-heading" class="bg-surface rounded-card shadow-raised p-lg flex flex-col gap-lg">
+      <section aria-labelledby="saved-addr-heading" data-portal-vibe="marigold" class="section-tactile bg-surface rounded-card shadow-raised p-lg flex flex-col gap-lg">
         <div class="flex items-center justify-between gap-sm">
           <h2 id="saved-addr-heading" data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Saved addresses</h2>
-          <button type="button" class="min-h-touch-min px-md py-xs bg-surface text-on-surface rounded-button shadow-raised-sm btn-tactile focus-ring inline-flex items-center gap-xs cursor-pointer">
+          <button id="acc-toggle-addr" type="button" data-nb-local="true" class="min-h-touch-min px-md py-xs bg-surface text-on-surface rounded-button shadow-raised-sm btn-tactile focus-ring inline-flex items-center gap-xs cursor-pointer">
             <i data-lucide="plus" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
             <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Add address</span>
           </button>
         </div>
 
-        <div class="flex flex-col gap-md">
-          <div class="bg-surface-secondary rounded-well shadow-pressed p-md flex flex-col gap-xs">
-            <span data-design-text-token="label-sm" class="self-start px-sm py-xs rounded-pill bg-marigold-tint text-on-marigold-tint font-label text-label-sm">Home</span>
-            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Kavitha Subramanian</p>
-            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">12th Main, HAL 2nd Stage, Indiranagar, Bengaluru 560038</p>
+        <form id="acc-addr-form" data-nb-local="true" class="hidden bg-surface-secondary rounded-well shadow-pressed p-md flex flex-col gap-md">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-md">
+            <input id="acc-new-label" type="text" placeholder="Label (e.g. Home, Parents)" required class="min-h-touch-min px-md py-xs bg-surface rounded-well shadow-pressed border-0 focus:ring-0 focus-ring font-body text-body-md">
+            <input id="acc-new-name" type="text" placeholder="Recipient name" required class="min-h-touch-min px-md py-xs bg-surface rounded-well shadow-pressed border-0 focus:ring-0 focus-ring font-body text-body-md">
           </div>
+          <input id="acc-new-address" type="text" placeholder="Full street address &amp; Bengaluru pincode" required class="min-h-touch-min px-md py-xs bg-surface rounded-well shadow-pressed border-0 focus:ring-0 focus-ring font-body text-body-md">
+          <div class="flex items-center justify-end gap-sm">
+            <button id="acc-cancel-addr" type="button" data-nb-local="true" class="min-h-touch-min px-md py-xs bg-surface text-on-surface rounded-button shadow-raised-sm btn-tactile focus-ring font-tabular text-tabular-md cursor-pointer">Cancel</button>
+            <button type="submit" data-nb-local="true" class="min-h-touch-min px-lg py-xs bg-primary text-on-primary rounded-button btn-primary-shadow btn-tactile btn-primary-tactile focus-ring font-tabular text-tabular-md cursor-pointer">Save address</button>
+          </div>
+        </form>
 
-          <div class="bg-surface-secondary rounded-well shadow-pressed p-md flex flex-col gap-xs">
-            <span data-design-text-token="label-sm" class="self-start px-sm py-xs rounded-pill bg-surface text-on-surface-variant font-label text-label-sm">Parents</span>
-            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Subramanian R.</p>
-            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">4th Block, Jayanagar, Bengaluru 560011</p>
-          </div>
-        </div>
+        <div id="acc-addr-list" class="flex flex-col gap-md"></div>
       </section>
 
       <!-- Order Type Switch Note & Log Out -->
-      <section aria-label="Session" class="bg-surface rounded-card shadow-raised p-lg flex flex-wrap items-center justify-between gap-md">
+      <section aria-label="Session" class="section-tactile bg-surface rounded-card shadow-raised p-lg flex flex-wrap items-center justify-between gap-md">
         <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">To switch order type, log out and log in again</p>
-        <a href="../login/Login.html" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="min-h-touch-min px-xl py-sm bg-surface text-on-surface rounded-button shadow-raised-sm btn-tactile focus-ring inline-flex items-center gap-sm">
+        <a href="../nityabloom_login/code.html" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="min-h-touch-min px-xl py-sm bg-surface text-on-surface rounded-button shadow-raised-sm btn-tactile focus-ring inline-flex items-center gap-sm">
           <i data-lucide="log-out" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
           <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Log out</span>
         </a>
@@ -196,6 +182,60 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
   </div>
 
+  <script>
+    (function () {
+      const user = window.NityaBloomState.getUser();
+      const zone = window.NityaBloomState.getZone();
+      if (user) {
+        if (user.phone && user.phone.length === 10) {
+          document.getElementById('acc-phone').textContent = '+91 ' + user.phone.slice(0, 5) + ' ' + user.phone.slice(5);
+        }
+        if (user.name) {
+          document.getElementById('acc-name-sub').textContent = user.name;
+        }
+      }
 
+      const listEl = document.getElementById('acc-addr-list');
+      const formEl = document.getElementById('acc-addr-form');
+      const toggleBtn = document.getElementById('acc-toggle-addr');
+      const cancelBtn = document.getElementById('acc-cancel-addr');
+
+      function renderAddresses() {
+        const list = window.NityaBloomState.getAddresses('home');
+        const zoneHtml = (zone && zone.address)
+          ? '<div class="bg-surface-secondary rounded-well shadow-pressed p-md flex flex-col gap-xs"><span class="self-start px-sm py-xs rounded-pill bg-marigold-tint text-on-marigold-tint font-label text-label-sm">Zone ' + zone.zoneId + ' (Active)</span><p class="font-body text-body-md text-on-surface">' + ((user && user.name) || 'Active Delivery') + '</p><p class="font-body text-body-md text-on-surface-variant">' + zone.address + '</p></div>'
+          : '';
+        listEl.innerHTML = zoneHtml + list.map((a, idx) => `
+          <div class="bg-surface-secondary rounded-well shadow-pressed p-md flex flex-col gap-xs">
+            <span class="self-start px-sm py-xs rounded-pill ${idx === 0 ? 'bg-marigold-tint text-on-marigold-tint' : 'bg-surface text-on-surface-variant'} font-label text-label-sm">${a.label}</span>
+            <p class="font-body text-body-md text-on-surface">${a.name}</p>
+            <p class="font-body text-body-md text-on-surface-variant">${a.address}</p>
+          </div>
+        `).join('');
+      }
+
+      toggleBtn.addEventListener('click', () => {
+        formEl.classList.toggle('hidden');
+        if (!formEl.classList.contains('hidden')) {
+          document.getElementById('acc-new-label').focus();
+        }
+      });
+      cancelBtn.addEventListener('click', () => formEl.classList.add('hidden'));
+
+      formEl.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const label = document.getElementById('acc-new-label').value.trim() || 'Saved';
+        const name = document.getElementById('acc-new-name').value.trim() || ((user && user.name) || 'Home');
+        const address = document.getElementById('acc-new-address').value.trim();
+        if (!address) return;
+        window.NityaBloomState.addAddress('home', { label, name, address });
+        formEl.reset();
+        formEl.classList.add('hidden');
+        renderAddresses();
+      });
+
+      renderAddresses();
+    })();
+  </script>
 
 </body></html>

@@ -70,24 +70,6 @@ globalThis.tailwind.config = {
         'tabular-md': ['14px', { lineHeight: '20px', fontWeight: '700' }],
         'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '700' }],
       },
-      transitionDuration: {
-        'hover-lift': '150ms',
-        'press-in': '150ms',
-        'drawer-enter': '250ms',
-        'drawer-exit': '150ms',
-      },
-      transitionDelay: {
-        'hover-lift': '0ms',
-        'press-in': '0ms',
-        'drawer-enter': '0ms',
-        'drawer-exit': '0ms',
-      },
-      transitionTimingFunction: {
-        'hover-lift': 'ease',
-        'press-in': 'ease',
-        'drawer-enter': 'cubic-bezier(0.2, 0, 0, 1)',
-        'drawer-exit': 'cubic-bezier(0.3, 0, 1, 1)',
-      },
     },
   },
 };
@@ -97,6 +79,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   <link rel="stylesheet" href="../../shared/tactile-interactions.css">
   <script src="https://cdn.jsdelivr.net/npm/lucide@latest/dist/umd/lucide.min.js"></script>
   <script>document.addEventListener('DOMContentLoaded', () => lucide.createIcons());</script>
+  <script src="../../shared/nityabloom-state.js"></script>
   <style>
     .shadow-raised { box-shadow: 8px 8px 18px #CBC5BA, -8px -8px 18px #FFFFFF; }
     .shadow-raised-sm { box-shadow: 4px 4px 9px #CBC5BA, -4px -4px 9px #FFFFFF; }
@@ -115,7 +98,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     <!-- Home Portal Header -->
     <header class="bg-surface rounded-card shadow-raised px-lg py-md flex flex-wrap items-center justify-between gap-md">
       <div class="flex flex-wrap items-center gap-md">
-        <a href="../home-shop/HomeShop.html" class="focus-ring rounded-well inline-flex items-center shrink-0">
+        <a href="../nityabloom_home_shop/code.html" class="focus-ring rounded-well inline-flex items-center shrink-0">
           <img src="../../images/logo.svg" alt="NityaBloom" class="h-10 w-auto object-contain">
         </a>
         <span class="px-md py-xs rounded-pill bg-marigold-tint text-on-marigold-tint inline-flex items-center gap-xs shrink-0">
@@ -123,10 +106,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <span data-design-text-token="label-sm" class="font-label text-label-sm">Home</span>
         </span>
         <nav aria-label="Home portal" class="flex items-center gap-sm pl-sm">
-          <a href="../home-shop/HomeShop.html" class="min-h-touch-min px-md py-xs rounded-pill shadow-raised-sm bg-surface text-on-surface btn-tactile focus-ring inline-flex items-center">
+          <a href="../nityabloom_home_shop/code.html" class="min-h-touch-min px-md py-xs rounded-pill shadow-raised-sm bg-surface text-on-surface btn-tactile focus-ring inline-flex items-center">
             <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Shop</span>
           </a>
-          <a href="HomeOrders.html" aria-current="page" class="min-h-touch-min px-md py-xs rounded-pill shadow-pressed bg-marigold-tint text-on-marigold-tint focus-ring inline-flex items-center">
+          <a href="../nityabloom_home_orders/code.html" aria-current="page" class="min-h-touch-min px-md py-xs rounded-pill shadow-pressed bg-marigold-tint text-on-marigold-tint focus-ring inline-flex items-center">
             <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Orders</span>
           </a>
         </nav>
@@ -135,7 +118,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       <div class="flex flex-wrap items-center gap-md flex-1 justify-end">
         <label class="min-h-touch-min px-md bg-surface rounded-well shadow-pressed flex items-center gap-sm w-full sm:w-56 focus-within:outline focus-within:outline-2 focus-within:outline-primary focus-within:outline-offset-2">
           <i data-lucide="search" class="w-4 h-4 text-on-surface-variant shrink-0" stroke-width="2" aria-hidden="true"></i>
-          <input type="search" placeholder="Search orders" aria-label="Search orders" class="w-full bg-transparent text-on-surface placeholder:text-on-surface-variant border-0 focus:ring-0 p-0 font-body text-body-md">
+          <input id="orders-search" type="search" placeholder="Search orders" aria-label="Search orders" class="w-full bg-transparent text-on-surface placeholder:text-on-surface-variant border-0 focus:ring-0 p-0 font-body text-body-md">
         </label>
 
         <div class="min-h-touch-min px-md py-xs rounded-pill shadow-pressed bg-surface-secondary inline-flex items-center gap-xs shrink-0">
@@ -143,10 +126,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">Indiranagar, 560038</span>
         </div>
 
-        <a href="../home-cart-drawer/HomeCartDrawer.html" class="min-h-touch-min px-md py-xs rounded-button shadow-raised-sm bg-surface text-on-surface btn-tactile focus-ring inline-flex items-center gap-sm shrink-0">
+        <a id="header-cart-btn" href="../nityabloom_home_cart_drawer/code.html" class="min-h-touch-min px-md py-xs rounded-button shadow-raised-sm bg-surface text-on-surface btn-tactile focus-ring inline-flex items-center gap-sm shrink-0">
           <i data-lucide="shopping-basket" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
           <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Cart</span>
-          <span data-design-text-token="label-sm" class="px-sm py-xs rounded-pill bg-marigold-tint text-on-marigold-tint font-label text-label-sm tabular-nums">3</span>
+          <span id="header-cart-count" data-design-text-token="label-sm" class="px-sm py-xs rounded-pill bg-marigold-tint text-on-marigold-tint font-label text-label-sm tabular-nums">1</span>
         </a>
 
         <details class="relative">
@@ -156,15 +139,15 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <i data-lucide="chevron-down" class="w-4 h-4 text-on-surface-variant" stroke-width="2" aria-hidden="true"></i>
           </summary>
           <div class="absolute right-0 mt-sm w-48 bg-surface rounded-card shadow-floating p-sm flex flex-col gap-xs z-20">
-            <a href="HomeOrders.html" class="min-h-touch-min px-md py-xs rounded-well hover:bg-surface-secondary focus-ring flex items-center gap-sm">
+            <a href="../nityabloom_home_orders/code.html" class="min-h-touch-min px-md py-xs rounded-well hover:bg-surface-secondary focus-ring flex items-center gap-sm">
               <i data-lucide="package" class="w-4 h-4 text-on-surface-variant" stroke-width="2" aria-hidden="true"></i>
               <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Orders</span>
             </a>
-            <a href="../home-account/HomeAccount.html" class="min-h-touch-min px-md py-xs rounded-well hover:bg-surface-secondary focus-ring flex items-center gap-sm">
+            <a href="../nityabloom_home_account/code.html" class="min-h-touch-min px-md py-xs rounded-well hover:bg-surface-secondary focus-ring flex items-center gap-sm">
               <i data-lucide="map-pin" class="w-4 h-4 text-on-surface-variant" stroke-width="2" aria-hidden="true"></i>
               <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Saved addresses</span>
             </a>
-            <a href="../login/Login.html" class="min-h-touch-min px-md py-xs rounded-well hover:bg-surface-secondary focus-ring flex items-center gap-sm">
+            <a href="../nityabloom_login/code.html" class="min-h-touch-min px-md py-xs rounded-well hover:bg-surface-secondary focus-ring flex items-center gap-sm">
               <i data-lucide="log-out" class="w-4 h-4 text-on-surface-variant" stroke-width="2" aria-hidden="true"></i>
               <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Log out</span>
             </a>
@@ -178,99 +161,106 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <h1 data-design-text-token="display-lg" class="font-display text-display-lg-mobile md:text-display-lg text-on-surface">Home orders</h1>
         <!-- Status Filters -->
         <div class="flex flex-wrap items-center gap-sm" role="tablist" aria-label="Filter home orders">
-          <button type="button" data-filter="all" class="order-filter min-h-touch-min px-lg py-xs rounded-pill shadow-pressed bg-marigold-tint text-on-marigold-tint font-tabular text-tabular-md focus-ring cursor-pointer">All</button>
-          <button type="button" data-filter="active" class="order-filter min-h-touch-min px-lg py-xs rounded-pill shadow-raised-sm bg-surface text-on-surface font-tabular text-tabular-md btn-tactile focus-ring cursor-pointer">Active</button>
-          <button type="button" data-filter="delivered" class="order-filter min-h-touch-min px-lg py-xs rounded-pill shadow-raised-sm bg-surface text-on-surface font-tabular text-tabular-md btn-tactile focus-ring cursor-pointer">Delivered</button>
-          <button type="button" data-filter="cancelled" class="order-filter min-h-touch-min px-lg py-xs rounded-pill shadow-raised-sm bg-surface text-on-surface font-tabular text-tabular-md btn-tactile focus-ring cursor-pointer">Cancelled</button>
+          <button type="button" data-nb-local="true" data-filter="all" class="order-filter min-h-touch-min px-lg py-xs rounded-pill shadow-pressed bg-marigold-tint text-on-marigold-tint font-tabular text-tabular-md focus-ring cursor-pointer">All</button>
+          <button type="button" data-nb-local="true" data-filter="active" class="order-filter min-h-touch-min px-lg py-xs rounded-pill shadow-raised-sm bg-surface text-on-surface font-tabular text-tabular-md btn-tactile focus-ring cursor-pointer">Active</button>
+          <button type="button" data-nb-local="true" data-filter="delivered" class="order-filter min-h-touch-min px-lg py-xs rounded-pill shadow-raised-sm bg-surface text-on-surface font-tabular text-tabular-md btn-tactile focus-ring cursor-pointer">Delivered</button>
+          <button type="button" data-nb-local="true" data-filter="cancelled" class="order-filter min-h-touch-min px-lg py-xs rounded-pill shadow-raised-sm bg-surface text-on-surface font-tabular text-tabular-md btn-tactile focus-ring cursor-pointer">Cancelled</button>
         </div>
       </div>
 
       <!-- Orders List -->
-      <section aria-label="Home portal orders" class="flex flex-col gap-lg">
-        <a href="../home-order-tracking/HomeOrderTracking.html" data-status="active" class="order-item bg-surface rounded-card shadow-raised p-lg btn-tactile focus-ring flex flex-wrap items-center justify-between gap-md">
-          <div class="flex flex-col gap-xs">
-            <div class="flex items-center gap-sm">
-              <span data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface tabular-nums">NB-10482</span>
-              <span data-design-text-token="label-sm" class="px-md py-xs rounded-pill bg-marigold-tint text-on-marigold-tint font-label text-label-sm">Out for delivery</span>
-            </div>
-            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Today, 6:15 AM · 30-40 min Express · Jasmine string, Gendu Marigold, Nati Tomato</p>
-          </div>
-          <div class="flex items-center gap-md">
-            <span data-design-text-token="price-lg" class="font-price text-price-lg text-on-surface tabular-nums">₹842</span>
-            <i data-lucide="chevron-right" class="w-5 h-5 text-on-surface-variant" stroke-width="2" aria-hidden="true"></i>
-          </div>
-        </a>
-
-        <a href="../home-order-tracking/HomeOrderTracking.html" data-status="delivered" class="order-item bg-surface rounded-card shadow-raised p-lg btn-tactile focus-ring flex flex-wrap items-center justify-between gap-md">
-          <div class="flex flex-col gap-xs">
-            <div class="flex items-center gap-sm">
-              <span data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface tabular-nums">NB-10449</span>
-              <span data-design-text-token="label-sm" class="inline-flex items-center gap-xs px-md py-xs rounded-pill bg-success text-on-success font-label text-label-sm">
-                <i data-lucide="check" class="w-3.5 h-3.5" stroke-width="2" aria-hidden="true"></i>
-                Delivered
-              </span>
-            </div>
-            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">30 Nov 2026 · Within 1 hour · Yelakki Banana, Bhimseni Camphor</p>
-          </div>
-          <div class="flex items-center gap-md">
-            <span data-design-text-token="price-lg" class="font-price text-price-lg text-on-surface tabular-nums">₹233</span>
-            <i data-lucide="chevron-right" class="w-5 h-5 text-on-surface-variant" stroke-width="2" aria-hidden="true"></i>
-          </div>
-        </a>
-
-        <a href="../home-order-tracking/HomeOrderTracking.html" data-status="delivered" class="order-item bg-surface rounded-card shadow-raised p-lg btn-tactile focus-ring flex flex-wrap items-center justify-between gap-md">
-          <div class="flex flex-col gap-xs">
-            <div class="flex items-center gap-sm">
-              <span data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface tabular-nums">NB-10391</span>
-              <span data-design-text-token="label-sm" class="inline-flex items-center gap-xs px-md py-xs rounded-pill bg-success text-on-success font-label text-label-sm">
-                <i data-lucide="check" class="w-3.5 h-3.5" stroke-width="2" aria-hidden="true"></i>
-                Delivered
-              </span>
-            </div>
-            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">26 Nov 2026 · Evening · Gendu Marigold (500 g)</p>
-          </div>
-          <div class="flex items-center gap-md">
-            <span data-design-text-token="price-lg" class="font-price text-price-lg text-on-surface tabular-nums">₹65</span>
-            <i data-lucide="chevron-right" class="w-5 h-5 text-on-surface-variant" stroke-width="2" aria-hidden="true"></i>
-          </div>
-        </a>
-
-        <div data-status="cancelled" class="order-item bg-surface rounded-card shadow-raised p-lg flex flex-wrap items-center justify-between gap-md">
-          <div class="flex flex-col gap-xs">
-            <div class="flex items-center gap-sm">
-              <span data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface tabular-nums">NB-10355</span>
-              <span data-design-text-token="label-sm" class="px-md py-xs rounded-pill bg-error text-on-error font-label text-label-sm">Cancelled</span>
-            </div>
-            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">21 Nov 2026 · Night · Nati Tomato (1 kg)</p>
-          </div>
-          <div class="flex items-center gap-md">
-            <span data-design-text-token="price-lg" class="font-price text-price-lg text-on-surface-variant tabular-nums">₹42</span>
-          </div>
-        </div>
-      </section>
+      <section id="home-orders-list" aria-label="Home portal orders" class="flex flex-col gap-lg"></section>
     </main>
 
   </div>
 
   <script>
     (function () {
+      const listEl = document.getElementById('home-orders-list');
+      const searchEl = document.getElementById('orders-search');
       const filters = document.querySelectorAll('.order-filter');
-      const items = document.querySelectorAll('.order-item');
+      let activeStatus = 'all';
+
+      function badgeHTML(o) {
+        if (o.status === 'delivered') {
+          return '<span class="inline-flex items-center gap-xs px-md py-xs rounded-pill bg-success text-on-success font-label text-label-sm"><i data-lucide="check" class="w-3.5 h-3.5" stroke-width="2" aria-hidden="true"></i>' + o.badge + '</span>';
+        }
+        if (o.status === 'cancelled') {
+          return '<span class="px-md py-xs rounded-pill bg-error text-on-error font-label text-label-sm">' + o.badge + '</span>';
+        }
+        return '<span class="px-md py-xs rounded-pill bg-marigold-tint text-on-marigold-tint font-label text-label-sm">' + o.badge + '</span>';
+      }
+
+      function renderOrders() {
+        const orders = window.NityaBloomState.getOrders('home');
+        const q = (searchEl.value || '').trim().toLowerCase();
+        const filtered = orders.filter((o) => {
+          if (activeStatus !== 'all' && o.status !== activeStatus) return false;
+          if (q && o.id.toLowerCase().indexOf(q) === -1 && o.meta.toLowerCase().indexOf(q) === -1) return false;
+          return true;
+        });
+
+        if (filtered.length === 0) {
+          listEl.innerHTML = '<div class="bg-surface rounded-card shadow-pressed p-xl text-center font-body text-body-md text-on-surface-variant">No orders match your filter.</div>';
+          return;
+        }
+
+        listEl.innerHTML = filtered.map((o) => {
+          if (o.status === 'cancelled') {
+            return `
+              <div data-status="${o.status}" data-portal-vibe="marigold" class="order-item card-wake bg-surface rounded-card shadow-raised p-lg flex flex-wrap items-center justify-between gap-md">
+                <div class="flex flex-col gap-xs">
+                  <div class="flex items-center gap-sm">
+                    <span class="font-title text-title-lg text-on-surface tabular-nums">${o.id}</span>
+                    ${badgeHTML(o)}
+                  </div>
+                  <p class="font-body text-body-md text-on-surface-variant">${o.meta}</p>
+                </div>
+                <div class="flex items-center gap-md">
+                  <span class="font-price text-price-lg text-on-surface-variant tabular-nums">${window.NityaBloomState.formatINR(o.total)}</span>
+                </div>
+              </div>
+            `;
+          }
+          return `
+            <a href="../nityabloom_home_order_tracking_nb_10482/code.html" data-order-id="${o.id}" data-status="${o.status}" data-portal-vibe="marigold" class="order-item card-wake bg-surface rounded-card shadow-raised p-lg focus-ring flex flex-wrap items-center justify-between gap-md">
+              <div class="flex flex-col gap-xs">
+                <div class="flex items-center gap-sm">
+                  <span class="font-title text-title-lg text-on-surface tabular-nums">${o.id}</span>
+                  ${badgeHTML(o)}
+                </div>
+                <p class="font-body text-body-md text-on-surface-variant">${o.meta}</p>
+              </div>
+              <div class="flex items-center gap-md">
+                <span class="font-price text-price-lg text-on-surface tabular-nums">${window.NityaBloomState.formatINR(o.total)}</span>
+                <i data-lucide="chevron-right" class="w-5 h-5 text-on-surface-variant" stroke-width="2" aria-hidden="true"></i>
+              </div>
+            </a>
+          `;
+        }).join('');
+
+        listEl.querySelectorAll('a[data-order-id]').forEach((a) => {
+          a.addEventListener('click', () => {
+            window.NityaBloomState.setSelectedOrder(a.getAttribute('data-order-id'));
+          });
+        });
+        if (window.lucide) lucide.createIcons();
+      }
+
       filters.forEach((btn) => {
         btn.addEventListener('click', () => {
-          const f = btn.getAttribute('data-filter');
+          activeStatus = btn.getAttribute('data-filter');
           filters.forEach((b) => {
             b.className = 'order-filter min-h-touch-min px-lg py-xs rounded-pill shadow-raised-sm bg-surface text-on-surface font-tabular text-tabular-md btn-tactile focus-ring cursor-pointer';
           });
           btn.className = 'order-filter min-h-touch-min px-lg py-xs rounded-pill shadow-pressed bg-marigold-tint text-on-marigold-tint font-tabular text-tabular-md focus-ring cursor-pointer';
-          items.forEach((it) => {
-            it.classList.toggle('hidden', f !== 'all' && it.getAttribute('data-status') !== f);
-          });
+          renderOrders();
         });
       });
+
+      searchEl.addEventListener('input', renderOrders);
+      renderOrders();
     })();
   </script>
-
-
 
 </body></html>
