@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="en"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>NityaBloom Hotel &amp; Canteen — Weekly Orders</title>
+  <title>NityaBloom Hotel &amp; Canteen — Orders</title>
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
   <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
 globalThis.tailwind = globalThis.tailwind || {};
@@ -70,24 +70,6 @@ globalThis.tailwind.config = {
         'tabular-md': ['14px', { lineHeight: '20px', fontWeight: '700' }],
         'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '700' }],
       },
-      transitionDuration: {
-        'hover-lift': '150ms',
-        'press-in': '150ms',
-        'drawer-enter': '250ms',
-        'drawer-exit': '150ms',
-      },
-      transitionDelay: {
-        'hover-lift': '0ms',
-        'press-in': '0ms',
-        'drawer-enter': '0ms',
-        'drawer-exit': '0ms',
-      },
-      transitionTimingFunction: {
-        'hover-lift': 'ease',
-        'press-in': 'ease',
-        'drawer-enter': 'cubic-bezier(0.2, 0, 0, 1)',
-        'drawer-exit': 'cubic-bezier(0.3, 0, 1, 1)',
-      },
     },
   },
 };
@@ -97,6 +79,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   <link rel="stylesheet" href="../../shared/tactile-interactions.css">
   <script src="https://cdn.jsdelivr.net/npm/lucide@latest/dist/umd/lucide.min.js"></script>
   <script>document.addEventListener('DOMContentLoaded', () => lucide.createIcons());</script>
+  <script src="../../shared/nityabloom-state.js"></script>
   <style>
     .shadow-raised { box-shadow: 8px 8px 18px #CBC5BA, -8px -8px 18px #FFFFFF; }
     .shadow-raised-sm { box-shadow: 4px 4px 9px #CBC5BA, -4px -4px 9px #FFFFFF; }
@@ -115,7 +98,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     <!-- Hotel & Canteen Header -->
     <header class="bg-surface rounded-card shadow-raised px-lg py-md flex flex-wrap items-center justify-between gap-md">
       <div class="flex flex-wrap items-center gap-md">
-        <a href="../hotel-bulk-shop/HotelBulkShop.html" class="focus-ring rounded-well inline-flex items-center shrink-0">
+        <a href="../nityabloom_hotel_canteen_bulk_shop/code.html" class="focus-ring rounded-well inline-flex items-center shrink-0">
           <img src="../../images/logo.svg" alt="NityaBloom" class="h-10 w-auto object-contain">
         </a>
         <span class="px-md py-xs rounded-pill bg-leaf-tint text-on-leaf-tint inline-flex items-center gap-xs shrink-0">
@@ -123,13 +106,13 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <span data-design-text-token="label-sm" class="font-label text-label-sm">Hotel &amp; Canteen</span>
         </span>
         <nav aria-label="Hotel and Canteen portal" class="flex items-center gap-sm pl-sm">
-          <a href="../hotel-bulk-shop/HotelBulkShop.html" class="min-h-touch-min px-md py-xs rounded-pill shadow-raised-sm bg-surface text-on-surface btn-tactile focus-ring inline-flex items-center">
+          <a href="../nityabloom_hotel_canteen_bulk_shop/code.html" class="min-h-touch-min px-md py-xs rounded-pill shadow-raised-sm bg-surface text-on-surface btn-tactile focus-ring inline-flex items-center">
             <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Bulk shop</span>
           </a>
-          <a href="../hotel-repeat-order/HotelRepeatOrder.html" class="min-h-touch-min px-md py-xs rounded-pill shadow-raised-sm bg-surface text-on-surface btn-tactile focus-ring inline-flex items-center">
+          <a href="../nityabloom_hotel_canteen_repeat_order/code.html" class="min-h-touch-min px-md py-xs rounded-pill shadow-raised-sm bg-surface text-on-surface btn-tactile focus-ring inline-flex items-center">
             <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Repeat order</span>
           </a>
-          <a href="HotelOrders.html" aria-current="page" class="min-h-touch-min px-md py-xs rounded-pill shadow-pressed bg-leaf-tint text-on-leaf-tint focus-ring inline-flex items-center">
+          <a href="../nityabloom_hotel_canteen_orders/code.html" aria-current="page" class="min-h-touch-min px-md py-xs rounded-pill shadow-pressed bg-leaf-tint text-on-leaf-tint focus-ring inline-flex items-center">
             <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Orders</span>
           </a>
         </nav>
@@ -138,7 +121,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       <div class="flex flex-wrap items-center gap-md flex-1 justify-end">
         <label class="min-h-touch-min px-md bg-surface rounded-well shadow-pressed flex items-center gap-sm w-full sm:w-52 focus-within:outline focus-within:outline-2 focus-within:outline-primary focus-within:outline-offset-2">
           <i data-lucide="search" class="w-4 h-4 text-on-surface-variant shrink-0" stroke-width="2" aria-hidden="true"></i>
-          <input type="search" placeholder="Search bulk bags, crates" aria-label="Search bulk bags or crates" class="w-full bg-transparent text-on-surface placeholder:text-on-surface-variant border-0 focus:ring-0 p-0 font-body text-body-md">
+          <input id="hotel-orders-search" type="search" placeholder="Search bulk orders" aria-label="Search bulk orders" class="w-full bg-transparent text-on-surface placeholder:text-on-surface-variant border-0 focus:ring-0 p-0 font-body text-body-md">
         </label>
 
         <div class="min-h-touch-min px-md py-xs rounded-pill shadow-pressed bg-surface-secondary inline-flex items-center gap-xs shrink-0">
@@ -146,10 +129,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">Koramangala, 560034</span>
         </div>
 
-        <a href="../hotel-bulk-shop/HotelBulkShop.html" class="min-h-touch-min px-md py-xs rounded-button shadow-raised-sm bg-surface text-on-surface btn-tactile focus-ring inline-flex items-center gap-sm shrink-0">
+        <a id="header-cart-btn" href="../nityabloom_hotel_canteen_bulk_shop/code.html" class="min-h-touch-min px-md py-xs rounded-button shadow-raised-sm bg-surface text-on-surface btn-tactile focus-ring inline-flex items-center gap-sm shrink-0">
           <i data-lucide="shopping-basket" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
           <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Cart</span>
-          <span data-design-text-token="label-sm" class="px-sm py-xs rounded-pill bg-leaf-tint text-on-leaf-tint font-label text-label-sm tabular-nums">4</span>
+          <span id="header-cart-count" data-design-text-token="label-sm" class="px-sm py-xs rounded-pill bg-leaf-tint text-on-leaf-tint font-label text-label-sm tabular-nums">4</span>
         </a>
 
         <details class="relative">
@@ -159,7 +142,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <i data-lucide="chevron-down" class="w-4 h-4 text-on-surface-variant" stroke-width="2" aria-hidden="true"></i>
           </summary>
           <div class="absolute right-0 mt-sm w-48 bg-surface rounded-card shadow-floating p-sm flex flex-col gap-xs z-20">
-            <a href="HotelOrders.html" class="min-h-touch-min px-md py-xs rounded-well hover:bg-surface-secondary focus-ring flex items-center gap-sm">
+            <a href="../nityabloom_hotel_canteen_orders/code.html" class="min-h-touch-min px-md py-xs rounded-well hover:bg-surface-secondary focus-ring flex items-center gap-sm">
               <i data-lucide="package" class="w-4 h-4 text-on-surface-variant" stroke-width="2" aria-hidden="true"></i>
               <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Orders</span>
             </a>
@@ -167,7 +150,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               <i data-lucide="map-pin" class="w-4 h-4 text-on-surface-variant" stroke-width="2" aria-hidden="true"></i>
               <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Saved addresses</span>
             </a>
-            <a href="../login/Login.html" class="min-h-touch-min px-md py-xs rounded-well hover:bg-surface-secondary focus-ring flex items-center gap-sm">
+            <a href="../nityabloom_login/code.html" class="min-h-touch-min px-md py-xs rounded-well hover:bg-surface-secondary focus-ring flex items-center gap-sm">
               <i data-lucide="log-out" class="w-4 h-4 text-on-surface-variant" stroke-width="2" aria-hidden="true"></i>
               <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Log out</span>
             </a>
@@ -185,7 +168,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       </div>
 
       <!-- Weekly Orders Table -->
-      <section aria-label="Weekly orders" class="min-w-0 w-full bg-surface rounded-card shadow-raised p-md md:p-lg overflow-x-auto">
+      <section aria-label="Weekly orders" data-portal-vibe="leaf" class="section-tactile min-w-0 w-full bg-surface rounded-card shadow-raised p-md md:p-lg overflow-x-auto">
         <table class="w-full text-left border-collapse min-w-[640px]">
           <thead>
             <tr class="bg-surface-secondary shadow-pressed">
@@ -206,74 +189,79 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               </th>
             </tr>
           </thead>
-          <tbody>
-            <tr>
-              <td class="py-md px-md">
-                <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Mon, 30 Nov · Within 24 hours</span>
-              </td>
-              <td class="py-md px-md">
-                <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md text-on-surface tabular-nums">#NB-HC-4082</span>
-              </td>
-              <td class="py-md px-md">
-                <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">2 Onion bags, 1 Potato bag, 1 Tomato crate</span>
-              </td>
-              <td class="py-md px-md text-right">
-                <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md text-on-surface tabular-nums">₹2,900</span>
-              </td>
-              <td class="py-md px-md text-right">
-                <span data-design-text-token="label-sm" class="inline-flex items-center gap-xs px-md py-xs rounded-pill bg-success text-on-success font-label text-label-sm">
-                  <i data-lucide="check" class="w-3.5 h-3.5" stroke-width="2" aria-hidden="true"></i>
-                  Delivered
-                </span>
-              </td>
-            </tr>
-            <tr>
-              <td class="py-md px-md">
-                <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Wed, 2 Dec · Within 24 hours</span>
-              </td>
-              <td class="py-md px-md">
-                <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md text-on-surface tabular-nums">#NB-HC-4109</span>
-              </td>
-              <td class="py-md px-md">
-                <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">2 Banana crates, 1 Rice flower crate</span>
-              </td>
-              <td class="py-md px-md text-right">
-                <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md text-on-surface tabular-nums">₹2,900</span>
-              </td>
-              <td class="py-md px-md text-right">
-                <span data-design-text-token="label-sm" class="inline-flex items-center gap-xs px-md py-xs rounded-pill bg-leaf-tint text-on-leaf-tint font-label text-label-sm">
-                  <i data-lucide="truck" class="w-3.5 h-3.5" stroke-width="2" aria-hidden="true"></i>
-                  Scheduled
-                </span>
-              </td>
-            </tr>
-            <tr>
-              <td class="py-md px-md">
-                <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Fri, 4 Dec · Scheduled 3-day window</span>
-              </td>
-              <td class="py-md px-md">
-                <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md text-on-surface tabular-nums">#NB-HC-4134</span>
-              </td>
-              <td class="py-md px-md">
-                <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">3 Onion bags, 2 Tomato crates</span>
-              </td>
-              <td class="py-md px-md text-right">
-                <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md text-on-surface tabular-nums">₹3,730</span>
-              </td>
-              <td class="py-md px-md text-right">
-                <span data-design-text-token="label-sm" class="inline-flex items-center gap-xs px-md py-xs rounded-pill bg-warning text-on-warning font-label text-label-sm">
-                  <i data-lucide="clock" class="w-3.5 h-3.5" stroke-width="2" aria-hidden="true"></i>
-                  Awaiting confirmation
-                </span>
-              </td>
-            </tr>
-          </tbody>
+          <tbody id="hotel-orders-tbody"></tbody>
         </table>
+      </section>
+
+      <!-- Selected Order Preview Banner -->
+      <section id="hotel-order-preview" class="hidden bg-surface rounded-card shadow-raised p-lg flex flex-wrap items-center justify-between gap-md">
+        <div class="flex flex-col gap-xs">
+          <span id="hop-id" class="font-title text-title-lg text-on-surface tabular-nums"></span>
+          <span id="hop-summary" class="font-body text-body-md text-on-surface-variant"></span>
+        </div>
+        <button id="hop-repeat-btn" type="button" data-nb-local="true" class="min-h-touch-min px-lg py-sm bg-primary text-on-primary rounded-button btn-primary-shadow btn-tactile focus-ring font-tabular text-tabular-md cursor-pointer">Open in Repeat Order</button>
       </section>
     </main>
 
   </div>
 
+  <script>
+    (function () {
+      const tbody = document.getElementById('hotel-orders-tbody');
+      const searchEl = document.getElementById('hotel-orders-search');
+      const previewEl = document.getElementById('hotel-order-preview');
 
+      function badgeHTML(status) {
+        if (status === 'Delivered') {
+          return '<span class="inline-flex items-center gap-xs px-md py-xs rounded-pill bg-success text-on-success font-label text-label-sm"><i data-lucide="check" class="w-3.5 h-3.5" stroke-width="2" aria-hidden="true"></i>Delivered</span>';
+        }
+        if (status === 'Scheduled') {
+          return '<span class="inline-flex items-center gap-xs px-md py-xs rounded-pill bg-leaf-tint text-on-leaf-tint font-label text-label-sm"><i data-lucide="truck" class="w-3.5 h-3.5" stroke-width="2" aria-hidden="true"></i>Scheduled</span>';
+        }
+        return '<span class="inline-flex items-center gap-xs px-md py-xs rounded-pill bg-warning text-on-warning font-label text-label-sm"><i data-lucide="clock" class="w-3.5 h-3.5" stroke-width="2" aria-hidden="true"></i>' + status + '</span>';
+      }
+
+      function renderRows() {
+        const orders = window.NityaBloomState.getOrders('hotel');
+        const q = (searchEl.value || '').trim().toLowerCase();
+        const filtered = orders.filter((o) => !q || o.id.toLowerCase().indexOf(q) !== -1 || o.summary.toLowerCase().indexOf(q) !== -1 || o.window.toLowerCase().indexOf(q) !== -1);
+
+        if (filtered.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="5" class="py-lg text-center font-body text-body-md text-on-surface-variant">No dispatch orders match your search.</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = filtered.map((o) => `
+          <tr tabindex="0" data-order-id="${o.id}" class="hotel-order-row hover:bg-surface-secondary/70 cursor-pointer focus-ring">
+            <td class="py-md px-md"><span class="font-body text-body-md text-on-surface">${o.window}</span></td>
+            <td class="py-md px-md"><span class="font-tabular text-tabular-md text-on-surface tabular-nums">${o.id}</span></td>
+            <td class="py-md px-md"><span class="font-body text-body-md text-on-surface-variant">${o.summary}</span></td>
+            <td class="py-md px-md text-right"><span class="font-tabular text-tabular-md text-on-surface tabular-nums">${window.NityaBloomState.formatINR(o.total)}</span></td>
+            <td class="py-md px-md text-right">${badgeHTML(o.status)}</td>
+          </tr>
+        `).join('');
+
+        if (window.lucide) lucide.createIcons();
+      }
+
+      tbody.addEventListener('click', (e) => {
+        const row = e.target.closest('.hotel-order-row');
+        if (!row) return;
+        const oid = row.getAttribute('data-order-id');
+        const o = window.NityaBloomState.getOrders('hotel').find((x) => x.id === oid);
+        if (!o) return;
+        document.getElementById('hop-id').textContent = o.id + ' · ' + window.NityaBloomState.formatINR(o.total);
+        document.getElementById('hop-summary').textContent = o.window + ' — ' + o.summary;
+        previewEl.classList.remove('hidden');
+      });
+
+      document.getElementById('hop-repeat-btn').addEventListener('click', () => {
+        window.NityaBloomState.navigate('nityabloom_hotel_canteen_repeat_order', '../nityabloom_hotel_canteen_repeat_order/code.html');
+      });
+
+      searchEl.addEventListener('input', renderRows);
+      renderRows();
+    })();
+  </script>
 
 </body></html>

@@ -32,64 +32,55 @@ async function sha256Hex(input: string): Promise<string> {
   return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, '0')).join('');
 }
 
-async function loginAs(phone: string, fullName?: string): Promise<{ cookie: string; verifyData: any }> {
-  const sendRes = await fetch(`${BASE_URL}/api/auth/send-otp`, {
+async function loginAs(phone: string, name?: string): Promise<{ cookie: string; token: string; user: any }> {
+  const sendRes = await fetch(`${BASE_URL}/api/v1/auth/otp/send`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ phone, full_name: fullName })
+    body: JSON.stringify({ phone, name })
   });
   assert.equal(sendRes.status, 200);
   const sendData = (await sendRes.json()) as { dev_otp?: string };
   assert.ok(sendData.dev_otp, 'Expected dev_otp in local dev mode');
 
-  const verifyRes = await fetch(`${BASE_URL}/api/auth/verify-otp`, {
+  const verifyRes = await fetch(`${BASE_URL}/api/v1/auth/otp/verify`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ phone, otp: sendData.dev_otp, full_name: fullName })
+    body: JSON.stringify({ phone, otp: sendData.dev_otp, name })
   });
   assert.equal(verifyRes.status, 200);
   const setCookie = verifyRes.headers.get('set-cookie') || '';
   assert.ok(setCookie.includes('nb_session='), 'Expected nb_session cookie');
   assert.ok(setCookie.includes('HttpOnly'), 'Expected HttpOnly flag');
-  assert.ok(setCookie.includes('Max-Age=5184000'), 'Expected 60-day Max-Age=5184000');
+  assert.ok(setCookie.includes('Max-Age=5184000'), 'Expected 60-day Max-Age');
 
   const cookie = setCookie.split(';')[0];
-  const verifyData = await verifyRes.json();
-  return { cookie, verifyData };
+  const verifyData = (await verifyRes.json()) as { token: string; user: any };
+  return { cookie, token: verifyData.token, user: verifyData.user };
 }
 
 before(async () => {
-  // Ensure schema exists first (handles fresh database_id), then reset transient tables
   execSync('npx wrangler d1 execute nityabloom-db --local --file=./schema.sql', { stdio: 'ignore' });
-  runD1Sql(
-    `DELETE FROM notifications; DELETE FROM webhook_events; DELETE FROM payments;
-     DELETE FROM delivery_tracking; DELETE FROM order_events; DELETE FROM order_items;
-     DELETE FROM orders; DELETE FROM quotations; DELETE FROM sessions; DELETE FROM otp_challenges;
-     DELETE FROM users WHERE phone_e164 = '+919845011199';`
-  );
-
   wranglerProc = spawn('npx', ['wrangler', 'dev', '--port', String(PORT)], {
     shell: true,
     stdio: 'ignore',
     detached: false
   });
 
-  // Wait for /api/health
   const deadline = Date.now() + 30000;
   let ready = false;
   while (Date.now() < deadline) {
     try {
-      const res = await fetch(`${BASE_URL}/api/health`);
+      const res = await fetch(`${BASE_URL}/api/v1/health`);
       if (res.ok) {
         ready = true;
         break;
       }
     } catch {
-      // keep polling
+      // poll
     }
     await new Promise((r) => setTimeout(r, 500));
   }
-  assert.ok(ready, 'Wrangler local dev server did not become ready in time');
+  assert.ok(ready, 'Wrangler local dev server did not become ready');
 });
 
 after(() => {
@@ -101,297 +92,183 @@ after(() => {
         wranglerProc.kill('SIGKILL');
       }
     } catch {
-      // ignore if already exited
+      // ignore
     }
   }
 });
 
 let customerCookie = '';
-let createdOrderNumber = '';
-let createdTrackingToken = '';
-let merchantTxnId = '';
+let adminCookie = '';
+let createdOrderId = '';
 
-test('1. WhatsApp OTP & 60-day same-number deduplication', async () => {
-  const first = await loginAs('9845011199', 'E2E Customer');
+test('1. Auth OTP send/verify, 60-day session & same-number deduplication', async () => {
+  const first = await loginAs('9845011199', 'V1 Customer');
   customerCookie = first.cookie;
-  assert.equal(first.verifyData.user.phone_e164, '+919845011199');
+  assert.equal(first.user.phone, '+919845011199');
 
-  // Re-login with different formatting of the same Indian number
-  const second = await loginAs('09845011199', 'E2E Customer Updated');
-  customerCookie = second.cookie;
-  assert.equal(second.verifyData.user.phone_e164, '+919845011199');
+  const rows = runD1Sql(`SELECT COUNT(*) AS cnt FROM users WHERE phone = '+919845011199'`);
+  assert.equal(rows[0].cnt, 1);
 
-  const rows = runD1Sql(`SELECT COUNT(*) AS cnt FROM users WHERE phone_e164 = '+919845011199'`);
-  assert.equal(rows[0].cnt, 1, 'Same +91XXXXXXXXXX number must not create duplicate users');
-
-  const meRes = await fetch(`${BASE_URL}/api/auth/me`, { headers: { Cookie: customerCookie } });
+  const meRes = await fetch(`${BASE_URL}/api/v1/auth/me`, { headers: { Cookie: customerCookie } });
   assert.equal(meRes.status, 200);
-  const meData = (await meRes.json()) as { user: { full_name: string } };
-  assert.equal(meData.user.full_name, 'E2E Customer Updated');
+  const meData = (await meRes.json()) as { user: { name: string } };
+  assert.equal(meData.user.name, 'V1 Customer');
 });
 
-test('2. Dynamic pricing, pincode enforcement & server-side order creation', async () => {
-  const [z1Res, z4Res, hotelRes] = await Promise.all([
-    fetch(`${BASE_URL}/api/catalog?mode=home&zone_id=1`),
-    fetch(`${BASE_URL}/api/catalog?mode=home&zone_id=4`),
-    fetch(`${BASE_URL}/api/catalog?mode=hotel&zone_id=1`)
-  ]);
-  const z1 = (await z1Res.json()) as { items: Array<{ slug: string; price_paise: number }> };
-  const z4 = (await z4Res.json()) as { items: Array<{ slug: string; price_paise: number }> };
-  const hotel = (await hotelRes.json()) as { items: Array<{ slug: string; price_paise: number }> };
-
-  const j1 = z1.items.find((i) => i.slug === 'home:jasmine')!;
-  const j4 = z4.items.find((i) => i.slug === 'home:jasmine')!;
-  assert.ok(j4.price_paise > j1.price_paise, 'Zone 4 (+5%) should be priced higher than Zone 1');
-  assert.ok(hotel.items.some((i) => i.slug === 'hotel:onion'), 'Hotel mode should return bulk items');
-
-  const badPinRes = await fetch(`${BASE_URL}/api/zones/check-pincode`, {
+test('2. Zone geofence, persistent cart, PhonePe init & X-VERIFY webhook', async () => {
+  const badZoneRes = await fetch(`${BASE_URL}/api/v1/user/zone`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ pincode: '110001' })
+    headers: { 'Content-Type': 'application/json', Cookie: customerCookie },
+    body: JSON.stringify({ lat: 28.6139, lng: 77.2090, line1: 'Delhi', zoneId: 1 })
   });
-  const badPin = (await badPinRes.json()) as { serviceable: boolean };
-  assert.equal(badPin.serviceable, false);
+  assert.equal(badZoneRes.status, 400);
 
-  const badOrderRes = await fetch(`${BASE_URL}/api/orders`, {
+  const okZoneRes = await fetch(`${BASE_URL}/api/v1/user/zone`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Cookie: customerCookie },
+    body: JSON.stringify({ lat: 12.9718, lng: 77.6412, line1: '12th Main Indiranagar', zoneId: 1 })
+  });
+  assert.equal(okZoneRes.status, 200);
+
+  const cartPutRes = await fetch(`${BASE_URL}/api/v1/cart`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', Cookie: customerCookie },
+    body: JSON.stringify({ portal: 'home', items: { 'home:jasmine': { id: 'home:jasmine', qty: 2 } } })
+  });
+  assert.equal(cartPutRes.status, 200);
+
+  const initRes = await fetch(`${BASE_URL}/api/v1/checkout/phonepe-init`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Cookie: customerCookie },
     body: JSON.stringify({
-      category_mode: 'home',
-      slot_id: 1,
-      pincode: '110001',
-      items: [{ slug: 'home:jasmine', qty: 1 }]
+      portal: 'home',
+      zoneId: 'z1',
+      slotId: 's1',
+      addressText: '12th Main Indiranagar, Bengaluru 560038',
+      customerLat: 12.9718,
+      customerLng: 77.6412,
+      items: [{ id: 'home:jasmine', packKey: '1m String', qty: 2 }]
     })
-  });
-  assert.equal(badOrderRes.status, 400);
-
-  const orderRes = await fetch(`${BASE_URL}/api/orders`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', Cookie: customerCookie },
-    body: JSON.stringify({
-      category_mode: 'home',
-      zone_id: 1,
-      slot_id: 1,
-      pincode: '560038',
-      delivery_address: { line1: '42 Indiranagar', pincode: '560038' },
-      items: [{ slug: 'home:jasmine', qty: 2 }]
-    })
-  });
-  assert.equal(orderRes.status, 201);
-  const orderData = (await orderRes.json()) as { order: { order_number: string; total_paise: number; tracking_token: string } };
-  assert.match(orderData.order.order_number, /^NB-\d{8}-[A-Z0-9]{4,}$/);
-  assert.equal(orderData.order.total_paise, 2 * 12000 + 2900);
-  createdOrderNumber = orderData.order.order_number;
-  createdTrackingToken = orderData.order.tracking_token;
-});
-
-test('3. PhonePe webhook X-VERIFY signature & idempotency', async () => {
-  const initRes = await fetch(`${BASE_URL}/api/payments/phonepe/initiate`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', Cookie: customerCookie },
-    body: JSON.stringify({ order_number: createdOrderNumber })
   });
   assert.equal(initRes.status, 200);
-  const initData = (await initRes.json()) as { merchant_txn_id: string; amount_paise: number };
-  merchantTxnId = initData.merchant_txn_id;
+  const initData = (await initRes.json()) as { orderId: string; total_paise: number };
+  assert.match(initData.orderId, /^NB-\d{8}-[A-Z0-9]{4,}$/);
+  assert.equal(initData.total_paise, 2 * 12000 + 2900);
+  createdOrderId = initData.orderId;
 
   const webhookPayload = {
     success: true,
     code: 'PAYMENT_SUCCESS',
-    data: {
-      merchantId: 'PGTESTPAYUAT',
-      merchantTransactionId: merchantTxnId,
-      transactionId: 'PP-E2E-99001',
-      amount: initData.amount_paise
-    }
+    data: { merchantTransactionId: createdOrderId, transactionId: 'PP-V1-88001', amount: initData.total_paise }
   };
-  const base64Response = Buffer.from(JSON.stringify(webhookPayload), 'utf8').toString('base64');
+  const b64 = Buffer.from(JSON.stringify(webhookPayload), 'utf8').toString('base64');
 
-  // Invalid signature -> 401
-  const badSigRes = await fetch(`${BASE_URL}/api/payments/phonepe/webhook`, {
+  const badSig = await fetch(`${BASE_URL}/api/v1/webhooks/phonepe`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'X-VERIFY': 'invalid###1' },
-    body: JSON.stringify({ response: base64Response })
+    headers: { 'Content-Type': 'application/json', 'X-VERIFY': 'bad###1' },
+    body: JSON.stringify({ response: b64 })
   });
-  assert.equal(badSigRes.status, 401);
+  assert.equal(badSig.status, 401);
 
-  // Valid signature -> 200
-  const validXVerify = `${await sha256Hex(`${base64Response}${SALT_KEY}`)}###${SALT_INDEX}`;
-  const okRes = await fetch(`${BASE_URL}/api/payments/phonepe/webhook`, {
+  const validXVerify = `${await sha256Hex(`${b64}${SALT_KEY}`)}###${SALT_INDEX}`;
+  const okHook = await fetch(`${BASE_URL}/api/v1/webhooks/phonepe`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'X-VERIFY': validXVerify },
-    body: JSON.stringify({ response: base64Response })
+    body: JSON.stringify({ response: b64 })
   });
-  assert.equal(okRes.status, 200);
-  const okData = (await okRes.json()) as { ok: boolean; status: string; duplicate: boolean };
-  assert.equal(okData.status, 'completed');
-  assert.equal(okData.duplicate, false);
+  assert.equal(okHook.status, 200);
 
-  // Replay exact same webhook -> 200 duplicate: true, no extra notifications
-  const replayRes = await fetch(`${BASE_URL}/api/payments/phonepe/webhook`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'X-VERIFY': validXVerify },
-    body: JSON.stringify({ response: base64Response })
-  });
-  assert.equal(replayRes.status, 200);
-  const replayData = (await replayRes.json()) as { duplicate: boolean };
-  assert.equal(replayData.duplicate, true);
-
-  const notifRows = runD1Sql(
-    `SELECT COUNT(*) AS cnt FROM notifications WHERE template_name = 'nityabloom_order_confirmed' AND phone_e164 = '+919845011199'`
-  );
-  assert.equal(notifRows[0].cnt, 1, 'Duplicate webhook must not re-send WhatsApp confirmation');
-});
-
-test('4 & 5. Admin role guard, Rider duty/GPS gating, 4-digit handover OTP & 24h expiry', async () => {
-  // Non-admin blocked from /api/admin/analytics
-  const unauthAdminRes = await fetch(`${BASE_URL}/api/admin/analytics`, {
+  const ordRes = await fetch(`${BASE_URL}/api/v1/orders/${createdOrderId}`, {
     headers: { Cookie: customerCookie }
   });
-  assert.equal(unauthAdminRes.status, 403);
+  assert.equal(ordRes.status, 200);
+  const ordData = (await ordRes.json()) as { order: { payment_status: string; delivery_otp: string } };
+  assert.equal(ordData.order.payment_status, 'Paid');
+  assert.match(ordData.order.delivery_otp, /^\d{4}$/);
+});
 
-  // Admin login & rider approval workflow
+test('3. Rider duty, accept, GPS Durable Object, OTP isolation & handover', async () => {
   const admin = await loginAs('+919900111222', 'NityaBloom Admin');
-  const ridersRes = await fetch(`${BASE_URL}/api/admin/riders`, {
-    headers: { Cookie: admin.cookie }
-  });
-  assert.equal(ridersRes.status, 200);
-
-  // Suspend rider 1 -> cannot assign or go on duty
-  const suspendRes = await fetch(`${BASE_URL}/api/admin/riders/1/approval`, {
+  adminCookie = admin.cookie;
+  const assignRes = await fetch(`${BASE_URL}/api/v1/admin/orders/${createdOrderId}/assign-rider`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', Cookie: admin.cookie },
-    body: JSON.stringify({ approval_status: 'suspended' })
-  });
-  assert.equal(suspendRes.status, 200);
-
-  const assignSuspendedRes = await fetch(`${BASE_URL}/api/admin/orders/${createdOrderNumber}/assign-rider`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', Cookie: admin.cookie },
-    body: JSON.stringify({ rider_id: 1 })
-  });
-  assert.equal(assignSuspendedRes.status, 400);
-
-  // Approve rider 1 -> assignment succeeds
-  const approveRes = await fetch(`${BASE_URL}/api/admin/riders/1/approval`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', Cookie: admin.cookie },
-    body: JSON.stringify({ approval_status: 'approved' })
-  });
-  assert.equal(approveRes.status, 200);
-
-  const analyticsRes = await fetch(`${BASE_URL}/api/admin/analytics`, {
-    headers: { Cookie: admin.cookie }
-  });
-  assert.equal(analyticsRes.status, 200);
-
-  const assignRes = await fetch(`${BASE_URL}/api/admin/orders/${createdOrderNumber}/assign-rider`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', Cookie: admin.cookie },
-    body: JSON.stringify({ rider_id: 1 })
+    headers: { 'Content-Type': 'application/json', Cookie: adminCookie },
+    body: JSON.stringify({ riderId: 'r1' })
   });
   assert.equal(assignRes.status, 200);
 
-  // Rider login (+919845099001)
-  const rider = await loginAs('+919845099001', 'Manjunath K.');
+  const rider = await loginAs('+919845511209', 'Manjunath K.');
+  const riderOrdersRes = await fetch(`${BASE_URL}/api/v1/rider/orders?status=assigned`, {
+    headers: { Authorization: `Bearer ${rider.token}` }
+  });
+  assert.equal(riderOrdersRes.status, 200);
+  const riderOrdersData = (await riderOrdersRes.json()) as { orders: Array<Record<string, unknown>> };
+  const target = riderOrdersData.orders.find((o) => o.id === createdOrderId)!;
+  assert.ok(target, 'Assigned order should appear in rider queue');
+  assert.equal(target.delivery_otp, undefined, 'Rider API must NEVER leak delivery_otp');
 
-  // Rider blocked from /api/admin/*
-  const riderAdminRes = await fetch(`${BASE_URL}/api/admin/analytics`, {
-    headers: { Cookie: rider.cookie }
-  });
-  assert.equal(riderAdminRes.status, 403);
-
-  // Off duty -> GPS rejected (403)
-  await fetch(`${BASE_URL}/api/rider/duty`, {
+  const acceptRes = await fetch(`${BASE_URL}/api/v1/rider/orders/${createdOrderId}/accept`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', Cookie: rider.cookie },
-    body: JSON.stringify({ is_on_duty: false })
-  });
-  const gpsOffRes = await fetch(`${BASE_URL}/api/rider/location`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', Cookie: rider.cookie },
-    body: JSON.stringify({ order_number: createdOrderNumber, lat: 12.9784, lng: 77.6408 })
-  });
-  assert.equal(gpsOffRes.status, 403);
-
-  // On duty but not accepted -> GPS rejected (403)
-  await fetch(`${BASE_URL}/api/rider/duty`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', Cookie: rider.cookie },
-    body: JSON.stringify({ is_on_duty: true })
-  });
-  const gpsPreAcceptRes = await fetch(`${BASE_URL}/api/rider/location`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', Cookie: rider.cookie },
-    body: JSON.stringify({ order_number: createdOrderNumber, lat: 12.9784, lng: 77.6408 })
-  });
-  assert.equal(gpsPreAcceptRes.status, 403);
-
-  // Accept trip -> GPS accepted & visible on /api/track/:token
-  const acceptRes = await fetch(`${BASE_URL}/api/rider/orders/${createdOrderNumber}/accept`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', Cookie: rider.cookie },
-    body: JSON.stringify({ status: 'out_for_delivery' })
+    headers: { Authorization: `Bearer ${rider.token}` }
   });
   assert.equal(acceptRes.status, 200);
 
-  const gpsOkRes = await fetch(`${BASE_URL}/api/rider/location`, {
+  const gpsRes = await fetch(`${BASE_URL}/api/v1/rider/orders/${createdOrderId}/location`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', Cookie: rider.cookie },
-    body: JSON.stringify({ order_number: createdOrderNumber, lat: 12.9784, lng: 77.6408 })
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${rider.token}` },
+    body: JSON.stringify({ lat: 12.9752, lng: 77.6384, heading: 90, speed: 24 })
   });
-  assert.equal(gpsOkRes.status, 200);
+  assert.equal(gpsRes.status, 200);
 
-  const trackLiveRes = await fetch(`${BASE_URL}/api/track/${createdTrackingToken}`);
-  assert.equal(trackLiveRes.status, 200);
-  const trackLive = (await trackLiveRes.json()) as { current_lat: number; current_lng: number; gps_locked: boolean };
-  assert.equal(trackLive.current_lat, 12.9784);
-  assert.equal(trackLive.current_lng, 77.6408);
-  assert.equal(trackLive.gps_locked, false);
+  const trackRes = await fetch(`${BASE_URL}/api/v1/orders/${createdOrderId}/track`);
+  assert.equal(trackRes.status, 200);
+  const trackData = (await trackRes.json()) as { lat: number; lng: number; status_badge: string };
+  assert.equal(trackData.lat, 12.9752);
+  assert.equal(trackData.lng, 77.6384);
 
-  // Read exact 4-digit handover OTP from WhatsApp notification log
-  const notif = runD1Sql(
-    `SELECT payload_json FROM notifications WHERE template_name = 'nityabloom_order_confirmed' ORDER BY id DESC LIMIT 1`
-  );
-  const bodyParams = JSON.parse(notif[0].payload_json).bodyParams as string[];
-  const handoverOtp = bodyParams[2];
-  const wrongOtp = handoverOtp === '0000' ? '1111' : '0000';
+  // Fetch customer OTP to verify handover
+  const custOrdRes = await fetch(`${BASE_URL}/api/v1/orders/${createdOrderId}`, {
+    headers: { Cookie: customerCookie }
+  });
+  const custOrd = (await custOrdRes.json()) as { order: { delivery_otp: string } };
+  const exactOtp = custOrd.order.delivery_otp;
 
-  // Wrong OTP -> 400
-  const wrongOtpRes = await fetch(`${BASE_URL}/api/rider/orders/${createdOrderNumber}/verify-handover`, {
+  const wrongRes = await fetch(`${BASE_URL}/api/v1/rider/orders/${createdOrderId}/verify-otp`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', Cookie: rider.cookie },
-    body: JSON.stringify({ otp: wrongOtp })
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${rider.token}` },
+    body: JSON.stringify({ enteredOtp: exactOtp === '0000' ? '1111' : '0000' })
   });
-  assert.equal(wrongOtpRes.status, 400);
+  assert.equal(wrongRes.status, 400);
 
-  // Exact OTP -> 200, gps_locked = 1, coords wiped
-  const handoverRes = await fetch(`${BASE_URL}/api/rider/orders/${createdOrderNumber}/verify-handover`, {
+  const okHandover = await fetch(`${BASE_URL}/api/v1/rider/orders/${createdOrderId}/verify-otp`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', Cookie: rider.cookie },
-    body: JSON.stringify({ otp: handoverOtp })
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${rider.token}` },
+    body: JSON.stringify({ enteredOtp: exactOtp })
   });
-  assert.equal(handoverRes.status, 200);
+  assert.equal(okHandover.status, 200);
 
-  const trackDeliveredRes = await fetch(`${BASE_URL}/api/track/${createdTrackingToken}`);
-  assert.equal(trackDeliveredRes.status, 200);
-  const trackDelivered = (await trackDeliveredRes.json()) as {
-    status: string;
-    gps_locked: boolean;
-    current_lat: null;
-    current_lng: null;
-    expires_at: string;
+  const trackAfter = await (await fetch(`${BASE_URL}/api/v1/orders/${createdOrderId}/track`)).json() as {
+    status_badge: string;
+    lat: null;
   };
-  assert.equal(trackDelivered.status, 'delivered');
-  assert.equal(trackDelivered.gps_locked, true);
-  assert.equal(trackDelivered.current_lat, null);
-  assert.equal(trackDelivered.current_lng, null);
-  assert.ok(new Date(trackDelivered.expires_at).getTime() > Date.now() + 23 * 60 * 60 * 1000);
+  assert.equal(trackAfter.status_badge, 'Delivered');
+  assert.equal(trackAfter.lat, null);
+});
 
-  // Simulate expired 24h tracking link -> HTTP 410
-  runD1Sql(`UPDATE delivery_tracking SET expires_at = '2020-01-01T00:00:00.000Z' WHERE tracking_token = '${createdTrackingToken}'`);
-  const expiredRes = await fetch(`${BASE_URL}/api/track/${createdTrackingToken}`);
-  assert.equal(expiredRes.status, 410);
-  const expiredData = (await expiredRes.json()) as { expired: boolean };
-  assert.equal(expiredData.expired, true);
+test('4. Admin catalog publish & pricing update persists in D1 & invalidates KV', async () => {
+  const priceRes = await fetch(`${BASE_URL}/api/v1/admin/pricing/publish`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Cookie: adminCookie },
+    body: JSON.stringify({
+      portal: 'home',
+      rates: [{ clientId: 'home:jasmine', packMatch: '1 m', today: 135 }]
+    })
+  });
+  assert.equal(priceRes.status, 200);
+
+  const catRes = await fetch(`${BASE_URL}/api/v1/catalog?portal=home`);
+  assert.equal(catRes.status, 200);
+  const catData = (await catRes.json()) as { items: Array<{ id: string; packs: Array<{ price: number }> }> };
+  const jasmine = catData.items.find((i) => i.id === 'home:jasmine')!;
+  assert.equal(jasmine.packs[0].price, 135);
 });

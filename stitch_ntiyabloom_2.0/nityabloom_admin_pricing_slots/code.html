@@ -97,6 +97,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   <link rel="stylesheet" href="../../shared/tactile-interactions.css">
   <script src="https://cdn.jsdelivr.net/npm/lucide@latest/dist/umd/lucide.min.js"></script>
   <script>document.addEventListener('DOMContentLoaded', () => lucide.createIcons());</script>
+  <script src="../../shared/nityabloom-state.js"></script>
   <style>
     .shadow-raised { box-shadow: 8px 8px 18px #CBC5BA, -8px -8px 18px #FFFFFF; }
     .shadow-raised-sm { box-shadow: 4px 4px 9px #CBC5BA, -4px -4px 9px #FFFFFF; }
@@ -126,23 +127,23 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       </div>
 
       <nav aria-label="Admin navigation" class="flex flex-col gap-sm">
-        <a href="../admin-orders/AdminOrders.html" class="min-h-touch-min px-md py-sm rounded-button bg-surface text-on-surface-variant hover:text-on-surface focus-ring flex items-center gap-sm">
+        <a href="../nityabloom_admin_orders/code.html" class="min-h-touch-min px-md py-sm rounded-button bg-surface text-on-surface-variant hover:text-on-surface focus-ring flex items-center gap-sm">
           <i data-lucide="package" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
           <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Orders</span>
         </a>
-        <a href="../admin-catalog/AdminCatalog.html" class="min-h-touch-min px-md py-sm rounded-button bg-surface text-on-surface-variant hover:text-on-surface focus-ring flex items-center gap-sm">
+        <a href="../nityabloom_admin_catalog/code.html" class="min-h-touch-min px-md py-sm rounded-button bg-surface text-on-surface-variant hover:text-on-surface focus-ring flex items-center gap-sm">
           <i data-lucide="flower-2" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
           <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Catalog</span>
         </a>
-        <a href="AdminPricing.html" aria-current="page" class="min-h-touch-min px-md py-sm rounded-button shadow-pressed bg-surface-secondary text-on-surface focus-ring flex items-center gap-sm">
+        <a href="../nityabloom_admin_pricing_slots/code.html" aria-current="page" class="min-h-touch-min px-md py-sm rounded-button shadow-pressed bg-surface-secondary text-on-surface focus-ring flex items-center gap-sm">
           <i data-lucide="tags" class="w-4 h-4 text-on-surface" stroke-width="2" aria-hidden="true"></i>
           <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Pricing &amp; slots</span>
         </a>
-        <a href="#quotes" class="min-h-touch-min px-md py-sm rounded-button bg-surface text-on-surface-variant hover:text-on-surface focus-ring flex items-center gap-sm">
+        <a href="../nityabloom_admin_quotes_dispatch/code.html" class="min-h-touch-min px-md py-sm rounded-button bg-surface text-on-surface-variant hover:text-on-surface focus-ring flex items-center gap-sm">
           <i data-lucide="clipboard-list" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
           <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Quotes &amp; dispatch</span>
         </a>
-        <a href="#customers" class="min-h-touch-min px-md py-sm rounded-button bg-surface text-on-surface-variant hover:text-on-surface focus-ring flex items-center gap-sm">
+        <a href="../nityabloom_admin_customers/code.html" class="min-h-touch-min px-md py-sm rounded-button bg-surface text-on-surface-variant hover:text-on-surface focus-ring flex items-center gap-sm">
           <i data-lucide="users" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
           <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Customers</span>
         </a>
@@ -151,7 +152,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
     <div class="flex flex-col gap-xs pt-lg">
       <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Sourcing Desk · Bengaluru</span>
-      <a href="../login/Login.html" class="min-h-touch-min px-md py-xs rounded-button shadow-raised-sm bg-surface text-on-surface btn-tactile focus-ring inline-flex items-center gap-xs">
+      <a href="../nityabloom_login/code.html" class="min-h-touch-min px-md py-xs rounded-button shadow-raised-sm bg-surface text-on-surface btn-tactile focus-ring inline-flex items-center gap-xs">
         <i data-lucide="log-out" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
         <span data-design-text-token="label-sm" class="font-label text-label-sm">Log out</span>
       </a>
@@ -328,66 +329,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         custom: { chip: 'Custom', badgeClass: 'bg-sand-tint text-on-sand-tint', cellTint: 'bg-sand-tint' }
       };
 
-      const data = {
-        home: {
-          rates: [
-            { id: 'r1', item: 'Gendu Marigold (500 g)', category: 'Flowers', yesterday: 60, today: 65 },
-            { id: 'r2', item: 'Madurai Malli Jasmine (1 m)', category: 'Flowers', yesterday: 110, today: 120 },
-            { id: 'r3', item: 'Nati Tomato (1 kg)', category: 'Vegetables', yesterday: 52, today: 48 },
-            { id: 'r4', item: 'Yelakki Banana (Bunch)', category: 'Fruits', yesterday: 82, today: 88 },
-            { id: 'r5', item: 'Bhimseni Camphor (100 g)', category: 'Pooja essentials', yesterday: 145, today: 145 },
-            { id: 'r6', item: 'Curry Leaves (250 g)', category: 'Vegetables', yesterday: 22, today: 25 },
-            { id: 'r7', item: 'Pooja Betel Leaves (20 pcs)', category: 'Pooja essentials', yesterday: 30, today: 35 }
-          ],
-          zones: [
-            { id: 'z1', name: 'Zone A — Core', areas: 'Indiranagar, Koramangala, HSR Layout', fee: 29, adj: 0 },
-            { id: 'z2', name: 'Zone B — South & Central', areas: 'Jayanagar, JP Nagar, BTM, Basavanagudi', fee: 49, adj: 3 },
-            { id: 'z3', name: 'Zone C — Outer', areas: 'Whitefield, Yelahanka, Electronic City', fee: 69, adj: 5 }
-          ],
-          slots: [
-            { id: 's1', name: '30-40 min Express', window: '6:00 AM – 10:00 PM', fee: 29, enabled: true },
-            { id: 's2', name: 'Within 1 hour', window: '6:00 AM – 10:00 PM', fee: 15, enabled: true },
-            { id: 's3', name: 'Evening', window: '4:00 PM – 8:00 PM', fee: 0, enabled: true },
-            { id: 's4', name: 'Night', window: '8:00 PM – 11:00 PM', fee: 0, enabled: false }
-          ]
-        },
-        hotel: {
-          rates: [
-            { id: 'hr1', item: 'Nashik Red Onion (25 kg bag)', category: 'Kitchen Vegetables', yesterday: 1100, today: 1150 },
-            { id: 'hr2', item: 'Agra Potato (25 kg bag)', category: 'Kitchen Vegetables', yesterday: 950, today: 980 },
-            { id: 'hr3', item: 'Nati Tomato (Bulk crate)', category: 'Kitchen Vegetables', yesterday: 1120, today: 1080 },
-            { id: 'hr4', item: 'Banana Bunches (Bulk crate)', category: 'Bulk Fruits', yesterday: 1400, today: 1450 },
-            { id: 'hr5', item: 'Rice Flowers (Bulk crate)', category: 'Bulk Flowers', yesterday: 900, today: 920 },
-            { id: 'hr6', item: 'Gendu Marigold (10 kg sack)', category: 'Bulk Flowers', yesterday: 1180, today: 1240 }
-          ],
-          zones: [
-            { id: 'hz1', name: 'Zone 1 — Kitchen Hub', areas: 'Koramangala, Indiranagar, MG Road, Ulsoor', fee: 92, adj: 0 },
-            { id: 'hz2', name: 'Zone 2 — Tech Corridor', areas: 'Bellandur, Whitefield, Outer Ring Road', fee: 140, adj: 2 }
-          ],
-          slots: [
-            { id: 'hs1', name: 'Within 24 hours', window: 'Next morning 5:00 AM – 8:00 AM', fee: 92, enabled: true },
-            { id: 'hs2', name: 'Within 48 hours', window: '48-hour morning dispatch', fee: 45, enabled: true },
-            { id: 'hs3', name: 'Scheduled 3-day window', window: 'Tue / Thu / Sat 5:00 AM', fee: 0, enabled: true }
-          ]
-        },
-        custom: {
-          rates: [
-            { id: 'cr1', item: 'Gendu Marigold Garland (2m, 10 pcs)', category: 'Event Garlands', yesterday: 2100, today: 2200 },
-            { id: 'cr2', item: 'Madurai Jasmine String (20 m)', category: 'Event Garlands', yesterday: 2050, today: 2100 },
-            { id: 'cr3', item: 'Bhimseni Camphor (1 kg)', category: 'Bulk Pooja Kits', yesterday: 1320, today: 1320 }
-          ],
-          zones: [
-            { id: 'cz1', name: 'Bengaluru City Van', areas: 'All BBMP limits', fee: 250, adj: 0 },
-            { id: 'cz2', name: 'Outskirts & Resorts', areas: 'Devanahalli, Kanakapura Rd, Mysore Rd', fee: 550, adj: 5 }
-          ],
-          customSettings: {
-            deliveryFee: 250,
-            freeThreshold: 12000,
-            quoteValidityHours: 48,
-            advanceNoticeHours: 24
-          }
-        }
-      };
+      const data = window.NityaBloomState.getPricingConfig();
 
       let currentPortal = 'home';
       let currentSection = 'rates';
@@ -602,14 +544,16 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
       document.getElementById('discard-rates-btn').addEventListener('click', () => {
         data[currentPortal].rates.forEach(r => { r.today = r.yesterday; });
+        window.NityaBloomState.savePricingConfig(data);
         renderRates();
         showToast('Rate changes discarded');
       });
 
       document.getElementById('publish-rates-btn').addEventListener('click', () => {
         data[currentPortal].rates.forEach(r => { r.yesterday = r.today; });
+        window.NityaBloomState.publishDailyRates(currentPortal, data[currentPortal].rates);
         renderRates();
-        showToast('Published daily rates to ' + portalMeta[currentPortal].chip);
+        showToast('Published daily rates live to ' + portalMeta[currentPortal].chip);
       });
 
       // Zones Events
@@ -644,6 +588,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         } else {
           list.push({ id: 'z-' + Date.now(), name, areas, fee, adj });
         }
+        window.NityaBloomState.savePricingConfig(data);
         document.getElementById('zone-dialog-backdrop').classList.add('hidden');
         renderZones();
         showToast('Saved delivery zone');
@@ -659,6 +604,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         const delBtn = e.target.closest('[data-del-zone]');
         if (delBtn) {
           data[currentPortal].zones = data[currentPortal].zones.filter(x => x.id !== delBtn.dataset.delZone);
+          window.NityaBloomState.savePricingConfig(data);
           renderZones();
           showToast('Zone removed');
         }
@@ -671,28 +617,24 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           const sl = data[currentPortal].slots.find(s => s.id === toggleBtn.dataset.toggleSlot);
           if (sl) {
             sl.enabled = !sl.enabled;
+            window.NityaBloomState.savePricingConfig(data);
             renderSlots();
             showToast(sl.name + (sl.enabled ? ' enabled' : ' disabled'));
           }
           return;
         }
         if (e.target.closest('#save-slots-btn')) {
-          if (window.NBState) {
-            (data[currentPortal].slots || []).forEach((sl) => {
-              window.NBState.nbApi('/api/admin/slots', {
-                method: 'POST',
-                body: {
-                  slot_code: currentPortal + '_' + sl.id,
-                  category_mode: currentPortal,
-                  label: sl.name,
-                  window_text: sl.window || sl.name,
-                  fee_paise: Math.round((Number(sl.fee) || 0) * 100),
-                  is_enabled: sl.enabled ? 1 : 0
-                }
-              }).catch(() => {});
+          const slotRows = document.querySelectorAll('#slots-container input');
+          if (slotRows.length && data[currentPortal].slots) {
+            data[currentPortal].slots.forEach((sl, idx) => {
+              const wIn = slotRows[idx * 2];
+              const fIn = slotRows[idx * 2 + 1];
+              if (wIn) sl.window = wIn.value.trim() || sl.window;
+              if (fIn) sl.fee = Math.max(0, Number(fIn.value) || 0);
             });
           }
-          showToast('Saved slot settings');
+          window.NityaBloomState.savePricingConfig(data);
+          showToast('Saved slot settings live');
         }
         if (e.target.closest('#save-custom-settings')) {
           data.custom.customSettings = {
@@ -701,6 +643,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             quoteValidityHours: Number(document.getElementById('custom-validity-input').value) || 48,
             advanceNoticeHours: Number(document.getElementById('custom-notice-input').value) || 24
           };
+          window.NityaBloomState.savePricingConfig(data);
           showToast('Saved custom delivery & quote settings');
         }
       });

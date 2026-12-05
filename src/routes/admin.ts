@@ -1,440 +1,344 @@
 import { Hono } from 'hono';
 import { requireAdmin } from '../lib/session';
 import { sendQuotationReadyWhatsApp } from '../lib/whatsapp';
-import type { AppVariables, CategoryMode, Env } from '../types';
+import type { AppVariables, Env } from '../types';
+import { buildPortalCatalog } from './catalog';
 
 export const adminRoutes = new Hono<{ Bindings: Env; Variables: AppVariables }>();
 
 adminRoutes.use('*', requireAdmin);
 
 adminRoutes.get('/orders', async (c) => {
-  const mode = c.req.query('mode');
-  const status = c.req.query('status');
-  const q = c.req.query('q')?.trim().toLowerCase() || '';
-
-  let sql = `SELECT o.*, u.full_name AS customer_name, u.phone_e164 AS customer_phone, r.full_name AS rider_name
-             FROM orders o
-             JOIN users u ON u.id = o.user_id
-             LEFT JOIN riders r ON r.id = o.rider_id
-             WHERE 1=1`;
-  const binds: unknown[] = [];
-
-  if (mode && ['home', 'hotel', 'custom'].includes(mode)) {
-    sql += ` AND o.category_mode = ?`;
-    binds.push(mode);
-  }
-  if (status) {
-    sql += ` AND o.status = ?`;
-    binds.push(status);
-  }
-  sql += ` ORDER BY o.id DESC LIMIT 100`;
-
-  const { results } = await c.env.DB.prepare(sql).bind(...binds).all<Record<string, unknown>>();
-  const filtered = q
-    ? results.filter(
-        (r) =>
-          String(r.order_number || '').toLowerCase().includes(q) ||
-          String(r.customer_phone || '').toLowerCase().includes(q) ||
-          String(r.customer_name || '').toLowerCase().includes(q) ||
-          String(r.pincode || '').toLowerCase().includes(q)
-      )
-    : results;
-
-  return c.json({ orders: filtered });
+  const { results } = await c.env.DB.prepare(
+    `SELECT o.id, o.user_id, o.portal, o.address_text, o.customer_lat, o.customer_lng,
+            o.zone_label, o.slot_label, o.items_json, o.items_summary, o.total_paise,
+            o.payment_status, o.payment_txn_id, o.rider_id, o.rider_name,
+            o.rider_lat, o.rider_lng, o.eta_minutes, o.otp_status,
+            o.status_badge, o.date_iso, o.created_at,
+            u.name AS customer_name, u.phone AS customer_phone
+     FROM orders o
+     LEFT JOIN users u ON u.id = o.user_id
+     ORDER BY o.created_at DESC LIMIT 100`
+  ).all();
+  // delivery_otp is masked from Admin view
+  return c.json({ orders: results });
 });
 
-adminRoutes.post('/orders/:orderNumber/assign-rider', async (c) => {
-  const admin = c.get('user')!;
-  const orderNumber = c.req.param('orderNumber');
-  const body = await c.req.json<{ rider_id?: number }>().catch(() => ({} as { rider_id?: number }));
-  const riderId = Number(body.rider_id);
-  if (!Number.isInteger(riderId)) {
-    return c.json({ error: 'Valid rider_id is required' }, 400);
-  }
+adminRoutes.post('/orders/:orderId/assign-rider', async (c) => {
+  const orderId = c.req.param('orderId');
+  const body = await c.req
+    .json<{ riderId?: string; riderName?: string }>()
+    .catch(() => ({} as { riderId?: string; riderName?: string }));
 
-  const [order, rider] = await Promise.all([
-    c.env.DB.prepare(`SELECT id, status FROM orders WHERE order_number = ?`).bind(orderNumber).first<{ id: number; status: string }>(),
-    c.env.DB.prepare(`SELECT id, full_name, approval_status FROM riders WHERE id = ?`).bind(riderId).first<{ id: number; full_name: string; approval_status: string }>()
-  ]);
+  const rider = body.riderId
+    ? await c.env.DB.prepare(`SELECT id, name FROM riders WHERE id = ?`).bind(body.riderId).first<{ id: string; name: string }>()
+    : await c.env.DB.prepare(`SELECT id, name FROM riders WHERE name = ?`).bind(body.riderName || '').first<{ id: string; name: string }>();
 
-  if (!order) return c.json({ error: 'Order not found' }, 404);
   if (!rider) return c.json({ error: 'Rider not found' }, 404);
-  if (rider.approval_status !== 'approved') {
-    return c.json({ error: `Cannot assign order: rider '${rider.full_name}' is ${rider.approval_status}` }, 400);
-  }
 
-  await Promise.all([
-    c.env.DB.prepare(
-      `UPDATE orders SET rider_id = ?, status = 'assigned', updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ?`
-    )
-      .bind(rider.id, order.id)
-      .run(),
-    c.env.DB.prepare(`UPDATE delivery_tracking SET rider_id = ? WHERE order_id = ?`)
-      .bind(rider.id, order.id)
-      .run(),
-    c.env.DB.prepare(
-      `INSERT INTO order_events (order_id, event_type, actor_type, actor_id, payload_json)
-       VALUES (?, 'rider_assigned', 'admin', ?, ?)`
-    )
-      .bind(order.id, String(admin.id), JSON.stringify({ rider_id: rider.id, rider_name: rider.full_name }))
-      .run()
-  ]);
+  const order = await c.env.DB.prepare(`SELECT id FROM orders WHERE id = ?`).bind(orderId).first<{ id: string }>();
+  if (!order) return c.json({ error: 'Order not found' }, 404);
 
-  return c.json({ ok: true, order_number: orderNumber, rider_id: rider.id, status: 'assigned' });
+  await c.env.DB.prepare(
+    `UPDATE orders SET rider_id = ?, rider_name = ?, status_badge = 'Out for delivery' WHERE id = ?`
+  )
+    .bind(rider.id, rider.name, orderId)
+    .run();
+
+  const stub = c.env.ORDER_TRACKING.get(c.env.ORDER_TRACKING.idFromName(orderId));
+  await stub.fetch('https://do.internal/status', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ orderId, status_badge: 'Out for delivery' })
+  });
+
+  return c.json({ ok: true, orderId, rider_id: rider.id, rider_name: rider.name, status_badge: 'Out for delivery' });
 });
 
-adminRoutes.post('/catalog', async (c) => {
-  const body = await c.req.json<{
-    id?: number;
-    slug?: string;
-    name?: string;
-    short_name?: string;
-    category?: string;
-    category_mode?: CategoryMode;
-    pack_label?: string;
-    unit?: string;
-    description?: string;
-    image_url?: string;
-    is_visible?: number;
-    price_paise?: number;
-    stock_qty?: number;
-    in_stock?: number;
-    zone_id?: number | null;
-    slot_id?: number | null;
-  }>().catch(() => ({} as Record<string, unknown>));
+adminRoutes.post('/orders/:orderId/status', async (c) => {
+  const orderId = c.req.param('orderId');
+  const body = await c.req.json<{ status_badge?: string }>().catch(() => ({} as { status_badge?: string }));
+  const nextStatus = body.status_badge;
+  if (!nextStatus) return c.json({ error: 'status_badge is required' }, 400);
 
-  if (!body.slug || !body.name || !body.category || !body.category_mode || !body.pack_label || !body.unit) {
-    return c.json({ error: 'slug, name, category, category_mode, pack_label, and unit are required' }, 400);
+  const order = await c.env.DB.prepare(`SELECT id, payment_status FROM orders WHERE id = ?`)
+    .bind(orderId)
+    .first<{ id: string; payment_status: string }>();
+  if (!order) return c.json({ error: 'Order not found' }, 404);
+
+  const nextPayment = nextStatus === 'Cancelled' && order.payment_status === 'Paid' ? 'Refunded' : order.payment_status;
+  await c.env.DB.prepare(`UPDATE orders SET status_badge = ?, payment_status = ? WHERE id = ?`)
+    .bind(nextStatus, nextPayment, orderId)
+    .run();
+
+  return c.json({ ok: true, orderId, status_badge: nextStatus, payment_status: nextPayment });
+});
+
+adminRoutes.get('/catalog', async (c) => {
+  const [home, hotel, custom] = await Promise.all([
+    buildPortalCatalog(c.env.DB, 'home'),
+    buildPortalCatalog(c.env.DB, 'hotel'),
+    buildPortalCatalog(c.env.DB, 'custom')
+  ]);
+  return c.json({ home, hotel, custom });
+});
+
+adminRoutes.post('/catalog/publish', async (c) => {
+  const body = await c.req
+    .json<{
+      portal?: string;
+      items?: Array<{
+        id?: string;
+        clientId?: string;
+        name: string;
+        category: string;
+        img?: string;
+        desc?: string;
+        stock?: string;
+        vis?: string;
+        packs?: Array<{ label: string; packKey?: string; price: number; perKg?: number; default?: boolean }>;
+      }>;
+    }>()
+    .catch(() => ({} as Record<string, unknown>));
+
+  const portal = String(body.portal || 'home');
+  if (!['home', 'hotel', 'custom'].includes(portal)) {
+    return c.json({ error: 'Invalid portal' }, 400);
   }
 
-  const existing = await c.env.DB.prepare(`SELECT id FROM products WHERE slug = ?`)
-    .bind(body.slug)
-    .first<{ id: number }>();
-
-  let productId: number;
-  if (existing) {
-    productId = existing.id;
+  const items = Array.isArray(body.items) ? body.items : [];
+  for (let i = 0; i < items.length; i++) {
+    const it = items[i];
+    const prodId = it.clientId || it.id || `${portal}:item-${i + 1}`;
     await c.env.DB.prepare(
-      `UPDATE products
-       SET name = ?, short_name = ?, category = ?, category_mode = ?, pack_label = ?, unit = ?,
-           description = ?, image_url = ?, is_visible = ?, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
-       WHERE id = ?`
+      `INSERT INTO products (id, portal, category, name, description, image_url, stock_status, visibility, sort_order)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+       ON CONFLICT(id) DO UPDATE SET
+         category = excluded.category,
+         name = excluded.name,
+         description = excluded.description,
+         image_url = excluded.image_url,
+         stock_status = excluded.stock_status,
+         visibility = excluded.visibility,
+         sort_order = excluded.sort_order`
     )
       .bind(
-        body.name,
-        body.short_name || body.name,
-        body.category,
-        body.category_mode,
-        body.pack_label,
-        body.unit,
-        body.description || null,
-        body.image_url || null,
-        body.is_visible ?? 1,
-        productId
+        prodId,
+        portal,
+        it.category || 'Flowers',
+        it.name,
+        it.desc || '',
+        it.img || '../../images/prod_marigold.jpg',
+        it.stock === 'out' ? 'out' : 'in',
+        it.vis === 'hidden' ? 'hidden' : 'visible',
+        i + 1
       )
       .run();
-  } else {
-    const res = await c.env.DB.prepare(
-      `INSERT INTO products (slug, name, short_name, category, category_mode, pack_label, unit, description, image_url, is_visible)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
-    )
-      .bind(
-        body.slug,
-        body.name,
-        body.short_name || body.name,
-        body.category,
-        body.category_mode,
-        body.pack_label,
-        body.unit,
-        body.description || null,
-        body.image_url || null,
-        body.is_visible ?? 1
-      )
-      .run();
-    productId = Number(res.meta.last_row_id);
-  }
 
-  if (typeof body.price_paise === 'number') {
-    const zoneId = body.zone_id ?? null;
-    const slotId = body.slot_id ?? null;
-    const existingPrice = await c.env.DB.prepare(
-      `SELECT id, price_paise FROM product_pricing
-       WHERE product_id = ? AND category_mode = ? AND COALESCE(zone_id, 0) = COALESCE(?, 0) AND COALESCE(slot_id, 0) = COALESCE(?, 0)`
-    )
-      .bind(productId, body.category_mode, zoneId, slotId)
-      .first<{ id: number; price_paise: number }>();
-
-    if (existingPrice) {
-      await c.env.DB.prepare(
-        `UPDATE product_pricing
-         SET yesterday_price_paise = ?, price_paise = ?, stock_qty = COALESCE(?, stock_qty), in_stock = COALESCE(?, in_stock),
-             updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
-         WHERE id = ?`
-      )
-        .bind(existingPrice.price_paise, body.price_paise, body.stock_qty ?? null, body.in_stock ?? null, existingPrice.id)
-        .run();
-    } else {
-      await c.env.DB.prepare(
-        `INSERT INTO product_pricing (product_id, category_mode, zone_id, slot_id, price_paise, stock_qty, in_stock)
-         VALUES (?, ?, ?, ?, ?, ?, ?)`
-      )
-        .bind(productId, body.category_mode, zoneId, slotId, body.price_paise, body.stock_qty ?? 50, body.in_stock ?? 1)
-        .run();
+    if (Array.isArray(it.packs) && it.packs.length) {
+      await c.env.DB.prepare(`DELETE FROM product_packs WHERE product_id = ?`).bind(prodId).run();
+      for (let j = 0; j < it.packs.length; j++) {
+        const pk = it.packs[j];
+        const packId = `pk-${prodId.replace(/[^a-zA-Z0-9]/g, '-')}-${j}`;
+        await c.env.DB.prepare(
+          `INSERT INTO product_packs (id, product_id, label, pack_key, price_paise, per_kg_paise, is_default)
+           VALUES (?, ?, ?, ?, ?, ?, ?)`
+        )
+          .bind(
+            packId,
+            prodId,
+            pk.label,
+            pk.packKey || pk.label,
+            Math.round((Number(pk.price) || 0) * 100),
+            pk.perKg ? Math.round(Number(pk.perKg) * 100) : null,
+            pk.default || j === 0 ? 1 : 0
+          )
+          .run();
+      }
     }
   }
 
-  return c.json({ ok: true, product_id: productId, slug: body.slug });
+  await c.env.SESSIONS.delete(`catalog:${portal}`);
+  return c.json({ ok: true, portal, count: items.length });
 });
 
-adminRoutes.post('/pricing/bulk-adjust', async (c) => {
-  const body = await c.req.json<{ category_mode?: CategoryMode; pct_delta?: number }>().catch(() => ({} as { category_mode?: CategoryMode; pct_delta?: number }));
-  const mode = body.category_mode;
-  const pct = Number(body.pct_delta);
-  if (!mode || !['home', 'hotel', 'custom'].includes(mode) || !Number.isFinite(pct)) {
-    return c.json({ error: 'Valid category_mode and numeric pct_delta are required' }, 400);
+adminRoutes.post('/upload', async (c) => {
+  const body = await c.req.json<{ url?: string; filename?: string }>().catch(() => ({} as { url?: string; filename?: string }));
+  // R2 is deferred on this account; accept image URL / data URL gracefully
+  return c.json({
+    ok: true,
+    url: body.url || '../../images/prod_marigold.jpg',
+    storage: 'inline-fallback'
+  });
+});
+
+adminRoutes.post('/pricing/publish', async (c) => {
+  const body = await c.req
+    .json<{
+      portal?: string;
+      rates?: Array<{ clientId?: string; packMatch?: string; today: number }>;
+    }>()
+    .catch(() => ({} as Record<string, unknown>));
+
+  const portal = String(body.portal || 'home');
+  const rates = Array.isArray(body.rates) ? body.rates : [];
+  let updated = 0;
+
+  for (const r of rates) {
+    if (!r.clientId) continue;
+    const newPaise = Math.round((Number(r.today) || 0) * 100);
+    if (r.packMatch) {
+      const res = await c.env.DB.prepare(
+        `UPDATE product_packs SET price_paise = ? WHERE product_id = ? AND LOWER(label) LIKE ?`
+      )
+        .bind(newPaise, r.clientId, `%${r.packMatch.toLowerCase()}%`)
+        .run();
+      updated += res.meta.changes || 0;
+    } else {
+      const res = await c.env.DB.prepare(`UPDATE product_packs SET price_paise = ? WHERE product_id = ? AND is_default = 1`)
+        .bind(newPaise, r.clientId)
+        .run();
+      updated += res.meta.changes || 0;
+    }
   }
 
-  const multiplier = 1 + pct / 100;
-  const res = await c.env.DB.prepare(
-    `UPDATE product_pricing
-     SET yesterday_price_paise = price_paise,
-         price_paise = CAST(ROUND(price_paise * ?) AS INTEGER),
-         updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
-     WHERE category_mode = ?`
-  )
-    .bind(multiplier, mode)
-    .run();
-
-  return c.json({ ok: true, category_mode: mode, pct_delta: pct, updated_rows: res.meta.changes });
+  await c.env.SESSIONS.delete(`catalog:${portal}`);
+  return c.json({ ok: true, portal, updated });
 });
 
 adminRoutes.post('/zones', async (c) => {
-  const body = await c.req.json<{
-    code?: string;
-    name?: string;
-    area?: string;
-    short_area?: string;
-    eta_label?: string;
-    default_address?: string;
-    pincodes?: string[];
-    delivery_fee_paise?: number;
-    price_adjustment_pct?: number;
-    is_serviceable?: number;
-  }>().catch(() => ({} as Record<string, unknown>));
+  const body = await c.req
+    .json<{
+      id?: string;
+      portal?: string;
+      name: string;
+      areas: string;
+      fee: number;
+      adj?: number;
+      hub_lat?: number;
+      hub_lng?: number;
+    }>()
+    .catch(() => ({} as Record<string, unknown>));
 
-  if (!body.code || !body.name || !body.area) {
-    return c.json({ error: 'code, name, and area are required' }, 400);
-  }
-
+  const id = String(body.id || `z-${Date.now()}`);
+  const portal = String(body.portal || 'home');
   await c.env.DB.prepare(
-    `INSERT INTO zones (code, name, area, short_area, eta_label, default_address, pincodes_json, delivery_fee_paise, price_adjustment_pct, is_serviceable)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-     ON CONFLICT(code) DO UPDATE SET
+    `INSERT INTO delivery_zones (id, portal, name, areas, fee_paise, hub_lat, hub_lng, rate_adjustment_pct)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+     ON CONFLICT(id) DO UPDATE SET
        name = excluded.name,
-       area = excluded.area,
-       short_area = excluded.short_area,
-       eta_label = excluded.eta_label,
-       default_address = excluded.default_address,
-       pincodes_json = excluded.pincodes_json,
-       delivery_fee_paise = excluded.delivery_fee_paise,
-       price_adjustment_pct = excluded.price_adjustment_pct,
-       is_serviceable = excluded.is_serviceable`
+       areas = excluded.areas,
+       fee_paise = excluded.fee_paise,
+       rate_adjustment_pct = excluded.rate_adjustment_pct`
   )
     .bind(
-      body.code,
-      body.name,
-      body.area,
-      body.short_area || body.area,
-      body.eta_label || '45–60 min',
-      body.default_address || body.area,
-      JSON.stringify(Array.isArray(body.pincodes) ? body.pincodes : []),
-      Number(body.delivery_fee_paise) || 0,
-      Number(body.price_adjustment_pct) || 0,
-      body.is_serviceable ?? 1
+      id,
+      portal,
+      String(body.name || 'Zone'),
+      String(body.areas || 'Bengaluru'),
+      Math.round((Number(body.fee) || 0) * 100),
+      Number(body.hub_lat) || 12.9718,
+      Number(body.hub_lng) || 77.6412,
+      Number(body.adj) || 0
     )
     .run();
 
-  return c.json({ ok: true, code: body.code });
+  return c.json({ ok: true, id });
 });
 
 adminRoutes.post('/slots', async (c) => {
-  const body = await c.req.json<{
-    slot_code?: string;
-    category_mode?: CategoryMode;
-    label?: string;
-    window_text?: string;
-    fee_paise?: number;
-    is_enabled?: number;
-  }>().catch(() => ({} as Record<string, unknown>));
+  const body = await c.req
+    .json<{
+      id?: string;
+      portal?: string;
+      name: string;
+      window?: string;
+      fee?: number;
+      enabled?: boolean;
+    }>()
+    .catch(() => ({} as Record<string, unknown>));
 
-  if (!body.slot_code || !body.category_mode || !body.label) {
-    return c.json({ error: 'slot_code, category_mode, and label are required' }, 400);
-  }
-
+  const id = String(body.id || `s-${Date.now()}`);
+  const portal = String(body.portal || 'home');
   await c.env.DB.prepare(
-    `INSERT INTO delivery_slots (slot_code, category_mode, label, window_text, fee_paise, is_enabled)
+    `INSERT INTO delivery_slots (id, portal, name, window_label, fee_paise, enabled)
      VALUES (?, ?, ?, ?, ?, ?)
-     ON CONFLICT(slot_code) DO UPDATE SET
-       label = excluded.label,
-       window_text = excluded.window_text,
+     ON CONFLICT(id) DO UPDATE SET
+       name = excluded.name,
+       window_label = excluded.window_label,
        fee_paise = excluded.fee_paise,
-       is_enabled = excluded.is_enabled`
+       enabled = excluded.enabled`
   )
     .bind(
-      body.slot_code,
-      body.category_mode,
-      body.label,
-      body.window_text || body.label,
-      Number(body.fee_paise) || 0,
-      body.is_enabled ?? 1
+      id,
+      portal,
+      String(body.name || 'Slot'),
+      String(body.window || body.name || 'Standard'),
+      Math.round((Number(body.fee) || 0) * 100),
+      body.enabled === false ? 0 : 1
     )
     .run();
 
-  return c.json({ ok: true, slot_code: body.slot_code });
+  return c.json({ ok: true, id });
 });
 
-adminRoutes.get('/quotations', async (c) => {
-  const { results } = await c.env.DB.prepare(
-    `SELECT q.*, u.full_name AS customer_name, u.phone_e164 AS customer_phone
-     FROM quotations q
-     JOIN users u ON u.id = q.user_id
-     ORDER BY q.id DESC LIMIT 100`
-  ).all();
-  return c.json({ quotations: results });
+adminRoutes.get('/quotes', async (c) => {
+  const { results } = await c.env.DB.prepare(`SELECT * FROM quotes ORDER BY created_at DESC LIMIT 100`).all();
+  return c.json({ quotes: results });
 });
 
-adminRoutes.post('/quotations/:quoteNumber/send-quote', async (c) => {
-  const quoteNumber = c.req.param('quoteNumber');
-  const body = await c.req.json<{
-    items?: Array<{ name: string; qty: number; unit?: string; notes?: string; rate_paise: number }>;
-    delivery_fee_paise?: number;
-    notes?: string;
-    valid_until?: string;
-  }>().catch(() => ({} as Record<string, unknown>));
+adminRoutes.post('/quotes/:quoteId/send-quote', async (c) => {
+  const quoteId = c.req.param('quoteId');
+  const body = await c.req
+    .json<{
+      items?: Array<{ name: string; qty: number; unit?: string; rate: number }>;
+      deliveryFee?: number;
+      notes?: string;
+    }>()
+    .catch(() => ({} as Record<string, unknown>));
 
-  const existing = await c.env.DB.prepare(
-    `SELECT q.id, q.user_id, u.phone_e164
-     FROM quotations q
-     JOIN users u ON u.id = q.user_id
-     WHERE q.quote_number = ?`
-  )
-    .bind(quoteNumber)
-    .first<{ id: number; user_id: number; phone_e164: string }>();
-  if (!existing) return c.json({ error: 'Quotation not found' }, 404);
+  const existing = await c.env.DB.prepare(`SELECT id, phone FROM quotes WHERE id = ?`)
+    .bind(quoteId)
+    .first<{ id: string; phone: string }>();
+  if (!existing) return c.json({ error: 'Quote not found' }, 404);
 
   const items = Array.isArray(body.items) ? body.items : [];
-  if (!items.length) return c.json({ error: 'Priced items are required' }, 400);
-
-  const subtotalPaise = items.reduce((sum, it) => sum + Number(it.qty || 0) * Number(it.rate_paise || 0), 0);
-  const deliveryFeePaise = Number(body.delivery_fee_paise) || 0;
-  const totalPaise = subtotalPaise + deliveryFeePaise;
-  const validUntil = body.valid_until || new Date(Date.now() + 48 * 60 * 60 * 1000).toISOString();
+  const subRupees = items.reduce((s, it) => s + (Number(it.qty) || 0) * (Number(it.rate) || 0), 0);
+  const feeRupees = Number(body.deliveryFee) || 0;
+  const totalPaise = Math.round((subRupees + feeRupees) * 100);
 
   await c.env.DB.prepare(
-    `UPDATE quotations
-     SET items_json = ?, delivery_fee_paise = ?, subtotal_paise = ?, total_paise = ?,
-         notes = COALESCE(?, notes), status = 'quoted', valid_until = ?,
-         updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
+    `UPDATE quotes
+     SET items_json = ?, delivery_fee_paise = ?, total_paise = ?, notes = COALESCE(?, notes), status = 'Quoted'
      WHERE id = ?`
   )
-    .bind(JSON.stringify(items), deliveryFeePaise, subtotalPaise, totalPaise, body.notes ?? null, validUntil, existing.id)
+    .bind(JSON.stringify(items), Math.round(feeRupees * 100), totalPaise, body.notes ?? null, quoteId)
     .run();
 
-  await sendQuotationReadyWhatsApp(c.env, c.env.DB, {
-    userId: existing.user_id,
-    phoneE164: existing.phone_e164,
-    quoteNumber,
+  await sendQuotationReadyWhatsApp(c.env, {
+    phone: existing.phone,
+    quoteId,
     totalRupees: (totalPaise / 100).toFixed(2)
   });
 
-  return c.json({
-    ok: true,
-    quote_number: quoteNumber,
-    status: 'quoted',
-    subtotal_paise: subtotalPaise,
-    delivery_fee_paise: deliveryFeePaise,
-    total_paise: totalPaise,
-    valid_until: validUntil
-  });
+  return c.json({ ok: true, id: quoteId, status: 'Quoted', total_paise: totalPaise });
 });
 
 adminRoutes.get('/riders', async (c) => {
-  const { results } = await c.env.DB.prepare(
-    `SELECT r.id, r.user_id, r.full_name, r.phone_e164, r.hub_name, r.zone_id, r.vehicle_type, r.capacity_kg,
-            r.approval_status, r.is_on_duty, r.last_lat, r.last_lng, r.last_location_at,
-            COUNT(o.id) AS active_orders_count
-     FROM riders r
-     LEFT JOIN orders o ON o.rider_id = r.id AND o.status IN ('assigned', 'accepted', 'out_for_delivery')
-     GROUP BY r.id
-     ORDER BY r.id ASC`
-  ).all();
+  const { results } = await c.env.DB.prepare(`SELECT * FROM riders ORDER BY id ASC`).all();
   return c.json({ riders: results });
 });
 
-adminRoutes.post('/riders/:riderId/approval', async (c) => {
-  const riderId = Number(c.req.param('riderId'));
-  const body = await c.req.json<{ approval_status?: string }>().catch(() => ({} as { approval_status?: string }));
-  const nextStatus = body.approval_status;
-  if (!Number.isInteger(riderId) || !nextStatus || !['pending', 'approved', 'suspended'].includes(nextStatus)) {
-    return c.json({ error: 'Valid riderId and approval_status (pending|approved|suspended) are required' }, 400);
-  }
-
-  const existing = await c.env.DB.prepare(`SELECT id FROM riders WHERE id = ?`).bind(riderId).first<{ id: number }>();
-  if (!existing) return c.json({ error: 'Rider not found' }, 404);
-
-  if (nextStatus === 'approved') {
-    await c.env.DB.prepare(`UPDATE riders SET approval_status = 'approved' WHERE id = ?`).bind(riderId).run();
-  } else {
-    await c.env.DB.prepare(`UPDATE riders SET approval_status = ?, is_on_duty = 0 WHERE id = ?`)
-      .bind(nextStatus, riderId)
-      .run();
-  }
-
-  return c.json({ ok: true, rider_id: riderId, approval_status: nextStatus });
-});
-
 adminRoutes.get('/customers', async (c) => {
-  const q = c.req.query('q')?.trim().toLowerCase() || '';
   const { results } = await c.env.DB.prepare(
-    `SELECT u.id, u.phone_e164, u.full_name, u.category_mode, u.default_zone_id, u.created_at,
-            COUNT(o.id) AS order_count,
+    `SELECT u.id, u.name, u.phone, u.active_portal, u.zone_id, u.created_at,
+            COUNT(o.id) AS total_orders,
             COALESCE(SUM(o.total_paise), 0) AS total_spent_paise
      FROM users u
      LEFT JOIN orders o ON o.user_id = u.id
      WHERE u.role = 'customer'
      GROUP BY u.id
-     ORDER BY u.id DESC LIMIT 100`
-  ).all<Record<string, unknown>>();
-
-  const filtered = q
-    ? results.filter(
-        (u) =>
-          String(u.full_name || '').toLowerCase().includes(q) ||
-          String(u.phone_e164 || '').toLowerCase().includes(q)
-      )
-    : results;
-
-  return c.json({ customers: filtered });
-});
-
-adminRoutes.get('/analytics', async (c) => {
-  const [totals, byMode, activeRiders] = await Promise.all([
-    c.env.DB.prepare(
-      `SELECT COUNT(*) AS total_orders, COALESCE(SUM(total_paise), 0) AS total_revenue_paise
-       FROM orders WHERE status != 'cancelled' AND status != 'failed'`
-    ).first<{ total_orders: number; total_revenue_paise: number }>(),
-    c.env.DB.prepare(
-      `SELECT category_mode, COUNT(*) AS orders_count, COALESCE(SUM(total_paise), 0) AS revenue_paise
-       FROM orders WHERE status != 'cancelled' AND status != 'failed'
-       GROUP BY category_mode`
-    ).all(),
-    c.env.DB.prepare(`SELECT COUNT(*) AS count FROM riders WHERE is_on_duty = 1`).first<{ count: number }>()
-  ]);
-
-  return c.json({
-    total_orders: totals?.total_orders ?? 0,
-    total_revenue_paise: totals?.total_revenue_paise ?? 0,
-    active_riders: activeRiders?.count ?? 0,
-    mode_breakdown: byMode.results
-  });
+     ORDER BY u.created_at DESC LIMIT 100`
+  ).all();
+  return c.json({ customers: results });
 });

@@ -236,10 +236,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           return;
         }
 
-        var current = (window.NBState && window.NBState.getUser()) || { name: 'Ramesh Nair', phone: '9845012345' };
+        var current = (window.NityaBloomState && window.NityaBloomState.getUser()) || { name: 'Ramesh Nair', phone: '9845012345' };
         try {
-          if (window.NBState) {
-            await window.NBState.verifyWhatsAppOtp(current.phone_e164 || current.phone, entered, current.name);
+          if (window.NityaBloomState) {
+            await window.NityaBloomState.verifyOtp(current.phone_e164 || current.phone, entered, current.name);
           }
           goToZoneLocation();
         } catch (err) {
@@ -264,10 +264,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
       resendBtn.addEventListener('click', async function () {
         if (resendBtn.disabled) return;
-        var current = (window.NBState && window.NBState.getUser()) || {};
+        var current = (window.NityaBloomState && window.NityaBloomState.getUser()) || {};
         try {
-          if (window.NBState && (current.phone_e164 || current.phone)) {
-            var res = await window.NBState.sendWhatsAppOtp(current.phone_e164 || current.phone, current.name);
+          if (window.NityaBloomState && (current.phone_e164 || current.phone)) {
+            var res = await window.NityaBloomState.sendOtp(current.phone_e164 || current.phone, current.name);
             if (res && res.dev_otp) {
               expectedCode = res.dev_otp;
               demoHint.textContent = expectedCode;

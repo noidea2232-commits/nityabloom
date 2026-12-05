@@ -97,6 +97,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   <link rel="stylesheet" href="../../shared/tactile-interactions.css">
   <script src="https://cdn.jsdelivr.net/npm/lucide@latest/dist/umd/lucide.min.js"></script>
   <script>document.addEventListener('DOMContentLoaded', () => lucide.createIcons());</script>
+  <script src="../../shared/nityabloom-state.js"></script>
   <style>
     .shadow-raised { box-shadow: 8px 8px 18px #CBC5BA, -8px -8px 18px #FFFFFF; }
     .shadow-raised-sm { box-shadow: 4px 4px 9px #CBC5BA, -4px -4px 9px #FFFFFF; }
@@ -124,23 +125,23 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       </div>
 
       <nav aria-label="Admin navigation" class="flex flex-col gap-sm">
-        <a href="../admin-orders/AdminOrders.html" class="min-h-touch-min px-md py-sm rounded-button bg-surface text-on-surface-variant hover:text-on-surface focus-ring flex items-center gap-sm">
+        <a href="../nityabloom_admin_orders/code.html" class="min-h-touch-min px-md py-sm rounded-button bg-surface text-on-surface-variant hover:text-on-surface focus-ring flex items-center gap-sm">
           <i data-lucide="package" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
           <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Orders</span>
         </a>
-        <a href="../admin-catalog/AdminCatalog.html" class="min-h-touch-min px-md py-sm rounded-button bg-surface text-on-surface-variant hover:text-on-surface focus-ring flex items-center gap-sm">
+        <a href="../nityabloom_admin_catalog/code.html" class="min-h-touch-min px-md py-sm rounded-button bg-surface text-on-surface-variant hover:text-on-surface focus-ring flex items-center gap-sm">
           <i data-lucide="flower-2" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
           <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Catalog</span>
         </a>
-        <a href="../admin-pricing/AdminPricing.html" class="min-h-touch-min px-md py-sm rounded-button bg-surface text-on-surface-variant hover:text-on-surface focus-ring flex items-center gap-sm">
+        <a href="../nityabloom_admin_pricing_slots/code.html" class="min-h-touch-min px-md py-sm rounded-button bg-surface text-on-surface-variant hover:text-on-surface focus-ring flex items-center gap-sm">
           <i data-lucide="tags" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
           <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Pricing &amp; slots</span>
         </a>
-        <a href="../admin-quotes-dispatch/AdminQuotesDispatch.html" class="min-h-touch-min px-md py-sm rounded-button bg-surface text-on-surface-variant hover:text-on-surface focus-ring flex items-center gap-sm">
+        <a href="../nityabloom_admin_quotes_dispatch/code.html" class="min-h-touch-min px-md py-sm rounded-button bg-surface text-on-surface-variant hover:text-on-surface focus-ring flex items-center gap-sm">
           <i data-lucide="clipboard-list" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
           <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Quotes &amp; dispatch</span>
         </a>
-        <a href="AdminCustomers.html" aria-current="page" class="min-h-touch-min px-md py-sm rounded-button shadow-pressed bg-surface-secondary text-on-surface focus-ring flex items-center gap-sm">
+        <a href="../nityabloom_admin_customers/code.html" aria-current="page" class="min-h-touch-min px-md py-sm rounded-button shadow-pressed bg-surface-secondary text-on-surface focus-ring flex items-center gap-sm">
           <i data-lucide="users" class="w-4 h-4 text-on-surface" stroke-width="2" aria-hidden="true"></i>
           <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Customers</span>
         </a>
@@ -149,7 +150,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
     <div class="flex flex-col gap-xs pt-lg">
       <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Sourcing Desk · Bengaluru</span>
-      <a href="../login/Login.html" class="min-h-touch-min px-md py-xs rounded-button shadow-raised-sm bg-surface text-on-surface btn-tactile focus-ring inline-flex items-center gap-xs">
+      <a href="../nityabloom_login/code.html" class="min-h-touch-min px-md py-xs rounded-button shadow-raised-sm bg-surface text-on-surface btn-tactile focus-ring inline-flex items-center gap-xs">
         <i data-lucide="log-out" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
         <span data-design-text-token="label-sm" class="font-label text-label-sm">Log out</span>
       </a>
@@ -216,80 +217,55 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         'Custom': 'bg-sand-tint text-on-sand-tint'
       };
 
-      const customers = [
-        {
-          id: 'c1',
-          phone: '+91 98450 12345',
-          name: 'Ramesh Nair',
-          area: 'Indiranagar, Bengaluru',
-          portals: ['Home', 'Custom'],
-          lastOrder: '2 Dec 2026',
-          totalOrders: 14,
-          groupedOrders: {
-            'Home': [
-              { id: 'NB-10482', date: '2 Dec 2026', total: '₹842', status: 'Out for delivery' },
-              { id: 'NB-10449', date: '29 Nov 2026', total: '₹233', status: 'Delivered' }
-            ],
-            'Custom': [
-              { id: 'NB-Q-2019', date: '18 Nov 2026', total: '₹4,200', status: 'Paid' }
-            ]
+      function getCustomersList() {
+        const S = window.NityaBloomState;
+        const map = new Map();
+        function ensure(phone, name, area) {
+          const clean = phone || '+91 98450 12345';
+          const key = clean.replace(/\s+/g, '');
+          if (!map.has(key)) {
+            map.set(key, {
+              id: 'cust-' + key,
+              phone: clean,
+              name: name || 'NityaBloom Customer',
+              area: area || 'Bengaluru',
+              portals: [],
+              lastOrder: 'Today',
+              totalOrders: 0,
+              groupedOrders: {}
+            });
           }
-        },
-        {
-          id: 'c2',
-          phone: '+91 98801 44510',
-          name: 'Annapurna Catering',
-          area: 'Koramangala, Bengaluru',
-          portals: ['Hotel & Canteen', 'Custom'],
-          lastOrder: '2 Dec 2026',
-          totalOrders: 38,
-          groupedOrders: {
-            'Hotel & Canteen': [
-              { id: 'NB-HC-4109', date: '2 Dec 2026', total: '₹2,900', status: 'Pending assignment' },
-              { id: 'NB-HC-4088', date: '30 Nov 2026', total: '₹5,420', status: 'Delivered' }
-            ],
-            'Custom': [
-              { id: 'NB-Q-2038', date: '28 Nov 2026', total: '₹6,750', status: 'Paid' }
-            ]
-          }
-        },
-        {
-          id: 'c3',
-          phone: '+91 99002 77312',
-          name: 'Sri Venkateshwara Sabha',
-          area: 'Jayanagar, Bengaluru',
-          portals: ['Custom'],
-          lastOrder: '1 Dec 2026',
-          totalOrders: 6,
-          groupedOrders: {
-            'Custom': [
-              { id: 'NB-Q-2041', date: '1 Dec 2026', total: '₹8,450', status: 'Quoted' },
-              { id: 'NB-Q-1994', date: '12 Nov 2026', total: '₹11,200', status: 'Paid' }
-            ]
-          }
-        },
-        {
-          id: 'c4',
-          phone: '+91 97412 33098',
-          name: 'Kavitha Deshmukh',
-          area: 'HSR Layout, Bengaluru',
-          portals: ['Home'],
-          lastOrder: '30 Nov 2026',
-          totalOrders: 9,
-          groupedOrders: {
-            'Home': [
-              { id: 'NB-10461', date: '30 Nov 2026', total: '₹495', status: 'Delivered' },
-              { id: 'NB-10412', date: '24 Nov 2026', total: '₹610', status: 'Delivered' }
-            ]
-          }
+          return map.get(key);
         }
-      ];
+        const u = S.getUser();
+        const z = S.getZone();
+        if (u && u.phone) {
+          ensure('+91 ' + u.phone, u.name || 'Signed-in Customer', (z && z.shortArea) || 'Bengaluru');
+        }
+        S.getAllOrders().forEach((o) => {
+          const pName = o.portal === 'hotel' ? 'Hotel & Canteen' : 'Home';
+          const c = ensure(o.phone || '+91 98450 12345', o.customer || 'Ramesh Nair', (o.area || 'Bengaluru') + ', Bengaluru');
+          if (!c.portals.includes(pName)) c.portals.push(pName);
+          if (!c.groupedOrders[pName]) c.groupedOrders[pName] = [];
+          c.groupedOrders[pName].push({ id: o.id, date: o.dateISO || 'Today', total: S.formatINR(o.total || 0), status: o.badge || o.status || 'Active' });
+          c.totalOrders += 1;
+        });
+        S.getQuotes().forEach((q) => {
+          const c = ensure(q.phone || '+91 99002 77312', q.customer || 'Sri Venkateshwara Sabha', q.title || 'Bengaluru');
+          if (!c.portals.includes('Custom')) c.portals.push('Custom');
+          if (!c.groupedOrders['Custom']) c.groupedOrders['Custom'] = [];
+          c.groupedOrders['Custom'].push({ id: q.id, date: q.date || 'Today', total: q.total ? S.formatINR(q.total) : 'Pending quote', status: q.status || 'Pending' });
+          c.totalOrders += 1;
+        });
+        return Array.from(map.values());
+      }
 
       const tbody = document.getElementById('customers-tbody');
       const searchInput = document.getElementById('customer-search');
       const backdrop = document.getElementById('customer-drawer-backdrop');
 
       function renderTable() {
+        const customers = getCustomersList();
         const q = searchInput.value.trim().toLowerCase();
         const filtered = customers.filter(c => !q || c.phone.toLowerCase().includes(q) || c.name.toLowerCase().includes(q));
         tbody.innerHTML = filtered.map(c => `
@@ -298,7 +274,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <td class="py-md px-sm font-title text-body-md text-on-surface whitespace-nowrap">${c.name}</td>
             <td class="py-md px-sm">
               <div class="flex flex-wrap items-center gap-xs">
-                ${c.portals.map(p => `<span class="inline-block whitespace-nowrap px-sm py-xs rounded-pill font-label text-label-sm ${portalBadgeClass[p]}">${p}</span>`).join('')}
+                ${c.portals.length ? c.portals.map(p => `<span class="inline-block whitespace-nowrap px-sm py-xs rounded-pill font-label text-label-sm ${portalBadgeClass[p]}">${p}</span>`).join('') : '<span class="font-label text-label-sm text-on-surface-variant">Registered</span>'}
               </div>
             </td>
             <td class="py-md px-sm font-body text-body-md text-on-surface-variant whitespace-nowrap">${c.lastOrder}</td>
@@ -337,7 +313,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       tbody.addEventListener('click', e => {
         const row = e.target.closest('.customer-row');
         if (row) {
-          const c = customers.find(x => x.id === row.dataset.customerId);
+          const c = getCustomersList().find(x => x.id === row.dataset.customerId);
           if (c) openCustomerDrawer(c);
         }
       });
@@ -346,31 +322,13 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           const row = e.target.closest('.customer-row');
           if (row) {
             e.preventDefault();
-            const c = customers.find(x => x.id === row.dataset.customerId);
+            const c = getCustomersList().find(x => x.id === row.dataset.customerId);
             if (c) openCustomerDrawer(c);
           }
         }
       });
       document.getElementById('close-customer-drawer').addEventListener('click', () => backdrop.classList.add('hidden'));
       backdrop.addEventListener('click', e => { if (e.target === backdrop) backdrop.classList.add('hidden'); });
-
-      if (window.NBState) {
-        window.NBState.nbApi('/api/admin/customers').then(res => {
-          if (res && Array.isArray(res.customers) && res.customers.length) {
-            customers.splice(0, customers.length, ...res.customers.map(u => ({
-              id: 'u-' + u.id,
-              phone: u.phone_e164,
-              name: u.full_name,
-              area: 'Zone ' + (u.default_zone_id || 1),
-              portals: [u.category_mode === 'hotel' ? 'Hotel & Canteen' : u.category_mode === 'custom' ? 'Custom' : 'Home'],
-              lastOrder: (u.created_at || '').slice(0, 10),
-              totalOrders: u.order_count || 0,
-              groupedOrders: {}
-            })));
-            renderTable();
-          }
-        }).catch(() => {});
-      }
 
       renderTable();
     })();

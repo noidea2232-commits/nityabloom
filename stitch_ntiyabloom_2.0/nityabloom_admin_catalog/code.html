@@ -97,6 +97,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   <link rel="stylesheet" href="../../shared/tactile-interactions.css">
   <script src="https://cdn.jsdelivr.net/npm/lucide@latest/dist/umd/lucide.min.js"></script>
   <script>document.addEventListener('DOMContentLoaded', () => lucide.createIcons());</script>
+  <script src="../../shared/nityabloom-state.js"></script>
   <style>
     .shadow-raised { box-shadow: 8px 8px 18px #CBC5BA, -8px -8px 18px #FFFFFF; }
     .shadow-raised-sm { box-shadow: 4px 4px 9px #CBC5BA, -4px -4px 9px #FFFFFF; }
@@ -126,23 +127,23 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       </div>
 
       <nav aria-label="Admin navigation" class="flex flex-col gap-sm">
-        <a href="../admin-orders/AdminOrders.html" class="min-h-touch-min px-md py-sm rounded-button bg-surface text-on-surface-variant hover:text-on-surface focus-ring flex items-center gap-sm">
+        <a href="../nityabloom_admin_orders/code.html" class="min-h-touch-min px-md py-sm rounded-button bg-surface text-on-surface-variant hover:text-on-surface focus-ring flex items-center gap-sm">
           <i data-lucide="package" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
           <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Orders</span>
         </a>
-        <a href="AdminCatalog.html" aria-current="page" class="min-h-touch-min px-md py-sm rounded-button shadow-pressed bg-surface-secondary text-on-surface focus-ring flex items-center gap-sm">
+        <a href="../nityabloom_admin_catalog/code.html" aria-current="page" class="min-h-touch-min px-md py-sm rounded-button shadow-pressed bg-surface-secondary text-on-surface focus-ring flex items-center gap-sm">
           <i data-lucide="flower-2" class="w-4 h-4 text-on-surface" stroke-width="2" aria-hidden="true"></i>
           <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Catalog</span>
         </a>
-        <a href="#pricing" class="min-h-touch-min px-md py-sm rounded-button bg-surface text-on-surface-variant hover:text-on-surface focus-ring flex items-center gap-sm">
+        <a href="../nityabloom_admin_pricing_slots/code.html" class="min-h-touch-min px-md py-sm rounded-button bg-surface text-on-surface-variant hover:text-on-surface focus-ring flex items-center gap-sm">
           <i data-lucide="tags" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
           <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Pricing &amp; slots</span>
         </a>
-        <a href="#quotes" class="min-h-touch-min px-md py-sm rounded-button bg-surface text-on-surface-variant hover:text-on-surface focus-ring flex items-center gap-sm">
+        <a href="../nityabloom_admin_quotes_dispatch/code.html" class="min-h-touch-min px-md py-sm rounded-button bg-surface text-on-surface-variant hover:text-on-surface focus-ring flex items-center gap-sm">
           <i data-lucide="clipboard-list" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
           <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Quotes &amp; dispatch</span>
         </a>
-        <a href="#customers" class="min-h-touch-min px-md py-sm rounded-button bg-surface text-on-surface-variant hover:text-on-surface focus-ring flex items-center gap-sm">
+        <a href="../nityabloom_admin_customers/code.html" class="min-h-touch-min px-md py-sm rounded-button bg-surface text-on-surface-variant hover:text-on-surface focus-ring flex items-center gap-sm">
           <i data-lucide="users" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
           <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Customers</span>
         </a>
@@ -151,7 +152,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
     <div class="flex flex-col gap-xs pt-lg">
       <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Sourcing Desk · Bengaluru</span>
-      <a href="../login/Login.html" class="min-h-touch-min px-md py-xs rounded-button shadow-raised-sm bg-surface text-on-surface btn-tactile focus-ring inline-flex items-center gap-xs">
+      <a href="../nityabloom_login/code.html" class="min-h-touch-min px-md py-xs rounded-button shadow-raised-sm bg-surface text-on-surface btn-tactile focus-ring inline-flex items-center gap-xs">
         <i data-lucide="log-out" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
         <span data-design-text-token="label-sm" class="font-label text-label-sm">Log out</span>
       </a>
@@ -476,40 +477,11 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         custom: { label: 'Custom catalog', chip: 'Custom', badgeClass: 'bg-sand-tint text-on-sand-tint' }
       };
 
-      const catalogData = {
-        home: {
-          categories: ['Flowers', 'Vegetables', 'Fruits', 'Pooja essentials'],
-          items: [
-            { id: 'h1', name: 'Gendu Marigold', category: 'Flowers', img: '../../images/prod_marigold.jpg', desc: 'Fresh morning harvest orange marigold.', packs: [{ label: '250 g', price: 35 }, { label: '500 g', price: 65 }, { label: '1 kg', price: 120 }, { label: '2 kg', price: 230 }], stock: 'in', vis: 'visible' },
-            { id: 'h2', name: 'Madurai Malli Jasmine String', category: 'Flowers', img: '../../images/prod_jasmine.jpg', desc: 'Hand-tied fragrant jasmine string.', packs: [{ label: '1 m String', price: 120 }, { label: '3 m String', price: 340 }], stock: 'in', vis: 'visible' },
-            { id: 'h3', name: 'Nati Tomato', category: 'Vegetables', img: '../../images/prod_tomato.jpg', desc: 'Farm-fresh local nati tomatoes.', packs: [{ label: '500 g', price: 26 }, { label: '1 kg', price: 48 }, { label: '2 kg', price: 92 }], stock: 'in', vis: 'visible' },
-            { id: 'h4', name: 'Yelakki Banana', category: 'Fruits', img: '../../images/prod_banana.jpg', desc: 'Sweet small-bunch Yelakki bananas.', packs: [{ label: 'Bunch', price: 88 }, { label: '1 kg', price: 95 }], stock: 'in', vis: 'visible' },
-            { id: 'h5', name: 'Bhimseni Camphor', category: 'Pooja essentials', img: '../../images/prod_camphor.jpg', desc: 'Pure crystal camphor for daily aarti.', packs: [{ label: '100 g', price: 145 }, { label: '250 g', price: 330 }], stock: 'out', vis: 'visible' }
-          ]
-        },
-        hotel: {
-          categories: ['Kitchen Vegetables', 'Bulk Flowers', 'Bulk Fruits'],
-          items: [
-            { id: 'hc1', name: 'Nashik Red Onion', category: 'Kitchen Vegetables', img: '../../images/prod_onion.jpg', desc: 'Graded dry red onions for commercial kitchens.', packs: [{ label: '25 kg bag', price: 1150 }, { label: '30 kg bag', price: 1350 }], stock: 'in', vis: 'visible' },
-            { id: 'hc2', name: 'Agra Potato', category: 'Kitchen Vegetables', img: '../../images/prod_potato.jpg', desc: 'Washed medium-large cooking potatoes.', packs: [{ label: '25 kg bag', price: 980 }, { label: '30 kg bag', price: 1140 }], stock: 'in', vis: 'visible' },
-            { id: 'hc3', name: 'Nati Tomato Crate', category: 'Kitchen Vegetables', img: '../../images/prod_tomato.jpg', desc: '25 kg vented crate for kitchen prep.', packs: [{ label: 'Bulk crate', price: 1080 }], stock: 'in', vis: 'visible' },
-            { id: 'hc4', name: 'Banana Bunches', category: 'Bulk Fruits', img: '../../images/prod_banana.jpg', desc: '10-dozen ripening-graded bunches.', packs: [{ label: 'Bulk crate', price: 1450 }], stock: 'in', vis: 'visible' },
-            { id: 'hc5', name: 'Rice Flowers', category: 'Bulk Flowers', img: '../../images/prod_rice_flowers.jpg', desc: 'Fresh temple & reception decor blooms.', packs: [{ label: 'Bulk crate', price: 920 }], stock: 'in', vis: 'hidden' }
-          ]
-        },
-        custom: {
-          categories: ['Event Garlands', 'Bulk Pooja Kits', 'Produce Hampers'],
-          items: [
-            { id: 'c1', name: 'Gendu Marigold Garland (2m)', category: 'Event Garlands', img: '../../images/prod_marigold.jpg', desc: 'Thick 2-meter event garlands made to order.', packs: [{ label: '10 pcs', price: 2200 }, { label: '25 pcs', price: 5200 }], stock: 'in', vis: 'visible' },
-            { id: 'c2', name: 'Madurai Jasmine String (Bulk)', category: 'Event Garlands', img: '../../images/prod_jasmine.jpg', desc: 'Event-grade fresh jasmine strands.', packs: [{ label: '20 m', price: 2100 }, { label: '40 m', price: 3900 }], stock: 'in', vis: 'visible' },
-            { id: 'c3', name: 'Bhimseni Camphor Bulk Pack', category: 'Bulk Pooja Kits', img: '../../images/prod_camphor.jpg', desc: 'Temple & festival camphor tins.', packs: [{ label: '1 kg', price: 1320 }, { label: '3 kg', price: 3750 }], stock: 'in', vis: 'visible' }
-          ]
-        }
-      };
+      let catalogData = window.NityaBloomState.getCatalogDraft();
 
       let currentPortal = 'home';
       let activeCategory = 'all';
-      let unpublishedCount = 4;
+      let unpublishedCount = window.NityaBloomState.getCatalogMeta().unpublishedCount || 0;
       let selectedIds = new Set(['h1']);
       let editingItemId = null;
       let drawerStock = 'in';
@@ -543,6 +515,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
       function markUnpublished(delta = 1) {
         unpublishedCount += delta;
+        window.NityaBloomState.saveCatalogDraft(catalogData, unpublishedCount);
         unpublishedText.textContent = 'Unpublished changes: ' + unpublishedCount;
         unpublishedBanner.classList.remove('hidden');
       }
@@ -1073,40 +1046,28 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       });
 
       // Banner Publish / Discard
-      document.getElementById('publish-btn').addEventListener('click', async () => {
-        if (window.NBState) {
-          const items = catalogData[currentPortal].items || [];
-          for (const item of items.slice(0, 10)) {
-            const basePack = item.packs[0] || { label: 'Standard', price: 100 };
-            try {
-              await window.NBState.nbApi('/api/admin/catalog', {
-                method: 'POST',
-                body: {
-                  slug: currentPortal + ':' + item.id,
-                  name: item.name,
-                  category: item.category,
-                  category_mode: currentPortal,
-                  pack_label: basePack.label,
-                  unit: 'unit',
-                  image_url: item.img,
-                  is_visible: item.vis === 'hidden' ? 0 : 1,
-                  price_paise: Math.round((Number(basePack.price) || 0) * 100),
-                  in_stock: item.stock === 'in' ? 1 : 0
-                }
-              });
-            } catch (e) {}
-          }
-        }
+      document.getElementById('publish-btn').addEventListener('click', () => {
+        window.NityaBloomState.publishCatalog(catalogData);
         unpublishedCount = 0;
         unpublishedBanner.classList.add('hidden');
-        showToast('Catalog published to live portal');
+        showToast('Catalog published live to client portals');
       });
       document.getElementById('discard-btn').addEventListener('click', () => {
+        catalogData = window.NityaBloomState.discardCatalogDraft();
         unpublishedCount = 0;
+        activeCategory = 'all';
         unpublishedBanner.classList.add('hidden');
+        renderCategories();
+        renderItems();
         showToast('Draft changes discarded');
       });
 
+      if (unpublishedCount > 0) {
+        unpublishedText.textContent = 'Unpublished changes: ' + unpublishedCount;
+        unpublishedBanner.classList.remove('hidden');
+      } else {
+        unpublishedBanner.classList.add('hidden');
+      }
       renderCategories();
       renderItems();
     })();

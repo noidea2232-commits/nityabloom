@@ -234,17 +234,7 @@
     ];
 
     const HREF_MAP = [
-      [/nityabloom_landing\/code\.html/i, "nityabloom_landing"],
-      [/nityabloom_login\/code\.html/i, "nityabloom_login"],
-      [/nityabloom_otp_verification\/code\.html/i, "nityabloom_otp_verification"],
-      [/nityabloom_zone_location\/code\.html/i, "nityabloom_zone_location"],
-      [/nityabloom_choose_portal\/code\.html/i, "nityabloom_choose_portal"],
-      [/nityabloom_home_shop\/code\.html/i, "nityabloom_home_shop"],
-      [/nityabloom_home_product_detail\/code\.html/i, "nityabloom_home_product_detail"],
-      [/nityabloom_home_cart_drawer\/code\.html/i, "nityabloom_home_cart_drawer"],
-      [/nityabloom_home_mobile_cart\/code\.html/i, "nityabloom_home_mobile_cart"],
-      [/nityabloom_hotel_canteen_bulk_shop\/code\.html/i, "nityabloom_hotel_canteen_bulk_shop"],
-      [/nityabloom_custom_new_request\/code\.html/i, "nityabloom_custom_new_request"],
+      [/(nityabloom_[a-z0-9_]+)\/code\.html/i, "$1"],
       [/login\/login\.html/i, "nityabloom_login"],
       [/portal-select\/ChoosePortal\.html/i, "nityabloom_choose_portal"],
       [/home-shop\/homeshop\.html/i, "nityabloom_home_shop"],
@@ -366,6 +356,8 @@
     function resolveHref(href) {
       if (!href) return null;
       const value = href.replace(location.origin, "");
+      const direct = value.match(/(nityabloom_[a-z0-9_]+)\/code\.html/i);
+      if (direct) return direct[1];
       for (const [re, id] of HREF_MAP) {
         if (re.test(value)) return id;
       }
@@ -388,7 +380,7 @@
         if (isMobileHome(current)) return "nityabloom_home_mobile_checkout";
         return "nityabloom_home_checkout";
       }
-      if (t.includes("phonepe") || t.includes("approve and pay")) {
+      if (t.includes("phonepe") || t.includes("approve and pay") || /^pay\s+₹/i.test(t)) {
         if (isCustom(current)) return "nityabloom_custom_my_quotations";
         if (isHotel(current)) return "nityabloom_hotel_canteen_orders";
         if (isMobileHome(current)) return "nityabloom_home_mobile_order_tracking_nb_10482";
@@ -418,7 +410,9 @@
         return "nityabloom_home_cart_drawer";
       }
       if (t === "back to bulk shop") return "nityabloom_hotel_canteen_bulk_shop";
-      if (t === "account" || t === "saved addresses") return "nityabloom_home_account";
+      if (t === "account" || (t === "saved addresses" && !isHotel(current) && !isCustom(current))) {
+        return "nityabloom_home_account";
+      }
       if (t.includes("submit quote request")) return "nityabloom_custom_my_quotations";
       if (t.includes("approve order")) return "nityabloom_hotel_canteen_checkout";
       if (t.includes("express slot")) return "nityabloom_home_delivery_slots";

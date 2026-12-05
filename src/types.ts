@@ -1,12 +1,14 @@
 export type UserRole = 'customer' | 'rider' | 'admin';
-export type CategoryMode = 'home' | 'hotel' | 'custom';
+export type PortalType = 'home' | 'hotel' | 'custom';
 
 export interface Env {
   ASSETS: Fetcher;
   DB: D1Database;
   SESSIONS: KVNamespace;
+  ORDER_TRACKING: DurableObjectNamespace;
   ENVIRONMENT?: string;
   SESSION_SECRET: string;
+  TURNSTILE_SECRET_KEY?: string;
   WHATSAPP_API_URL?: string;
   WHATSAPP_API_TOKEN?: string;
   WHATSAPP_PHONE_NUMBER_ID?: string;
@@ -21,17 +23,15 @@ export interface Env {
 }
 
 export interface AuthUser {
-  id: number;
-  phone_e164: string;
-  full_name: string;
+  id: string;
+  name: string;
+  phone: string;
   role: UserRole;
-  category_mode: CategoryMode;
-  default_zone_id: number | null;
-  saved_address_json: string | null;
-  is_active: number;
+  active_portal: string | null;
+  zone_id: number | null;
+  created_at: string;
 }
 
 export interface AppVariables {
   user?: AuthUser;
-  sessionTokenHash?: string;
 }

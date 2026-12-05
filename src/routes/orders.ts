@@ -1,263 +1,490 @@
 import { Hono } from 'hono';
+import { generateFourDigitOtp, generateOrderNumber, generateQuoteNumber } from '../lib/crypto';
 import {
-  generateFourDigitOtp,
-  generateOrderNumber,
-  generateQuoteNumber,
-  generateRandomToken,
-  sha256Hex
-} from '../lib/crypto';
-import { computeOrderPricing, type OrderLineRequest } from '../lib/pricing';
+  checkPhonePeStatus,
+  decodeBase64Utf8,
+  initiatePhonePePayment,
+  isPhonePeMockMode,
+  verifyPhonePeXVerify
+} from '../lib/phonepe';
 import { requireAuth } from '../lib/session';
-import type { AppVariables, CategoryMode, Env } from '../types';
+import { sendOrderConfirmedWhatsApp } from '../lib/whatsapp';
+import type { AppVariables, Env } from '../types';
 
 export const orderRoutes = new Hono<{ Bindings: Env; Variables: AppVariables }>();
-export const quotationRoutes = new Hono<{ Bindings: Env; Variables: AppVariables }>();
+export const quoteRoutes = new Hono<{ Bindings: Env; Variables: AppVariables }>();
+export const checkoutRoutes = new Hono<{ Bindings: Env; Variables: AppVariables }>();
+export const webhookRoutes = new Hono<{ Bindings: Env; Variables: AppVariables }>();
+
+async function finalizeOrderPayment(
+  env: Env,
+  originUrl: string,
+  orderId: string,
+  txnId: string
+): Promise<{ ok: boolean; duplicate: boolean }> {
+  const order = await env.DB.prepare(
+    `SELECT o.id, o.user_id, o.portal, o.payment_status, u.phone
+     FROM orders o
+     JOIN users u ON u.id = o.user_id
+     WHERE o.id = ?`
+  )
+    .bind(orderId)
+    .first<{ id: string; user_id: string; portal: string; payment_status: string; phone: string }>();
+
+  if (!order) return { ok: false, duplicate: false };
+  if (order.payment_status === 'Paid') return { ok: true, duplicate: true };
+
+  const deliveryOtp = generateFourDigitOtp();
+  await Promise.all([
+    env.DB.prepare(
+      `UPDATE orders
+       SET payment_status = 'Paid',
+           payment_txn_id = ?,
+           delivery_otp = ?,
+           otp_status = 'Pending verification',
+           status_badge = 'Order confirmed'
+       WHERE id = ? AND payment_status != 'Paid'`
+    )
+      .bind(txnId, deliveryOtp, orderId)
+      .run(),
+    env.DB.prepare(`DELETE FROM carts WHERE user_id = ? AND portal = ?`)
+      .bind(order.user_id, order.portal)
+      .run()
+  ]);
+
+  const trackingUrl = `${originUrl}/stitch_ntiyabloom_2.0/nityabloom_home_order_tracking_nb_10482/code.html?orderId=${encodeURIComponent(orderId)}`;
+  await sendOrderConfirmedWhatsApp(env, {
+    phone: order.phone,
+    orderId,
+    trackingUrl,
+    deliveryOtp
+  });
+
+  return { ok: true, duplicate: false };
+}
+
+// ============================================================================
+// CHECKOUT & PHONEPE
+// ============================================================================
+
+checkoutRoutes.post('/phonepe-init', requireAuth, async (c) => {
+  const user = c.get('user')!;
+  const body = await c.req
+    .json<{
+      portal?: string;
+      zoneId?: string | number;
+      slotId?: string;
+      addressText?: string;
+      customerLat?: number;
+      customerLng?: number;
+      quoteId?: string;
+      items?: Array<{ id?: string; product_id?: string; packKey?: string; pack?: string; qty: number }>;
+    }>()
+    .catch(() => ({} as Record<string, unknown>));
+
+  const origin = new URL(c.req.url).origin;
+
+  // Case 1: Paying for an approved/quoted Custom Quote
+  if (typeof body.quoteId === 'string' && body.quoteId) {
+    const quote = await c.env.DB.prepare(`SELECT * FROM quotes WHERE id = ? AND user_id = ?`)
+      .bind(body.quoteId, user.id)
+      .first<{
+        id: string;
+        total_paise: number;
+        address_text: string;
+        customer_lat: number | null;
+        customer_lng: number | null;
+        items_json: string;
+        delivery_label: string;
+        status: string;
+      }>();
+
+    if (!quote) return c.json({ error: 'Quote not found' }, 404);
+    if (quote.total_paise <= 0) return c.json({ error: 'Quote has not been priced yet' }, 400);
+
+    const orderId = generateOrderNumber();
+    const nowIso = new Date().toISOString();
+    await c.env.DB.prepare(
+      `INSERT INTO orders (
+         id, user_id, portal, address_text, customer_lat, customer_lng,
+         zone_label, slot_label, items_json, items_summary, total_paise,
+         payment_status, status_badge, date_iso, created_at
+       ) VALUES (?, ?, 'custom', ?, ?, ?, 'Custom Zone', ?, ?, ?, ?, 'Pending', 'Awaiting payment', ?, ?)`
+    )
+      .bind(
+        orderId,
+        user.id,
+        quote.address_text,
+        quote.customer_lat,
+        quote.customer_lng,
+        quote.delivery_label,
+        quote.items_json,
+        `Custom Quote ${quote.id}`,
+        quote.total_paise,
+        nowIso.slice(0, 10),
+        nowIso
+      )
+      .run();
+
+    const payRes = await initiatePhonePePayment(c.env, {
+      merchantTransactionId: orderId,
+      merchantUserId: user.id,
+      amountPaise: quote.total_paise,
+      mobileNumber: user.phone
+    });
+    if (!payRes.ok) return c.json({ error: payRes.error }, 502);
+
+    const redirectUrl = payRes.mock
+      ? `${origin}/api/v1/checkout/phonepe-return?orderId=${encodeURIComponent(orderId)}&quoteId=${encodeURIComponent(quote.id)}&mock=1`
+      : payRes.redirect_url;
+
+    return c.json({ ok: true, orderId, total_paise: quote.total_paise, redirectUrl, mock: payRes.mock });
+  }
+
+  // Case 2: Home or Hotel Cart Checkout
+  const portal = body.portal === 'hotel' ? 'hotel' : 'home';
+  const reqItems = Array.isArray(body.items) ? body.items : [];
+  if (!reqItems.length) {
+    return c.json({ error: 'Order must contain at least one item' }, 400);
+  }
+
+  const zoneIdStr = body.zoneId ? (String(body.zoneId).startsWith('z') || String(body.zoneId).startsWith('hz') ? String(body.zoneId) : `${portal === 'hotel' ? 'hz' : 'z'}${body.zoneId}`) : (portal === 'hotel' ? 'hz1' : 'z1');
+  const zone = await c.env.DB.prepare(`SELECT * FROM delivery_zones WHERE id = ?`).bind(zoneIdStr).first<{
+    id: string;
+    name: string;
+    fee_paise: number;
+    rate_adjustment_pct: number;
+  }>();
+  const zoneFeePaise = zone?.fee_paise ?? 2900;
+  const zoneLabel = zone?.name ?? 'Zone 1';
+  const adjPct = zone?.rate_adjustment_pct ?? 0;
+
+  let slotFeePaise = 0;
+  let slotLabel = portal === 'hotel' ? 'Within 24 hours' : '30-40 min Express';
+  if (typeof body.slotId === 'string' && body.slotId) {
+    const slot = await c.env.DB.prepare(`SELECT * FROM delivery_slots WHERE id = ? AND enabled = 1`)
+      .bind(body.slotId)
+      .first<{ name: string; fee_paise: number }>();
+    if (slot) {
+      slotFeePaise = slot.fee_paise;
+      slotLabel = slot.name;
+    }
+  }
+
+  let subtotalPaise = 0;
+  const resolvedLines: Array<{ id: string; name: string; pack: string; qty: number; price_paise: number }> = [];
+
+  for (const line of reqItems) {
+    const qty = Number(line.qty);
+    if (!Number.isInteger(qty) || qty <= 0) {
+      return c.json({ error: 'Invalid item quantity' }, 400);
+    }
+    const prodId = String(line.product_id || line.id || '');
+    const product = await c.env.DB.prepare(`SELECT * FROM products WHERE id = ? AND visibility = 'visible'`)
+      .bind(prodId)
+      .first<{ id: string; name: string; stock_status: string }>();
+    if (!product || product.stock_status === 'out') {
+      return c.json({ error: `Product ${prodId} is unavailable` }, 400);
+    }
+
+    const { results: packs } = await c.env.DB.prepare(`SELECT * FROM product_packs WHERE product_id = ?`)
+      .bind(product.id)
+      .all<{ label: string; pack_key: string; price_paise: number; is_default: number }>();
+
+    const wantedPack = String(line.packKey || line.pack || '').toLowerCase();
+    const chosenPack =
+      packs.find((p) => p.pack_key.toLowerCase() === wantedPack || p.label.toLowerCase() === wantedPack) ||
+      packs.find((p) => p.is_default === 1) ||
+      packs[0];
+
+    if (!chosenPack) {
+      return c.json({ error: `No pricing pack found for ${product.name}` }, 400);
+    }
+
+    const unitPricePaise = Math.round(chosenPack.price_paise * (1 + adjPct / 100));
+    subtotalPaise += unitPricePaise * qty;
+    resolvedLines.push({
+      id: product.id,
+      name: product.name,
+      pack: chosenPack.label,
+      qty,
+      price_paise: unitPricePaise
+    });
+  }
+
+  const deliveryFeePaise = slotFeePaise > 0 ? slotFeePaise : zoneFeePaise;
+  const totalPaise = subtotalPaise + deliveryFeePaise;
+  const orderId = generateOrderNumber();
+  const nowIso = new Date().toISOString();
+  const itemsSummary = resolvedLines.map((l) => `${l.qty} × ${l.name} (${l.pack})`).join(', ');
+
+  await c.env.DB.prepare(
+    `INSERT INTO orders (
+       id, user_id, portal, address_text, customer_lat, customer_lng,
+       zone_label, slot_label, items_json, items_summary, total_paise,
+       payment_status, status_badge, date_iso, created_at
+     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'Pending', 'Awaiting payment', ?, ?)`
+  )
+    .bind(
+      orderId,
+      user.id,
+      portal,
+      typeof body.addressText === 'string' && body.addressText.trim() ? body.addressText.trim() : 'Bengaluru',
+      typeof body.customerLat === 'number' ? body.customerLat : null,
+      typeof body.customerLng === 'number' ? body.customerLng : null,
+      zoneLabel,
+      slotLabel,
+      JSON.stringify(resolvedLines),
+      itemsSummary,
+      totalPaise,
+      nowIso.slice(0, 10),
+      nowIso
+    )
+    .run();
+
+  const payRes = await initiatePhonePePayment(c.env, {
+    merchantTransactionId: orderId,
+    merchantUserId: user.id,
+    amountPaise: totalPaise,
+    mobileNumber: user.phone
+  });
+  if (!payRes.ok) return c.json({ error: payRes.error }, 502);
+
+  const redirectUrl = payRes.mock
+    ? `${origin}/api/v1/checkout/phonepe-return?orderId=${encodeURIComponent(orderId)}&mock=1`
+    : payRes.redirect_url;
+
+  return c.json({ ok: true, orderId, total_paise: totalPaise, redirectUrl, mock: payRes.mock });
+});
+
+checkoutRoutes.get('/phonepe-return', async (c) => {
+  const orderId = c.req.query('orderId') || '';
+  const quoteId = c.req.query('quoteId') || '';
+  const isMock = c.req.query('mock') === '1';
+  const origin = new URL(c.req.url).origin;
+
+  if (!orderId) {
+    return c.redirect(`${origin}/stitch_ntiyabloom_2.0/nityabloom_home_orders/code.html`);
+  }
+
+  const order = await c.env.DB.prepare(`SELECT id, portal, payment_status FROM orders WHERE id = ?`)
+    .bind(orderId)
+    .first<{ id: string; portal: string; payment_status: string }>();
+
+  if (order && order.payment_status !== 'Paid') {
+    if (isMock && isPhonePeMockMode(c.env)) {
+      await finalizeOrderPayment(c.env, origin, orderId, `TXN-PP-MOCK-${Date.now()}`);
+      if (quoteId) {
+        await c.env.DB.prepare(`UPDATE quotes SET status = 'Paid' WHERE id = ?`).bind(quoteId).run();
+      }
+    } else {
+      const remote = await checkPhonePeStatus(c.env, orderId);
+      if (remote && remote.code === 'PAYMENT_SUCCESS') {
+        await finalizeOrderPayment(c.env, origin, orderId, remote.data?.transactionId || `TXN-PP-${Date.now()}`);
+        if (quoteId) {
+          await c.env.DB.prepare(`UPDATE quotes SET status = 'Paid' WHERE id = ?`).bind(quoteId).run();
+        }
+      }
+    }
+  }
+
+  const portal = order?.portal || 'home';
+  if (portal === 'hotel') {
+    return c.redirect(`${origin}/stitch_ntiyabloom_2.0/nityabloom_hotel_canteen_orders/code.html?orderId=${encodeURIComponent(orderId)}`);
+  }
+  if (portal === 'custom') {
+    return c.redirect(`${origin}/stitch_ntiyabloom_2.0/nityabloom_custom_my_quotations/code.html?orderId=${encodeURIComponent(orderId)}`);
+  }
+  return c.redirect(`${origin}/stitch_ntiyabloom_2.0/nityabloom_home_order_tracking_nb_10482/code.html?orderId=${encodeURIComponent(orderId)}`);
+});
+
+webhookRoutes.post('/phonepe', async (c) => {
+  const xVerify = c.req.header('x-verify') || c.req.header('X-VERIFY');
+  const body = await c.req.json<{ response?: string }>().catch(() => ({} as { response?: string }));
+  if (!body.response) return c.json({ error: 'Missing response' }, 400);
+
+  const saltKey = c.env.PHONEPE_SALT_KEY || '';
+  const saltIndex = c.env.PHONEPE_SALT_INDEX || '1';
+  const valid = await verifyPhonePeXVerify(body.response, xVerify, saltKey, saltIndex);
+  if (!valid) {
+    return c.json({ error: 'Invalid X-VERIFY signature' }, 401);
+  }
+
+  let decoded: {
+    code?: string;
+    data?: { merchantTransactionId?: string; transactionId?: string; amount?: number };
+  };
+  try {
+    decoded = JSON.parse(decodeBase64Utf8(body.response));
+  } catch {
+    return c.json({ error: 'Malformed response' }, 400);
+  }
+
+  const orderId = decoded.data?.merchantTransactionId;
+  if (!orderId) return c.json({ error: 'Missing merchantTransactionId' }, 400);
+
+  if (decoded.code === 'PAYMENT_SUCCESS') {
+    const origin = new URL(c.req.url).origin;
+    const res = await finalizeOrderPayment(c.env, origin, orderId, decoded.data?.transactionId || `TXN-PP-${Date.now()}`);
+    if (!res.ok) return c.json({ error: 'Order not found' }, 404);
+    return c.json({ ok: true, status: 'Paid', duplicate: res.duplicate });
+  }
+
+  await c.env.DB.prepare(`UPDATE orders SET payment_status = 'Failed', status_badge = 'Payment failed' WHERE id = ?`)
+    .bind(orderId)
+    .run();
+  return c.json({ ok: true, status: 'Failed' });
+});
+
+// ============================================================================
+// ORDERS & LIVE TRACKING
+// ============================================================================
+
+orderRoutes.get('/:orderId/track', async (c) => {
+  const orderId = c.req.param('orderId');
+
+  // WebSocket Upgrade -> forward to OrderTrackingRoom Durable Object
+  if (c.req.header('Upgrade')?.toLowerCase() === 'websocket') {
+    const id = c.env.ORDER_TRACKING.idFromName(orderId);
+    const stub = c.env.ORDER_TRACKING.get(id);
+    return stub.fetch(c.req.raw);
+  }
+
+  // Standard HTTP GET -> JSON telemetry snapshot for 5s polling fallback
+  const order = await c.env.DB.prepare(
+    `SELECT id, portal, address_text, customer_lat, customer_lng, zone_label, slot_label,
+            rider_name, rider_lat, rider_lng, eta_minutes, otp_status, status_badge
+     FROM orders WHERE id = ?`
+  )
+    .bind(orderId)
+    .first<{
+      id: string;
+      portal: string;
+      address_text: string;
+      customer_lat: number | null;
+      customer_lng: number | null;
+      zone_label: string;
+      slot_label: string;
+      rider_name: string | null;
+      rider_lat: number | null;
+      rider_lng: number | null;
+      eta_minutes: number | null;
+      otp_status: string;
+      status_badge: string;
+    }>();
+
+  if (!order) return c.json({ error: 'Order not found' }, 404);
+
+  const isDelivered = order.status_badge === 'Delivered';
+  return c.json({
+    orderId: order.id,
+    status_badge: order.status_badge,
+    otp_status: order.otp_status,
+    rider_name: order.rider_name,
+    lat: isDelivered ? null : order.rider_lat,
+    lng: isDelivered ? null : order.rider_lng,
+    etaMin: isDelivered ? 0 : order.eta_minutes ?? 12,
+    progress: isDelivered ? 1 : order.rider_lat ? 0.55 : 0.15
+  });
+});
 
 orderRoutes.use('*', requireAuth);
 
-orderRoutes.post('/', async (c) => {
-  const user = c.get('user')!;
-  const body = await c.req.json<{
-    category_mode?: CategoryMode;
-    zone_id?: number;
-    slot_id?: number;
-    pincode?: string;
-    delivery_address?: Record<string, unknown> | string;
-    items?: OrderLineRequest[];
-  }>().catch(() => ({} as Record<string, unknown>));
-
-  const mode = (body.category_mode as CategoryMode) || 'home';
-  if (mode !== 'home' && mode !== 'hotel') {
-    return c.json({ error: 'Direct checkout supports home or hotel mode. Use /api/quotations for custom.' }, 400);
-  }
-
-  const pincode = typeof body.pincode === 'string' ? body.pincode.trim() : '';
-  const slotId = Number(body.slot_id);
-  if (!/^\d{6}$/.test(pincode) || !Number.isInteger(slotId)) {
-    return c.json({ error: 'Valid 6-digit pincode and slot_id are required' }, 400);
-  }
-
-  const priced = await computeOrderPricing(c.env.DB, {
-    mode,
-    zoneId: body.zone_id ? Number(body.zone_id) : null,
-    pincode,
-    slotId,
-    items: Array.isArray(body.items) ? (body.items as OrderLineRequest[]) : []
-  });
-
-  if (!priced.ok) {
-    return c.json({ error: priced.error }, priced.status as 400);
-  }
-
-  const orderNumber = generateOrderNumber();
-  const addressJson =
-    typeof body.delivery_address === 'string'
-      ? JSON.stringify({ line1: body.delivery_address, pincode })
-      : JSON.stringify(body.delivery_address || { line1: priced.data.zone.default_address, pincode });
-
-  const orderRes = await c.env.DB.prepare(
-    `INSERT INTO orders (
-       order_number, user_id, category_mode, zone_id, slot_id,
-       delivery_address_json, pincode, subtotal_paise, delivery_fee_paise, total_paise,
-       status, payment_status
-     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending_payment', 'pending')`
-  )
-    .bind(
-      orderNumber,
-      user.id,
-      mode,
-      priced.data.zone.id,
-      priced.data.slot.id,
-      addressJson,
-      pincode,
-      priced.data.subtotal_paise,
-      priced.data.delivery_fee_paise,
-      priced.data.total_paise
-    )
-    .run();
-
-  const orderId = Number(orderRes.meta.last_row_id);
-
-  for (const item of priced.data.items) {
-    await c.env.DB.prepare(
-      `INSERT INTO order_items (order_id, product_id, item_name, pack_label, qty, unit_price_paise, line_total_paise)
-       VALUES (?, ?, ?, ?, ?, ?, ?)`
-    )
-      .bind(orderId, item.product_id, item.item_name, item.pack_label, item.qty, item.unit_price_paise, item.line_total_paise)
-      .run();
-  }
-
-  const trackingToken = generateRandomToken(32);
-  const handoverOtp = generateFourDigitOtp();
-  const otpHash = await sha256Hex(`${orderNumber}:${handoverOtp}:${c.env.SESSION_SECRET || 'nb-default'}`);
-
-  await c.env.DB.prepare(
-    `INSERT INTO delivery_tracking (order_id, tracking_token, otp_hash, gps_locked)
-     VALUES (?, ?, ?, 0)`
-  )
-    .bind(orderId, trackingToken, otpHash)
-    .run();
-
-  await c.env.DB.prepare(
-    `INSERT INTO order_events (order_id, event_type, actor_type, actor_id, payload_json)
-     VALUES (?, 'order_created', 'customer', ?, ?)`
-  )
-    .bind(orderId, String(user.id), JSON.stringify({ total_paise: priced.data.total_paise }))
-    .run();
-
-  return c.json(
-    {
-      ok: true,
-      order: {
-        id: orderId,
-        order_number: orderNumber,
-        category_mode: mode,
-        status: 'pending_payment',
-        payment_status: 'pending',
-        subtotal_paise: priced.data.subtotal_paise,
-        delivery_fee_paise: priced.data.delivery_fee_paise,
-        total_paise: priced.data.total_paise,
-        zone: priced.data.zone.name,
-        slot: priced.data.slot.label,
-        items: priced.data.items,
-        tracking_token: trackingToken,
-        handover_otp: handoverOtp
-      }
-    },
-    201
-  );
-});
-
 orderRoutes.get('/', async (c) => {
   const user = c.get('user')!;
-  const { results } = await c.env.DB.prepare(
-    `SELECT o.*, dt.tracking_token, dt.gps_locked, dt.delivered_at, dt.expires_at
-     FROM orders o
-     LEFT JOIN delivery_tracking dt ON dt.order_id = o.id
-     WHERE o.user_id = ?
-     ORDER BY o.id DESC LIMIT 50`
-  )
-    .bind(user.id)
-    .all();
+  const portal = c.req.query('portal');
+  const { results } = portal
+    ? await c.env.DB.prepare(`SELECT * FROM orders WHERE user_id = ? AND portal = ? ORDER BY created_at DESC LIMIT 50`)
+        .bind(user.id, portal)
+        .all()
+    : await c.env.DB.prepare(`SELECT * FROM orders WHERE user_id = ? ORDER BY created_at DESC LIMIT 50`)
+        .bind(user.id)
+        .all();
 
   return c.json({ orders: results });
 });
 
-orderRoutes.get('/:orderNumber', async (c) => {
+orderRoutes.get('/:orderId', async (c) => {
   const user = c.get('user')!;
-  const orderNumber = c.req.param('orderNumber');
-
-  const order = await c.env.DB.prepare(
-    `SELECT o.*, dt.tracking_token, dt.gps_locked, dt.delivered_at, dt.expires_at
-     FROM orders o
-     LEFT JOIN delivery_tracking dt ON dt.order_id = o.id
-     WHERE o.order_number = ? AND o.user_id = ?`
-  )
-    .bind(orderNumber, user.id)
-    .first<{ id: number }>();
-
-  if (!order) {
-    return c.json({ error: 'Order not found' }, 404);
+  const orderId = c.req.param('orderId');
+  const order = await c.env.DB.prepare(`SELECT * FROM orders WHERE id = ?`).bind(orderId).first<Record<string, unknown>>();
+  if (!order) return c.json({ error: 'Order not found' }, 404);
+  if (order.user_id !== user.id && user.role !== 'admin') {
+    return c.json({ error: 'Forbidden' }, 403);
   }
-
-  const [{ results: items }, { results: events }] = await Promise.all([
-    c.env.DB.prepare(`SELECT * FROM order_items WHERE order_id = ?`).bind(order.id).all(),
-    c.env.DB.prepare(`SELECT * FROM order_events WHERE order_id = ? ORDER BY id ASC`).bind(order.id).all()
-  ]);
-
-  return c.json({ order, items, events });
+  // Mask delivery_otp for Admin; expose only to customer owner
+  if (user.role === 'admin' && order.user_id !== user.id) {
+    delete order.delivery_otp;
+  }
+  return c.json({ order });
 });
 
 // ============================================================================
-// CUSTOM QUOTATIONS
+// CUSTOM QUOTES
 // ============================================================================
 
-quotationRoutes.use('*', requireAuth);
+quoteRoutes.use('*', requireAuth);
 
-quotationRoutes.post('/', async (c) => {
+quoteRoutes.post('/', async (c) => {
   const user = c.get('user')!;
-  const body = await c.req.json<{
-    zone_id?: number;
-    delivery_date?: string;
-    delivery_address?: string;
-    notes?: string;
-    items?: Array<{ name: string; qty: number; unit?: string; notes?: string }>;
-  }>().catch(() => ({} as Record<string, unknown>));
+  const body = await c.req
+    .json<{
+      title?: string;
+      delivery_label?: string;
+      address_text?: string;
+      customer_lat?: number;
+      customer_lng?: number;
+      notes?: string;
+      items?: Array<{ name: string; qty: number; unit?: string; rate?: number }>;
+    }>()
+    .catch(() => ({} as Record<string, unknown>));
 
-  const deliveryDate = typeof body.delivery_date === 'string' ? body.delivery_date.trim() : '';
-  const deliveryAddress = typeof body.delivery_address === 'string' ? body.delivery_address.trim() : '';
   const items = Array.isArray(body.items) ? body.items : [];
-
-  if (!deliveryDate || !deliveryAddress || items.length === 0) {
-    return c.json({ error: 'delivery_date, delivery_address, and at least one item are required' }, 400);
+  if (!items.length || !body.address_text) {
+    return c.json({ error: 'items and address_text are required' }, 400);
   }
 
-  const quoteNumber = generateQuoteNumber();
+  const quoteId = generateQuoteNumber();
+  const nowIso = new Date().toISOString();
   await c.env.DB.prepare(
-    `INSERT INTO quotations (quote_number, user_id, zone_id, delivery_date, delivery_address, items_json, notes, status)
-     VALUES (?, ?, ?, ?, ?, ?, ?, 'pending')`
+    `INSERT INTO quotes (
+       id, user_id, customer_name, phone, title, delivery_label, address_text,
+       customer_lat, customer_lng, status, items_json, notes, created_at
+     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'Pending', ?, ?, ?)`
   )
     .bind(
-      quoteNumber,
+      quoteId,
       user.id,
-      body.zone_id ? Number(body.zone_id) : user.default_zone_id,
-      deliveryDate,
-      deliveryAddress,
+      user.name,
+      user.phone,
+      typeof body.title === 'string' && body.title.trim() ? body.title.trim() : 'Custom Event Order',
+      typeof body.delivery_label === 'string' ? body.delivery_label : 'Scheduled Event Delivery',
+      String(body.address_text).trim(),
+      typeof body.customer_lat === 'number' ? body.customer_lat : null,
+      typeof body.customer_lng === 'number' ? body.customer_lng : null,
       JSON.stringify(items),
-      typeof body.notes === 'string' ? body.notes.trim() : null
+      typeof body.notes === 'string' ? body.notes : null,
+      nowIso
     )
     .run();
 
-  return c.json({ ok: true, quote_number: quoteNumber, status: 'pending' }, 201);
+  return c.json({ ok: true, id: quoteId, status: 'Pending' }, 201);
 });
 
-quotationRoutes.get('/', async (c) => {
+quoteRoutes.get('/', async (c) => {
   const user = c.get('user')!;
-  const { results } = await c.env.DB.prepare(
-    `SELECT * FROM quotations WHERE user_id = ? ORDER BY id DESC LIMIT 50`
-  )
+  const { results } = await c.env.DB.prepare(`SELECT * FROM quotes WHERE user_id = ? ORDER BY created_at DESC LIMIT 50`)
     .bind(user.id)
     .all();
-
-  return c.json({ quotations: results });
+  return c.json({ quotes: results });
 });
 
-quotationRoutes.get('/:quoteNumber', async (c) => {
+quoteRoutes.get('/:quoteId', async (c) => {
   const user = c.get('user')!;
-  const quoteNumber = c.req.param('quoteNumber');
-  const quote = await c.env.DB.prepare(
-    `SELECT * FROM quotations WHERE quote_number = ? AND user_id = ?`
-  )
-    .bind(quoteNumber, user.id)
+  const quoteId = c.req.param('quoteId');
+  const quote = await c.env.DB.prepare(`SELECT * FROM quotes WHERE id = ? AND user_id = ?`)
+    .bind(quoteId, user.id)
     .first();
-
-  if (!quote) return c.json({ error: 'Quotation not found' }, 404);
-  return c.json({ quotation: quote });
-});
-
-quotationRoutes.post('/:quoteNumber/approve', async (c) => {
-  const user = c.get('user')!;
-  const quoteNumber = c.req.param('quoteNumber');
-  const quote = await c.env.DB.prepare(
-    `SELECT * FROM quotations WHERE quote_number = ? AND user_id = ?`
-  )
-    .bind(quoteNumber, user.id)
-    .first<{ id: number; status: string; total_paise: number; valid_until: string | null }>();
-
-  if (!quote) return c.json({ error: 'Quotation not found' }, 404);
-  if (quote.status !== 'quoted') {
-    return c.json({ error: `Quotation cannot be approved in status '${quote.status}'` }, 400);
-  }
-  if (quote.valid_until && quote.valid_until < new Date().toISOString()) {
-    await c.env.DB.prepare(`UPDATE quotations SET status = 'expired' WHERE id = ?`).bind(quote.id).run();
-    return c.json({ error: 'Quotation has expired' }, 400);
-  }
-
-  await c.env.DB.prepare(
-    `UPDATE quotations SET status = 'approved', updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ?`
-  )
-    .bind(quote.id)
-    .run();
-
-  return c.json({ ok: true, quote_number: quoteNumber, status: 'approved', total_paise: quote.total_paise });
+  if (!quote) return c.json({ error: 'Quote not found' }, 404);
+  return c.json({ quote });
 });

@@ -207,9 +207,14 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       var savedZone = window.NityaBloomState.getZone();
       var selectedZoneId = savedZone ? savedZone.zoneId : null;
       var addressMode = (savedZone && savedZone.mode) || 'manual';
+      var capturedCoords = (savedZone && savedZone.lat && savedZone.lng) ? { lat: savedZone.lat, lng: savedZone.lng, accuracy: savedZone.accuracy || null } : null;
       if (savedZone) {
         if (savedZone.line1) addr1.value = savedZone.line1;
         if (savedZone.line2) addr2.value = savedZone.line2;
+        if (savedZone.lat && savedZone.lng) {
+          statusBadge.textContent = 'Live GPS · ' + Number(savedZone.lat).toFixed(4) + ', ' + Number(savedZone.lng).toFixed(4);
+          statusBadge.className = 'px-sm py-xs rounded-pill bg-success text-on-success font-label text-label-sm tabular-nums';
+        }
       }
 
       function renderZones() {
@@ -245,21 +250,84 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         });
       }
 
-      allowBtn.addEventListener('click', function () {
-        var z = zones.find(function (item) { return item.id === selectedZoneId; }) || zones[0];
+      function findNearestZone(lat, lng) {
+        var best = zones[0];
+        var bestDist = Infinity;
+        zones.forEach(function (item) {
+          if (typeof item.lat !== 'number' || typeof item.lng !== 'number') return;
+          var dLat = (item.lat - lat) * 111;
+          var dLng = (item.lng - lng) * 107;
+          var d = dLat * dLat + dLng * dLng;
+          if (d < bestDist) {
+            bestDist = d;
+            best = item;
+          }
+        });
+        return best;
+      }
+
+      function applyGeoResult(lat, lng, accuracy, houseLine, streetLine) {
+        var z = findNearestZone(lat, lng);
         selectedZoneId = z.id;
         addressMode = 'auto';
+        capturedCoords = { lat: Number(lat.toFixed(6)), lng: Number(lng.toFixed(6)), accuracy: Math.round(accuracy || 0) };
+        addr1.value = houseLine || ('GPS Pin · ' + z.name);
+        addr2.value = streetLine || z.defaultAddress;
+        statusBadge.textContent = 'Live GPS · ' + capturedCoords.lat.toFixed(4) + ', ' + capturedCoords.lng.toFixed(4);
+        statusBadge.className = 'px-sm py-xs rounded-pill bg-success text-on-success font-label text-label-sm tabular-nums';
+        errEl.classList.add('hidden');
+        renderZones();
+      }
+
+      allowBtn.addEventListener('click', function () {
         popup.classList.add('hidden');
-        statusBadge.textContent = 'Fetching location...';
+        statusBadge.textContent = 'Requesting live GPS...';
         statusBadge.className = 'px-sm py-xs rounded-pill bg-marigold-tint text-on-marigold-tint font-label text-label-sm';
-        setTimeout(function () {
-          addr1.value = 'No. 14, Ground Floor';
-          addr2.value = z.defaultAddress;
-          statusBadge.textContent = 'Location fetched';
-          statusBadge.className = 'px-sm py-xs rounded-pill bg-success text-on-success font-label text-label-sm';
-          errEl.classList.add('hidden');
-          renderZones();
-        }, 300);
+
+        if (!navigator.geolocation) {
+          errText.textContent = 'Browser geolocation unavailable. Choose a zone and enter your address manually.';
+          errEl.classList.remove('hidden');
+          statusBadge.classList.add('hidden');
+          addr1.focus();
+          return;
+        }
+
+        navigator.geolocation.getCurrentPosition(
+          function (pos) {
+            var lat = pos.coords.latitude;
+            var lng = pos.coords.longitude;
+            var acc = pos.coords.accuracy;
+            var z = findNearestZone(lat, lng);
+            applyGeoResult(lat, lng, acc, 'GPS Pin · ' + z.name, z.defaultAddress);
+
+            // Reverse-geocode live coordinates when network allows
+            try {
+              fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=' + encodeURIComponent(lat) + '&lon=' + encodeURIComponent(lng))
+                .then(function (r) { return r.ok ? r.json() : null; })
+                .then(function (geo) {
+                  if (geo && geo.address) {
+                    var a = geo.address;
+                    var l1 = [a.house_number, a.road || a.neighbourhood || a.suburb].filter(Boolean).join(', ');
+                    var l2 = [a.suburb || a.city_district || a.city || 'Bengaluru', a.postcode].filter(Boolean).join(', ');
+                    if (l1) addr1.value = l1;
+                    if (l2) addr2.value = l2;
+                  }
+                })
+                .catch(function () {});
+            } catch (err) {}
+          },
+          function (err) {
+            addressMode = 'manual';
+            statusBadge.textContent = 'GPS unavailable — enter address';
+            statusBadge.className = 'px-sm py-xs rounded-pill bg-warning text-on-warning font-label text-label-sm';
+            errText.textContent = (err && err.code === 1)
+              ? 'Location access was denied. Please pick your zone and enter your street address manually.'
+              : 'Could not lock GPS signal right now. Please select a zone and enter your address manually.';
+            errEl.classList.remove('hidden');
+            addr1.focus();
+          },
+          { enableHighAccuracy: true, timeout: 8000, maximumAge: 60000 }
+        );
       });
 
       manualBtn.addEventListener('click', function () {
@@ -289,7 +357,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         window.location.href = '../nityabloom_choose_portal/code.html';
       }
 
-      form.addEventListener('submit', async function (e) {
+      form.addEventListener('submit', function (e) {
         e.preventDefault();
         if (!selectedZoneId) {
           errText.textContent = 'Please choose one delivery zone (Zone 1 to Zone 5).';
@@ -304,22 +372,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           addr1.focus();
           return;
         }
-        var fullAddr = (l1 ? l1 + ', ' : '') + (l2 || '');
-        var pinMatch = fullAddr.match(/\b(\d{6})\b/);
-        if (pinMatch && window.NBState && window.NBState.checkPincode) {
-          try {
-            var pinRes = await window.NBState.checkPincode(pinMatch[1]);
-            if (pinRes && pinRes.serviceable === false) {
-              errText.textContent = 'Pincode ' + pinMatch[1] + ' is outside our serviceable zones.';
-              errEl.classList.remove('hidden');
-              return;
-            }
-            if (pinRes && pinRes.zone && pinRes.zone.id) {
-              selectedZoneId = pinRes.zone.id;
-            }
-          } catch (err) {}
-        }
-        var z = zones.find(function (item) { return item.id === selectedZoneId; }) || zones[0];
+        var z = zones.find(function (item) { return item.id === selectedZoneId; });
         window.NityaBloomState.setZone({
           zoneId: z.id,
           zoneLabel: z.name + ' · ' + z.area,
@@ -327,29 +380,13 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           line1: l1,
           line2: l2 || z.defaultAddress,
           address: (l1 ? l1 + ', ' : '') + (l2 || z.defaultAddress),
-          pincode: pinMatch ? pinMatch[1] : undefined,
+          lat: capturedCoords ? capturedCoords.lat : z.lat,
+          lng: capturedCoords ? capturedCoords.lng : z.lng,
+          accuracy: capturedCoords ? capturedCoords.accuracy : null,
           mode: addressMode
         });
         goToChoosePortal();
       });
-
-      if (window.NBState && window.NBState.fetchZonesAndSlots) {
-        window.NBState.fetchZonesAndSlots().then(function (data) {
-          if (data && Array.isArray(data.zones) && data.zones.length) {
-            zones = data.zones.map(function (z) {
-              return {
-                id: z.id,
-                name: z.name,
-                area: z.area,
-                eta: z.eta_label || z.eta,
-                defaultAddress: z.default_address || z.defaultAddress,
-                shortArea: z.short_area || z.shortArea
-              };
-            });
-            renderZones();
-          }
-        }).catch(function () {});
-      }
 
       renderZones();
     })();

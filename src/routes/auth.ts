@@ -1,48 +1,93 @@
 import { Hono } from 'hono';
-import { generateFourDigitOtp, sha256Hex, constantTimeEqual } from '../lib/crypto';
+import { constantTimeEqual, generateFourDigitOtp, generateRandomToken, sha256Hex } from '../lib/crypto';
 import { normalizeIndianPhone, parseAdminPhones } from '../lib/phone';
 import { createSession, requireAuth, revokeSession } from '../lib/session';
 import { sendLoginOtpWhatsApp } from '../lib/whatsapp';
-import type { AppVariables, CategoryMode, Env } from '../types';
+import type { AppVariables, AuthUser, Env } from '../types';
 
 export const authRoutes = new Hono<{ Bindings: Env; Variables: AppVariables }>();
+export const userRoutes = new Hono<{ Bindings: Env; Variables: AppVariables }>();
 
-authRoutes.post('/send-otp', async (c) => {
-  const body = await c.req.json<{ phone?: string; full_name?: string }>().catch(() => ({} as { phone?: string; full_name?: string }));
+interface OtpKvRecord {
+  hash: string;
+  attempts: number;
+}
+
+function isWithinBengaluruGeofence(lat: number, lng: number): boolean {
+  return lat >= 12.70 && lat <= 13.25 && lng >= 77.35 && lng <= 77.95;
+}
+
+authRoutes.post('/otp/send', async (c) => {
+  const body = await c.req
+    .json<{ phone?: string; name?: string; turnstileToken?: string }>()
+    .catch(() => ({} as { phone?: string; name?: string; turnstileToken?: string }));
+
   const phone = normalizeIndianPhone(body.phone);
   if (!phone) {
     return c.json({ error: 'Invalid Indian mobile number. Expected 10-digit or +91XXXXXXXXXX.' }, 400);
   }
 
-  const otp = generateFourDigitOtp();
-  const otpHash = await sha256Hex(`${phone}:${otp}:${c.env.SESSION_SECRET || 'nb-default'}`);
-  const expiresAt = new Date(Date.now() + 5 * 60 * 1000).toISOString();
-
-  await c.env.DB.prepare(
-    `INSERT INTO otp_challenges (phone_e164, otp_hash, purpose, expires_at)
-     VALUES (?, ?, 'login', ?)`
-  )
-    .bind(phone, otpHash, expiresAt)
-    .run();
+  // Optional Cloudflare Turnstile verification in production
+  if (c.env.TURNSTILE_SECRET_KEY && c.env.ENVIRONMENT !== 'development') {
+    const token = body.turnstileToken || '';
+    if (!token) {
+      return c.json({ error: 'Turnstile verification required' }, 400);
+    }
+    const form = new URLSearchParams();
+    form.set('secret', c.env.TURNSTILE_SECRET_KEY);
+    form.set('response', token);
+    const tsRes = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
+      method: 'POST',
+      body: form
+    });
+    const tsJson = (await tsRes.json()) as { success?: boolean };
+    if (!tsJson.success) {
+      return c.json({ error: 'Turnstile verification failed' }, 403);
+    }
+  }
 
   const isDev = c.env.ENVIRONMENT === 'development' || !c.env.WHATSAPP_API_TOKEN;
-  await sendLoginOtpWhatsApp(c.env, c.env.DB, phone, otp);
+  // KV Rate Limit: 30s cooldown + max 3 OTPs per 15 min (enforced in production)
+  const cooldownKey = `otp_cd:${phone}`;
+  const rateKey = `otp_rl:${phone}`;
+  const [inCooldown, rlRaw] = await Promise.all([
+    c.env.SESSIONS.get(cooldownKey),
+    c.env.SESSIONS.get(rateKey)
+  ]);
+
+  if (!isDev && inCooldown && Number(inCooldown) > Date.now()) {
+    return c.json({ error: 'Please wait 30 seconds before requesting another OTP' }, 429);
+  }
+  const rlCount = rlRaw ? Number(rlRaw) || 0 : 0;
+  if (!isDev && rlCount >= 3) {
+    return c.json({ error: 'Too many OTP requests. Please try again in 15 minutes.' }, 429);
+  }
+
+  const otp = generateFourDigitOtp();
+  const hash = await sha256Hex(`${otp}${phone}${c.env.SESSION_SECRET || 'nb-default'}`);
+
+  await Promise.all([
+    c.env.SESSIONS.put(`otp:${phone}`, JSON.stringify({ hash, attempts: 0 } satisfies OtpKvRecord), {
+      expirationTtl: 300
+    }),
+    c.env.SESSIONS.put(cooldownKey, String(Date.now() + 30000), { expirationTtl: 60 }),
+    c.env.SESSIONS.put(rateKey, String(rlCount + 1), { expirationTtl: 900 })
+  ]);
+
+  await sendLoginOtpWhatsApp(c.env, phone, otp);
 
   return c.json({
     ok: true,
-    phone_e164: phone,
+    phone,
     expires_in_seconds: 300,
     ...(isDev ? { dev_otp: otp } : {})
   });
 });
 
-authRoutes.post('/verify-otp', async (c) => {
-  const body = await c.req.json<{
-    phone?: string;
-    otp?: string;
-    full_name?: string;
-    category_mode?: CategoryMode;
-  }>().catch(() => ({} as { phone?: string; otp?: string; full_name?: string; category_mode?: CategoryMode }));
+authRoutes.post('/otp/verify', async (c) => {
+  const body = await c.req
+    .json<{ phone?: string; otp?: string; name?: string }>()
+    .catch(() => ({} as { phone?: string; otp?: string; name?: string }));
 
   const phone = normalizeIndianPhone(body.phone);
   const otp = (body.otp || '').trim();
@@ -50,146 +95,265 @@ authRoutes.post('/verify-otp', async (c) => {
     return c.json({ error: 'Valid phone and 4-digit OTP are required' }, 400);
   }
 
-  const nowIso = new Date().toISOString();
-  const challenge = await c.env.DB.prepare(
-    `SELECT id, otp_hash, attempts, expires_at
-     FROM otp_challenges
-     WHERE phone_e164 = ? AND verified_at IS NULL AND expires_at > ?
-     ORDER BY id DESC LIMIT 1`
-  )
-    .bind(phone, nowIso)
-    .first<{ id: number; otp_hash: string; attempts: number; expires_at: string }>();
-
-  if (!challenge) {
+  const kvKey = `otp:${phone}`;
+  const raw = await c.env.SESSIONS.get(kvKey);
+  if (!raw) {
     return c.json({ error: 'OTP expired or not found. Please request a new code.' }, 400);
   }
 
-  if (challenge.attempts >= 5) {
+  let record: OtpKvRecord;
+  try {
+    record = JSON.parse(raw) as OtpKvRecord;
+  } catch {
+    return c.json({ error: 'Invalid OTP challenge state' }, 400);
+  }
+
+  if (record.attempts >= 5) {
+    await c.env.SESSIONS.delete(kvKey);
     return c.json({ error: 'Too many failed OTP attempts. Please request a new code.' }, 429);
   }
 
-  const submittedHash = await sha256Hex(`${phone}:${otp}:${c.env.SESSION_SECRET || 'nb-default'}`);
-  if (!constantTimeEqual(submittedHash, challenge.otp_hash)) {
-    await c.env.DB.prepare(`UPDATE otp_challenges SET attempts = attempts + 1 WHERE id = ?`)
-      .bind(challenge.id)
-      .run();
+  const submittedHash = await sha256Hex(`${otp}${phone}${c.env.SESSION_SECRET || 'nb-default'}`);
+  if (!constantTimeEqual(submittedHash, record.hash)) {
+    await c.env.SESSIONS.put(
+      kvKey,
+      JSON.stringify({ hash: record.hash, attempts: record.attempts + 1 } satisfies OtpKvRecord),
+      { expirationTtl: 300 }
+    );
     return c.json({ error: 'Incorrect OTP code' }, 400);
   }
 
-  await c.env.DB.prepare(
-    `UPDATE otp_challenges SET verified_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ?`
-  )
-    .bind(challenge.id)
-    .run();
+  await c.env.SESSIONS.delete(kvKey);
 
   const adminSet = parseAdminPhones(c.env.ADMIN_PHONES);
-  const riderRow = await c.env.DB.prepare(`SELECT id FROM riders WHERE phone_e164 = ?`)
-    .bind(phone)
-    .first<{ id: number }>();
-
-  const targetRole = adminSet.has(phone) ? 'admin' : riderRow ? 'rider' : 'customer';
+  const riderRow = await c.env.DB.prepare(`SELECT id FROM riders WHERE phone = ?`).bind(phone).first<{ id: string }>();
+  const resolvedRole = adminSet.has(phone) ? 'admin' : riderRow ? 'rider' : 'customer';
 
   let user = await c.env.DB.prepare(
-    `SELECT id, phone_e164, full_name, role, category_mode, default_zone_id, saved_address_json, is_active
-     FROM users WHERE phone_e164 = ?`
+    `SELECT id, name, phone, role, active_portal, zone_id, created_at FROM users WHERE phone = ?`
   )
     .bind(phone)
-    .first<{
-      id: number;
-      phone_e164: string;
-      full_name: string;
-      role: 'customer' | 'rider' | 'admin';
-      category_mode: CategoryMode;
-      default_zone_id: number | null;
-      saved_address_json: string | null;
-      is_active: number;
-    }>();
+    .first<AuthUser>();
 
-  const cleanName = (body.full_name || '').trim();
+  const cleanName = (body.name || '').trim();
 
   if (!user) {
-    const mode: CategoryMode = body.category_mode && ['home', 'hotel', 'custom'].includes(body.category_mode)
-      ? body.category_mode
-      : 'home';
-    const insertRes = await c.env.DB.prepare(
-      `INSERT INTO users (phone_e164, full_name, role, category_mode)
-       VALUES (?, ?, ?, ?)`
+    const newId = `u-${generateRandomToken(8)}`;
+    const nowIso = new Date().toISOString();
+    const displayName = cleanName.length >= 2 ? cleanName : 'NityaBloom Guest';
+    await c.env.DB.prepare(
+      `INSERT INTO users (id, name, phone, role, active_portal, zone_id, created_at)
+       VALUES (?, ?, ?, ?, NULL, 1, ?)`
     )
-      .bind(phone, cleanName.length >= 2 ? cleanName : 'NityaBloom Guest', targetRole, mode)
+      .bind(newId, displayName, phone, resolvedRole, nowIso)
       .run();
 
-    user = await c.env.DB.prepare(
-      `SELECT id, phone_e164, full_name, role, category_mode, default_zone_id, saved_address_json, is_active
-       FROM users WHERE id = ?`
-    )
-      .bind(insertRes.meta.last_row_id)
-      .first();
+    user = {
+      id: newId,
+      name: displayName,
+      phone,
+      role: resolvedRole,
+      active_portal: null,
+      zone_id: 1,
+      created_at: nowIso
+    };
   } else {
-    const nextName = cleanName.length >= 2 ? cleanName : user.full_name;
-    const nextRole = targetRole === 'admin' ? 'admin' : targetRole === 'rider' ? 'rider' : user.role;
-    if (nextName !== user.full_name || nextRole !== user.role) {
-      await c.env.DB.prepare(
-        `UPDATE users SET full_name = ?, role = ?, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ?`
-      )
+    const nextName = cleanName.length >= 2 ? cleanName : user.name;
+    const nextRole = resolvedRole === 'admin' ? 'admin' : resolvedRole === 'rider' ? 'rider' : user.role;
+    if (nextName !== user.name || nextRole !== user.role) {
+      await c.env.DB.prepare(`UPDATE users SET name = ?, role = ? WHERE id = ?`)
         .bind(nextName, nextRole, user.id)
         .run();
-      user.full_name = nextName;
+      user.name = nextName;
       user.role = nextRole;
     }
   }
 
-  if (!user) {
-    return c.json({ error: 'Failed to provision user account' }, 500);
-  }
-
-  await createSession(c, user.id);
-
-  let savedZone = null;
-  if (user.default_zone_id) {
-    savedZone = await c.env.DB.prepare(`SELECT * FROM zones WHERE id = ?`)
-      .bind(user.default_zone_id)
-      .first();
-  }
+  const { token, expiresAt } = await createSession(c, user.id);
 
   return c.json({
     ok: true,
-    user: {
-      id: user.id,
-      phone_e164: user.phone_e164,
-      full_name: user.full_name,
-      role: user.role,
-      category_mode: user.category_mode,
-      default_zone_id: user.default_zone_id
-    },
-    saved_zone: savedZone,
-    active_portal: user.category_mode
+    token,
+    expires_at: expiresAt,
+    user,
+    active_portal: user.active_portal
   });
 });
 
 authRoutes.get('/me', requireAuth, async (c) => {
   const user = c.get('user')!;
-  let defaultZone = null;
-  if (user.default_zone_id) {
-    defaultZone = await c.env.DB.prepare(`SELECT * FROM zones WHERE id = ?`)
-      .bind(user.default_zone_id)
-      .first();
-  }
+  const { results: addresses } = await c.env.DB.prepare(
+    `SELECT * FROM addresses WHERE user_id = ?`
+  )
+    .bind(user.id)
+    .all();
+
   return c.json({
-    user: {
-      id: user.id,
-      phone_e164: user.phone_e164,
-      full_name: user.full_name,
-      role: user.role,
-      category_mode: user.category_mode,
-      default_zone_id: user.default_zone_id,
-      saved_addresses: user.saved_address_json ? JSON.parse(user.saved_address_json) : []
-    },
-    saved_zone: defaultZone,
-    active_portal: user.category_mode
+    user,
+    addresses
   });
 });
 
 authRoutes.post('/logout', async (c) => {
   await revokeSession(c);
   return c.json({ ok: true });
+});
+
+// ============================================================================
+// USER PORTAL, ZONE GEOFENCE & ADDRESSES
+// ============================================================================
+
+userRoutes.use('*', requireAuth);
+
+userRoutes.post('/portal', async (c) => {
+  const user = c.get('user')!;
+  const body = await c.req.json<{ portal?: string | null }>().catch(() => ({} as { portal?: string | null }));
+  const portal = body.portal || null;
+  if (portal && !['home', 'hotel', 'custom', 'admin'].includes(portal)) {
+    return c.json({ error: 'Invalid portal' }, 400);
+  }
+  await c.env.DB.prepare(`UPDATE users SET active_portal = ? WHERE id = ?`).bind(portal, user.id).run();
+  return c.json({ ok: true, active_portal: portal });
+});
+
+userRoutes.post('/zone', async (c) => {
+  const user = c.get('user')!;
+  const body = await c.req
+    .json<{
+      lat?: number | null;
+      lng?: number | null;
+      accuracy?: number | null;
+      line1?: string;
+      line2?: string;
+      zoneId?: number;
+      pincode?: string;
+    }>()
+    .catch(() => ({} as Record<string, unknown>));
+
+  const lat = typeof body.lat === 'number' ? body.lat : null;
+  const lng = typeof body.lng === 'number' ? body.lng : null;
+
+  if (lat !== null && lng !== null && !isWithinBengaluruGeofence(lat, lng)) {
+    return c.json({
+      ok: false,
+      serviceable: false,
+      message: 'Outside delivery zone'
+    }, 400);
+  }
+
+  const zoneId = Number(body.zoneId) || 1;
+  const line1 = typeof body.line1 === 'string' ? body.line1.trim() : '';
+  const line2 = typeof body.line2 === 'string' ? body.line2.trim() : '';
+  const fullAddr = [line1, line2].filter(Boolean).join(', ') || 'Bengaluru';
+  const pinMatch = fullAddr.match(/\b(\d{6})\b/);
+  const pincode = typeof body.pincode === 'string' ? body.pincode : pinMatch ? pinMatch[1] : null;
+
+  await c.env.DB.prepare(`UPDATE users SET zone_id = ? WHERE id = ?`).bind(zoneId, user.id).run();
+
+  const addrId = `addr-${user.id}-primary`;
+  await c.env.DB.prepare(
+    `INSERT INTO addresses (id, user_id, portal, label, contact_name, address_line, pincode, zone_id, lat, lng, gps_accuracy_m)
+     VALUES (?, ?, 'home', 'Primary', ?, ?, ?, ?, ?, ?, ?)
+     ON CONFLICT(id) DO UPDATE SET
+       address_line = excluded.address_line,
+       pincode = excluded.pincode,
+       zone_id = excluded.zone_id,
+       lat = excluded.lat,
+       lng = excluded.lng,
+       gps_accuracy_m = excluded.gps_accuracy_m`
+  )
+    .bind(
+      addrId,
+      user.id,
+      user.name,
+      fullAddr,
+      pincode,
+      zoneId,
+      lat,
+      lng,
+      typeof body.accuracy === 'number' ? Math.round(body.accuracy) : null
+    )
+    .run();
+
+  return c.json({
+    ok: true,
+    serviceable: true,
+    zoneId,
+    address: fullAddr,
+    pincode
+  });
+});
+
+userRoutes.get('/addresses', async (c) => {
+  const user = c.get('user')!;
+  const portal = c.req.query('portal');
+  const sql = portal
+    ? `SELECT * FROM addresses WHERE user_id = ? AND portal = ?`
+    : `SELECT * FROM addresses WHERE user_id = ?`;
+  const { results } = portal
+    ? await c.env.DB.prepare(sql).bind(user.id, portal).all()
+    : await c.env.DB.prepare(sql).bind(user.id).all();
+  return c.json({ addresses: results });
+});
+
+userRoutes.post('/addresses', async (c) => {
+  const user = c.get('user')!;
+  const body = await c.req
+    .json<{
+      portal?: string;
+      label?: string;
+      contact_name?: string;
+      name?: string;
+      address_line?: string;
+      address?: string;
+      pincode?: string;
+      zone_id?: number;
+      lat?: number;
+      lng?: number;
+    }>()
+    .catch(() => ({} as Record<string, unknown>));
+
+  const addressLine = String(body.address_line || body.address || '').trim();
+  if (!addressLine) {
+    return c.json({ error: 'address_line is required' }, 400);
+  }
+
+  const id = `addr-${generateRandomToken(6)}`;
+  const portal = String(body.portal || 'home');
+  const label = String(body.label || 'Saved');
+  const contactName = String(body.contact_name || body.name || user.name);
+  const pinMatch = addressLine.match(/\b(\d{6})\b/);
+  const pincode = typeof body.pincode === 'string' ? body.pincode : pinMatch ? pinMatch[1] : null;
+
+  await c.env.DB.prepare(
+    `INSERT INTO addresses (id, user_id, portal, label, contact_name, address_line, pincode, zone_id, lat, lng)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+  )
+    .bind(
+      id,
+      user.id,
+      portal,
+      label,
+      contactName,
+      addressLine,
+      pincode,
+      body.zone_id ? Number(body.zone_id) : user.zone_id,
+      typeof body.lat === 'number' ? body.lat : null,
+      typeof body.lng === 'number' ? body.lng : null
+    )
+    .run();
+
+  return c.json({
+    ok: true,
+    address: {
+      id,
+      portal,
+      label,
+      name: contactName,
+      contact_name: contactName,
+      address: addressLine,
+      address_line: addressLine,
+      pincode
+    }
+  }, 201);
 });

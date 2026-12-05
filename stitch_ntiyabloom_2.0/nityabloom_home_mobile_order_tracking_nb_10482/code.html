@@ -112,7 +112,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   <!-- Mobile Header -->
   <header class="bg-surface shadow-raised px-md py-sm flex items-center justify-between gap-sm sticky top-0 z-20">
     <div class="flex flex-wrap items-center gap-sm">
-      <a href="../home-mobile-shop/HomeMobileShop.html" aria-label="Back to shop" class="min-h-touch-min min-w-touch-min rounded-button shadow-raised-sm bg-surface text-on-surface inline-flex items-center justify-center focus-ring">
+      <a href="../nityabloom_home_mobile_shop/code.html" aria-label="Back to shop" class="min-h-touch-min min-w-touch-min rounded-button shadow-raised-sm bg-surface text-on-surface inline-flex items-center justify-center focus-ring">
         <i data-lucide="arrow-left" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
       </a>
       <img src="../../images/logo.svg" alt="NityaBloom" class="h-8 w-auto object-contain">
@@ -126,8 +126,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   <!-- Main Content -->
   <main class="flex-1 px-md py-md flex flex-col gap-md">
     <div class="flex items-center justify-between gap-sm">
-      <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface tabular-nums">NB-10482</h1>
-      <span class="px-md py-xs rounded-pill bg-marigold-tint text-on-marigold-tint font-label text-label-sm whitespace-nowrap">Out for delivery</span>
+      <h1 id="mob-track-order-title" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface tabular-nums">NB-10482</h1>
+      <span id="mob-track-status-pill" class="px-md py-xs rounded-pill bg-marigold-tint text-on-marigold-tint font-label text-label-sm whitespace-nowrap">Out for delivery</span>
     </div>
 
     <!-- Highlighted Delivery OTP Card -->
@@ -139,11 +139,11 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         </div>
       </div>
 
-      <div class="grid grid-cols-4 gap-sm">
-        <div class="min-h-touch-min rounded-well shadow-pressed bg-surface flex items-center justify-center font-price text-price-lg text-on-surface tabular-nums">4</div>
-        <div class="min-h-touch-min rounded-well shadow-pressed bg-surface flex items-center justify-center font-price text-price-lg text-on-surface tabular-nums">8</div>
-        <div class="min-h-touch-min rounded-well shadow-pressed bg-surface flex items-center justify-center font-price text-price-lg text-on-surface tabular-nums">2</div>
-        <div class="min-h-touch-min rounded-well shadow-pressed bg-surface flex items-center justify-center font-price text-price-lg text-on-surface tabular-nums">9</div>
+      <div id="mob-otp-digits" class="grid grid-cols-4 gap-sm">
+        <div class="mob-otp-digit min-h-touch-min rounded-well shadow-pressed bg-surface flex items-center justify-center font-price text-price-lg text-on-surface tabular-nums">7</div>
+        <div class="mob-otp-digit min-h-touch-min rounded-well shadow-pressed bg-surface flex items-center justify-center font-price text-price-lg text-on-surface tabular-nums">3</div>
+        <div class="mob-otp-digit min-h-touch-min rounded-well shadow-pressed bg-surface flex items-center justify-center font-price text-price-lg text-on-surface tabular-nums">9</div>
+        <div class="mob-otp-digit min-h-touch-min rounded-well shadow-pressed bg-surface flex items-center justify-center font-price text-price-lg text-on-surface tabular-nums">2</div>
       </div>
     </section>
 
@@ -152,7 +152,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       <div class="flex flex-col">
         <span class="font-label text-label-sm text-on-surface-variant">Delivery partner</span>
         <span class="font-title text-body-lg text-on-surface">Manjunath K.</span>
-        <span class="font-label text-label-sm text-on-surface-variant">Arriving in 12 mins</span>
+        <span id="mob-eta-line" class="font-label text-label-sm text-on-surface-variant">Arriving in 12 mins</span>
       </div>
       <a href="tel:+919845099887" class="min-h-touch-min px-md py-xs rounded-button shadow-raised-sm bg-surface text-on-surface inline-flex items-center gap-xs font-tabular text-tabular-md focus-ring">
         <i data-lucide="phone" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
@@ -195,48 +195,63 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   <!-- Bottom Navigation Bar -->
   <div class="sticky bottom-0 z-20 bg-surface px-md pt-xs pb-sm shadow-floating rounded-t-card">
     <nav aria-label="Home mobile navigation" class="grid grid-cols-3 gap-xs">
-      <a href="../home-mobile-shop/HomeMobileShop.html" class="min-h-touch-min rounded-button bg-surface text-on-surface-variant flex flex-col items-center justify-center gap-xs py-xs focus-ring">
+      <a href="../nityabloom_home_mobile_shop/code.html" class="min-h-touch-min rounded-button bg-surface text-on-surface-variant flex flex-col items-center justify-center gap-xs py-xs focus-ring">
         <i data-lucide="store" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
         <span class="font-label text-label-sm">Shop</span>
       </a>
-      <a href="HomeMobileOrderTracking.html" aria-current="page" class="min-h-touch-min rounded-button shadow-pressed bg-surface-secondary text-on-surface flex flex-col items-center justify-center gap-xs py-xs focus-ring">
+      <a href="../nityabloom_home_mobile_order_tracking_nb_10482/code.html" aria-current="page" class="min-h-touch-min rounded-button shadow-pressed bg-surface-secondary text-on-surface flex flex-col items-center justify-center gap-xs py-xs focus-ring">
         <i data-lucide="package" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
         <span class="font-label text-label-sm">Orders</span>
       </a>
-      <a href="../home-mobile-cart/HomeMobileCart.html" class="min-h-touch-min rounded-button bg-surface text-on-surface-variant flex flex-col items-center justify-center gap-xs py-xs focus-ring">
+      <a href="../nityabloom_home_mobile_cart/code.html" class="min-h-touch-min rounded-button bg-surface text-on-surface-variant flex flex-col items-center justify-center gap-xs py-xs focus-ring">
         <i data-lucide="shopping-bag" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
         <span class="font-label text-label-sm">Cart</span>
       </a>
     </nav>
   </div>
 
-  <script>
-    (function () {
-      var params = new URLSearchParams(window.location.search);
-      var token = params.get('token') || window.localStorage.getItem('nb_last_tracking_token_v1');
-      if (!token) return;
-      var main = document.querySelector('main');
-      var pollTimer = null;
-      async function poll() {
-        try {
-          var res = await fetch('/api/track/' + encodeURIComponent(token), { credentials: 'include' });
-          if (res.status === 410) {
-            if (pollTimer) clearInterval(pollTimer);
-            if (main) {
-              main.innerHTML = '<section class="bg-surface rounded-card shadow-raised p-lg flex flex-col gap-md"><h2 class="font-headline text-headline-lg text-on-surface">Order Link Expired - Log in to view history</h2></section>';
-            }
-            return;
-          }
-          if (!res.ok) return;
-          var data = await res.json();
-          if (data.gps_locked || data.status === 'delivered') {
-            if (pollTimer) clearInterval(pollTimer);
-          }
-        } catch (e) {}
-      }
-      poll();
-      pollTimer = setInterval(poll, 5000);
-    })();
-  </script>
 
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  if (!window.NityaBloomState) return;
+  var S = window.NityaBloomState;
+  var urlOrderId = new URLSearchParams(window.location.search).get('orderId');
+  if (urlOrderId && S.setSelectedOrder) S.setSelectedOrder(urlOrderId);
+  if (S.connectOrderTracking) {
+    var activeId = urlOrderId || (S.getSelectedOrder && S.getSelectedOrder());
+    if (activeId) S.connectOrderTracking(activeId);
+  }
+  function syncMobileTrack() {
+    var sel = S.getSelectedOrder ? S.getSelectedOrder() : '';
+    var orders = S.getOrders ? S.getOrders('home') : [];
+    var active = (sel && orders.find(function(o){ return o.id === sel; })) || orders[0];
+    if (!active) return;
+    var titleEl = document.getElementById('mob-track-order-title');
+    if (titleEl && active.id) titleEl.textContent = active.id;
+    var statusEl = document.getElementById('mob-track-status-pill');
+    if (statusEl) statusEl.textContent = active.badge || 'Out for delivery';
+    var otpStr = String(active.deliveryOtp || '7392').padStart(4, '0').slice(0, 4);
+    document.querySelectorAll('.mob-otp-digit').forEach(function(el, idx) {
+      el.textContent = otpStr[idx] || '0';
+    });
+    var etaEl = document.getElementById('mob-eta-line');
+    if (etaEl && active.riderLocation) {
+      etaEl.textContent = active.status === 'delivered'
+        ? 'Delivered'
+        : ('Arriving in ' + (active.riderLocation.etaMin || 12) + ' mins · ' + (active.riderLocation.distanceKm || 1.4) + ' km');
+    }
+    if (active.rider && active.rider !== 'Unassigned') {
+      document.querySelectorAll('span.font-title.text-body-lg').forEach(function(el) {
+        if (el.textContent.indexOf('Manjunath') !== -1 || el.dataset.riderName) {
+          el.dataset.riderName = '1';
+          el.textContent = active.rider;
+        }
+      });
+    }
+  }
+  syncMobileTrack();
+  window.addEventListener('nb:rider-location', syncMobileTrack);
+  window.addEventListener('storage', syncMobileTrack);
+});
+</script>
 </body></html>

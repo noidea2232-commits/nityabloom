@@ -113,7 +113,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   <!-- Mobile Header -->
   <header class="bg-surface shadow-raised px-md py-sm flex items-center justify-between gap-sm sticky top-0 z-20">
     <div class="flex flex-wrap items-center gap-sm">
-      <a href="../home-mobile-shop/HomeMobileShop.html" aria-label="Back to shop" class="min-h-touch-min min-w-touch-min rounded-button shadow-raised-sm bg-surface text-on-surface inline-flex items-center justify-center focus-ring">
+      <a href="../nityabloom_home_mobile_shop/code.html" aria-label="Back to shop" class="min-h-touch-min min-w-touch-min rounded-button shadow-raised-sm bg-surface text-on-surface inline-flex items-center justify-center focus-ring">
         <i data-lucide="arrow-left" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
       </a>
       <img src="../../images/logo.svg" alt="NityaBloom" class="h-8 w-auto object-contain">
@@ -150,21 +150,21 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
   <!-- Sticky Checkout CTA + Bottom Nav -->
   <div class="sticky bottom-0 z-20 bg-surface px-md pt-sm pb-sm flex flex-col gap-xs shadow-floating rounded-t-card">
-    <a href="../home-mobile-checkout/HomeMobileCheckout.html" class="min-h-touch-min w-full px-lg py-sm rounded-button btn-primary-shadow bg-primary text-on-primary font-tabular text-tabular-md inline-flex items-center justify-center gap-sm focus-ring">
+    <a href="../nityabloom_home_mobile_checkout/code.html" class="min-h-touch-min w-full px-lg py-sm rounded-button btn-primary-shadow bg-primary text-on-primary font-tabular text-tabular-md inline-flex items-center justify-center gap-sm focus-ring">
       <span id="mobile-cart-cta">Proceed to checkout · ₹149</span>
       <i data-lucide="arrow-right" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
     </a>
 
     <nav aria-label="Home mobile navigation" class="grid grid-cols-3 gap-xs pt-xs">
-      <a href="../home-mobile-shop/HomeMobileShop.html" class="min-h-touch-min rounded-button bg-surface text-on-surface-variant flex flex-col items-center justify-center gap-xs py-xs focus-ring">
+      <a href="../nityabloom_home_mobile_shop/code.html" class="min-h-touch-min rounded-button bg-surface text-on-surface-variant flex flex-col items-center justify-center gap-xs py-xs focus-ring">
         <i data-lucide="store" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
         <span class="font-label text-label-sm">Shop</span>
       </a>
-      <a href="../home-mobile-tracking/HomeMobileOrderTracking.html" class="min-h-touch-min rounded-button bg-surface text-on-surface-variant flex flex-col items-center justify-center gap-xs py-xs focus-ring">
+      <a href="../nityabloom_home_mobile_order_tracking_nb_10482/code.html" class="min-h-touch-min rounded-button bg-surface text-on-surface-variant flex flex-col items-center justify-center gap-xs py-xs focus-ring">
         <i data-lucide="package" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
         <span class="font-label text-label-sm">Orders</span>
       </a>
-      <a href="HomeMobileCart.html" aria-current="page" class="min-h-touch-min rounded-button shadow-pressed bg-surface-secondary text-on-surface flex flex-col items-center justify-center gap-xs py-xs focus-ring">
+      <a href="../nityabloom_home_mobile_cart/code.html" aria-current="page" class="min-h-touch-min rounded-button shadow-pressed bg-surface-secondary text-on-surface flex flex-col items-center justify-center gap-xs py-xs focus-ring">
         <i data-lucide="shopping-bag" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
         <span class="font-label text-label-sm">Cart</span>
       </a>
@@ -188,6 +188,19 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         toPayEl.textContent = window.NityaBloomState.formatINR(grand);
         ctaEl.textContent = 'Proceed to checkout · ' + window.NityaBloomState.formatINR(grand);
 
+        var mobCheckout = document.querySelector('a[href*="nityabloom_home_mobile_checkout"]');
+        if (mobCheckout) {
+          mobCheckout.classList.toggle('opacity-50', summary.items.length === 0);
+          if (!mobCheckout.dataset.guarded) {
+            mobCheckout.dataset.guarded = '1';
+            mobCheckout.addEventListener('click', function (ev) {
+              if (window.NityaBloomState.getPortalSummary('home').items.length === 0) {
+                ev.preventDefault();
+                window.NityaBloomState.navigate('nityabloom_home_mobile_shop', '../nityabloom_home_mobile_shop/code.html');
+              }
+            });
+          }
+        }
         if (summary.items.length === 0) {
           itemsEl.innerHTML = '<div class="bg-surface rounded-card shadow-pressed p-md text-center font-body text-body-md text-on-surface-variant">Your cart is empty.</div>';
           return;

@@ -132,7 +132,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     <!-- Home Portal Header -->
     <header class="bg-surface rounded-card shadow-raised px-lg py-md flex flex-wrap items-center justify-between gap-md">
       <div class="flex flex-wrap items-center gap-md">
-        <a href="HomeShop.html" class="focus-ring rounded-well inline-flex items-center shrink-0">
+        <a href="../nityabloom_home_shop/code.html" class="focus-ring rounded-well inline-flex items-center shrink-0">
           <img src="../../images/logo.svg" alt="NityaBloom" class="h-10 w-auto object-contain">
         </a>
         <!-- Non-clickable marigold Home badge -->
@@ -142,10 +142,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         </span>
         <!-- Primary Navigation: Shop, Orders -->
         <nav aria-label="Home portal" class="flex items-center gap-sm pl-sm">
-          <a href="HomeShop.html" aria-current="page" class="min-h-touch-min px-md py-xs rounded-pill shadow-pressed bg-marigold-tint text-on-marigold-tint focus-ring inline-flex items-center">
+          <a href="../nityabloom_home_shop/code.html" aria-current="page" class="min-h-touch-min px-md py-xs rounded-pill shadow-pressed bg-marigold-tint text-on-marigold-tint focus-ring inline-flex items-center">
             <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Shop</span>
           </a>
-          <a href="HomeDeliverySlots.html" class="min-h-touch-min px-md py-xs rounded-pill shadow-raised-sm bg-surface text-on-surface btn-tactile focus-ring inline-flex items-center">
+          <a href="../nityabloom_home_orders/code.html" class="min-h-touch-min px-md py-xs rounded-pill shadow-raised-sm bg-surface text-on-surface btn-tactile focus-ring inline-flex items-center">
             <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Orders</span>
           </a>
         </nav>
@@ -155,7 +155,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <!-- Search -->
         <label class="min-h-touch-min px-md bg-surface rounded-well shadow-pressed flex items-center gap-sm w-full sm:w-56 focus-within:outline focus-within:outline-2 focus-within:outline-primary focus-within:outline-offset-2">
           <i data-lucide="search" class="w-4 h-4 text-on-surface-variant shrink-0" stroke-width="2" aria-hidden="true"></i>
-          <input type="search" placeholder="Search flowers, produce" aria-label="Search flowers or produce" class="w-full bg-transparent text-on-surface placeholder:text-on-surface-variant border-0 focus:ring-0 p-0 font-body text-body-md">
+          <input id="home-shop-search" type="search" placeholder="Search flowers, produce" aria-label="Search flowers or produce" class="w-full bg-transparent text-on-surface placeholder:text-on-surface-variant border-0 focus:ring-0 p-0 font-body text-body-md">
         </label>
 
         <!-- Delivery Area -->
@@ -165,7 +165,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         </div>
 
         <!-- Cart with count -->
-        <a id="header-cart-btn" href="HomeDeliverySlots.html" class="min-h-touch-min px-md py-xs rounded-button shadow-raised-sm bg-surface text-on-surface btn-tactile cart-btn-anim focus-ring inline-flex items-center gap-sm shrink-0">
+        <a id="header-cart-btn" href="../nityabloom_home_cart_drawer/code.html" class="min-h-touch-min px-md py-xs rounded-button shadow-raised-sm bg-surface text-on-surface btn-tactile cart-btn-anim focus-ring inline-flex items-center gap-sm shrink-0">
           <i id="header-cart-icon" data-lucide="shopping-basket" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
           <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Cart</span>
           <span id="header-cart-count" data-design-text-token="label-sm" class="px-sm py-xs rounded-pill bg-marigold-tint text-on-marigold-tint font-label text-label-sm tabular-nums inline-block">1</span>
@@ -179,15 +179,15 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <i data-lucide="chevron-down" class="w-4 h-4 text-on-surface-variant" stroke-width="2" aria-hidden="true"></i>
           </summary>
           <div class="absolute right-0 mt-sm w-48 bg-surface rounded-card shadow-floating p-sm flex flex-col gap-xs z-20">
-            <a href="HomeDeliverySlots.html" class="min-h-touch-min px-md py-xs rounded-well hover:bg-surface-secondary focus-ring flex items-center gap-sm">
+            <a href="../nityabloom_home_orders/code.html" class="min-h-touch-min px-md py-xs rounded-well hover:bg-surface-secondary focus-ring flex items-center gap-sm">
               <i data-lucide="package" class="w-4 h-4 text-on-surface-variant" stroke-width="2" aria-hidden="true"></i>
               <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Orders</span>
             </a>
-            <a href="#addresses" class="min-h-touch-min px-md py-xs rounded-well hover:bg-surface-secondary focus-ring flex items-center gap-sm">
+            <a href="../nityabloom_home_account/code.html" class="min-h-touch-min px-md py-xs rounded-well hover:bg-surface-secondary focus-ring flex items-center gap-sm">
               <i data-lucide="map-pin" class="w-4 h-4 text-on-surface-variant" stroke-width="2" aria-hidden="true"></i>
               <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Saved addresses</span>
             </a>
-            <a href="../login/Login.html" class="min-h-touch-min px-md py-xs rounded-well hover:bg-surface-secondary focus-ring flex items-center gap-sm">
+            <a href="../nityabloom_login/code.html" class="min-h-touch-min px-md py-xs rounded-well hover:bg-surface-secondary focus-ring flex items-center gap-sm">
               <i data-lucide="log-out" class="w-4 h-4 text-on-surface-variant" stroke-width="2" aria-hidden="true"></i>
               <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Log out</span>
             </a>
@@ -203,7 +203,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <span data-design-text-token="label-sm" class="px-md py-xs rounded-pill bg-marigold-tint text-on-marigold-tint font-label text-label-sm">Morning Harvest · KR Market</span>
           <h1 id="fresh-picks-title" data-design-text-token="display-lg" class="font-display text-display-lg-mobile md:text-display-lg text-on-surface text-balance">Today&#39;s fresh picks</h1>
           <p data-design-text-token="body-lg" class="font-body text-body-lg text-on-surface-variant max-w-prose">Cut at dawn and packed in breathable banana leaves for morning pooja and kitchen prep.</p>
-          <a href="HomeDeliverySlots.html" class="min-h-touch-min px-lg py-sm bg-surface text-on-surface rounded-button shadow-raised-sm btn-tactile focus-ring inline-flex items-center gap-sm">
+          <a href="../nityabloom_home_delivery_slots/code.html" class="min-h-touch-min px-lg py-sm bg-surface text-on-surface rounded-button shadow-raised-sm btn-tactile focus-ring inline-flex items-center gap-sm">
             <i data-lucide="clock" class="w-4 h-4 text-on-surface-variant" stroke-width="2" aria-hidden="true"></i>
             <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Express slot available: 30-40 min</span>
           </a>
@@ -217,34 +217,37 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
       <!-- Category Row -->
       <section aria-label="Categories" class="flex flex-wrap items-center gap-md">
-        <button type="button" class="min-h-touch-min px-lg py-sm rounded-pill shadow-pressed bg-marigold-tint text-on-marigold-tint focus-ring inline-flex items-center gap-sm cursor-pointer">
-          <i data-lucide="flower-2" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
+        <button type="button" data-nb-local="true" data-cat="All" class="home-cat-pill min-h-touch-min px-lg py-sm rounded-pill shadow-pressed bg-marigold-tint text-on-marigold-tint focus-ring inline-flex items-center gap-sm cursor-pointer">
+          <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">All</span>
+        </button>
+        <button type="button" data-nb-local="true" data-cat="Flowers" class="home-cat-pill min-h-touch-min px-lg py-sm rounded-pill shadow-raised-sm bg-surface text-on-surface btn-tactile focus-ring inline-flex items-center gap-sm cursor-pointer">
+          <i data-lucide="flower-2" class="w-4 h-4 text-on-surface-variant" stroke-width="2" aria-hidden="true"></i>
           <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Flowers</span>
         </button>
-        <button type="button" class="min-h-touch-min px-lg py-sm rounded-pill shadow-raised-sm bg-surface text-on-surface btn-tactile focus-ring inline-flex items-center gap-sm cursor-pointer">
+        <button type="button" data-nb-local="true" data-cat="Vegetables" class="home-cat-pill min-h-touch-min px-lg py-sm rounded-pill shadow-raised-sm bg-surface text-on-surface btn-tactile focus-ring inline-flex items-center gap-sm cursor-pointer">
           <i data-lucide="carrot" class="w-4 h-4 text-on-surface-variant" stroke-width="2" aria-hidden="true"></i>
           <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Vegetables</span>
         </button>
-        <button type="button" class="min-h-touch-min px-lg py-sm rounded-pill shadow-raised-sm bg-surface text-on-surface btn-tactile focus-ring inline-flex items-center gap-sm cursor-pointer">
+        <button type="button" data-nb-local="true" data-cat="Fruits" class="home-cat-pill min-h-touch-min px-lg py-sm rounded-pill shadow-raised-sm bg-surface text-on-surface btn-tactile focus-ring inline-flex items-center gap-sm cursor-pointer">
           <i data-lucide="apple" class="w-4 h-4 text-on-surface-variant" stroke-width="2" aria-hidden="true"></i>
           <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Fruits</span>
         </button>
-        <button type="button" class="min-h-touch-min px-lg py-sm rounded-pill shadow-raised-sm bg-surface text-on-surface btn-tactile focus-ring inline-flex items-center gap-sm cursor-pointer">
+        <button type="button" data-nb-local="true" data-cat="Pooja essentials" class="home-cat-pill min-h-touch-min px-lg py-sm rounded-pill shadow-raised-sm bg-surface text-on-surface btn-tactile focus-ring inline-flex items-center gap-sm cursor-pointer">
           <i data-lucide="flame" class="w-4 h-4 text-on-surface-variant" stroke-width="2" aria-hidden="true"></i>
           <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Pooja essentials</span>
         </button>
       </section>
 
       <!-- 4-Column Grid of Tall Raised Product Cards -->
-      <section aria-label="Fresh products" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-lg items-stretch">
+      <section id="home-products-grid" aria-label="Fresh products" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-lg items-stretch">
         <!-- Card 1: Marigold -->
         <article data-product-id="home:marigold" data-product-name="Gendu Marigold" data-cat="Flowers" data-portal-vibe="marigold" data-component-id="card-action" data-component-type="card" data-component-variant="action" class="card-wake bg-surface rounded-card shadow-raised p-lg flex flex-col justify-between gap-md h-full">
           <div class="flex flex-col gap-md">
-            <a href="../home-product/HomeProductDetail.html" class="block rounded-well shadow-pressed bg-surface-secondary p-sm overflow-hidden focus-ring">
+            <a href="../nityabloom_home_product_detail/code.html" class="block rounded-well shadow-pressed bg-surface-secondary p-sm overflow-hidden focus-ring">
               <img src="../../images/home_shop_marigold.jpg" alt="Fresh orange Gendu Marigold flowers" class="w-full h-48 object-cover rounded-well">
             </a>
             <div class="flex flex-col gap-xs">
-              <a href="../home-product/HomeProductDetail.html" class="focus-ring rounded-well">
+              <a href="../nityabloom_home_product_detail/code.html" class="focus-ring rounded-well">
                 <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Gendu Marigold</h2>
               </a>
               <p data-design-text-token="price-lg" class="card-price font-price text-price-lg text-on-surface tabular-nums">₹65</p>
@@ -262,11 +265,11 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <!-- Card 2: Jasmine string (Active Stepper) -->
         <article data-product-id="home:jasmine" data-product-name="Madurai Malli Jasmine String" data-cat="Flowers" data-portal-vibe="marigold" data-component-id="card-action" data-component-type="card" data-component-variant="action" class="card-wake bg-surface rounded-card shadow-raised p-lg flex flex-col justify-between gap-md h-full">
           <div class="flex flex-col gap-md">
-            <a href="../home-product/HomeProductDetail.html" class="block rounded-well shadow-pressed bg-surface-secondary p-sm overflow-hidden focus-ring">
+            <a href="../nityabloom_home_product_detail/code.html" class="block rounded-well shadow-pressed bg-surface-secondary p-sm overflow-hidden focus-ring">
               <img src="../../images/home_shop_jasmine.jpg" alt="Fresh Madurai Malli Jasmine String" class="w-full h-48 object-cover rounded-well">
             </a>
             <div class="flex flex-col gap-xs">
-              <a href="../home-product/HomeProductDetail.html" class="focus-ring rounded-well">
+              <a href="../nityabloom_home_product_detail/code.html" class="focus-ring rounded-well">
                 <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Jasmine string</h2>
               </a>
               <p data-design-text-token="price-lg" class="card-price font-price text-price-lg text-on-surface tabular-nums">₹120</p>
@@ -283,11 +286,11 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <!-- Card 3: Tomato -->
         <article data-product-id="home:tomato" data-product-name="Nati Tomato" data-cat="Vegetables" data-portal-vibe="marigold" data-component-id="card-action" data-component-type="card" data-component-variant="action" class="card-wake bg-surface rounded-card shadow-raised p-lg flex flex-col justify-between gap-md h-full">
           <div class="flex flex-col gap-md">
-            <a href="../home-product/HomeProductDetail.html" class="block rounded-well shadow-pressed bg-surface-secondary p-sm overflow-hidden focus-ring">
+            <a href="../nityabloom_home_product_detail/code.html" class="block rounded-well shadow-pressed bg-surface-secondary p-sm overflow-hidden focus-ring">
               <img src="../../images/home_shop_tomato.jpg" alt="Ripe red Nati Tomatoes" class="w-full h-48 object-cover rounded-well">
             </a>
             <div class="flex flex-col gap-xs">
-              <a href="../home-product/HomeProductDetail.html" class="focus-ring rounded-well">
+              <a href="../nityabloom_home_product_detail/code.html" class="focus-ring rounded-well">
                 <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Nati Tomato</h2>
               </a>
               <p data-design-text-token="price-lg" class="card-price font-price text-price-lg text-on-surface tabular-nums">₹42</p>
@@ -304,11 +307,11 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <!-- Card 4: Banana -->
         <article data-product-id="home:banana" data-product-name="Yelakki Banana" data-cat="Fruits" data-portal-vibe="marigold" data-component-id="card-action" data-component-type="card" data-component-variant="action" class="card-wake bg-surface rounded-card shadow-raised p-lg flex flex-col justify-between gap-md h-full">
           <div class="flex flex-col gap-md">
-            <a href="../home-product/HomeProductDetail.html" class="block rounded-well shadow-pressed bg-surface-secondary p-sm overflow-hidden focus-ring">
+            <a href="../nityabloom_home_product_detail/code.html" class="block rounded-well shadow-pressed bg-surface-secondary p-sm overflow-hidden focus-ring">
               <img src="../../images/home_shop_banana.jpg" alt="Fresh Yelakki Banana bunch" class="w-full h-48 object-cover rounded-well">
             </a>
             <div class="flex flex-col gap-xs">
-              <a href="../home-product/HomeProductDetail.html" class="focus-ring rounded-well">
+              <a href="../nityabloom_home_product_detail/code.html" class="focus-ring rounded-well">
                 <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Yelakki Banana</h2>
               </a>
               <p data-design-text-token="price-lg" class="card-price font-price text-price-lg text-on-surface tabular-nums">₹88</p>
@@ -325,11 +328,11 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <!-- Card 5: Camphor (Out of stock state) -->
         <article data-product-id="home:camphor" data-product-name="Bhimseni Camphor" data-cat="Pooja essentials" data-disabled="true" data-portal-vibe="marigold" data-component-id="card-action" data-component-type="card" data-component-variant="action" class="card-wake bg-surface rounded-card shadow-raised p-lg flex flex-col justify-between gap-md h-full">
           <div class="flex flex-col gap-md">
-            <a href="../home-product/HomeProductDetail.html" class="block rounded-well shadow-pressed bg-surface-secondary p-sm overflow-hidden focus-ring">
+            <a href="../nityabloom_home_product_detail/code.html" class="block rounded-well shadow-pressed bg-surface-secondary p-sm overflow-hidden focus-ring">
               <img src="../../images/home_shop_camphor.jpg" alt="Pure Bhimseni Camphor in brass bowl" class="w-full h-48 object-cover rounded-well opacity-75">
             </a>
             <div class="flex flex-col gap-xs">
-              <a href="../home-product/HomeProductDetail.html" class="focus-ring rounded-well">
+              <a href="../nityabloom_home_product_detail/code.html" class="focus-ring rounded-well">
                 <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Bhimseni Camphor</h2>
               </a>
               <p data-design-text-token="price-lg" class="card-price font-price text-price-lg text-on-surface tabular-nums">₹145</p>
@@ -342,6 +345,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <footer class="pt-sm atc-mount"></footer>
         </article>
       </section>
+      <div id="home-empty-state" class="hidden bg-surface rounded-card shadow-pressed p-xl text-center font-body text-body-md text-on-surface-variant">No products match your search or selected category.</div>
     </main>
 
     <!-- Cart Total Bar -->
@@ -355,7 +359,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <span id="sticky-cart-total" data-design-text-token="price-lg" class="font-price text-price-lg text-on-surface tabular-nums">₹120</span>
         </div>
       </div>
-      <a href="HomeDeliverySlots.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="min-h-touch-min px-lg py-sm bg-primary text-on-primary rounded-button btn-primary-shadow btn-tactile btn-primary-tactile focus-ring inline-flex items-center gap-sm shrink-0">
+      <a href="../nityabloom_home_delivery_slots/code.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="min-h-touch-min px-lg py-sm bg-primary text-on-primary rounded-button btn-primary-shadow btn-tactile btn-primary-tactile focus-ring inline-flex items-center gap-sm shrink-0">
         <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Choose delivery slot</span>
         <i data-lucide="arrow-right" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
       </a>
@@ -368,6 +372,122 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       var stickyItemsEl = document.getElementById('sticky-cart-items');
       var stickyTotalEl = document.getElementById('sticky-cart-total');
       var cartCountEl = document.getElementById('header-cart-count');
+      var searchInput = document.getElementById('home-shop-search');
+      var emptyState = document.getElementById('home-empty-state');
+      var catPills = Array.from(document.querySelectorAll('.home-cat-pill'));
+      (function syncPublishedCatalogToHomeGrid() {
+        var grid = document.getElementById('home-products-grid');
+        if (!grid || !window.NityaBloomState.getPublishedCatalogItems) return;
+        var pubItems = window.NityaBloomState.getPublishedCatalogItems('home');
+        var byClientId = {};
+        pubItems.forEach(function (it) { byClientId[it.clientId || ('home:' + it.id)] = it; });
+
+        Array.from(grid.querySelectorAll('article[data-product-id]')).forEach(function (card) {
+          var cid = card.getAttribute('data-product-id');
+          var item = byClientId[cid];
+          if (!item) {
+            card.setAttribute('data-hidden-by-admin', 'true');
+            card.classList.add('hidden');
+            return;
+          }
+          delete byClientId[cid];
+          card.setAttribute('data-product-name', item.name);
+          card.setAttribute('data-cat', item.category);
+          card.setAttribute('data-disabled', item.stock === 'out' ? 'true' : 'false');
+          var titleEl = card.querySelector('h2');
+          if (titleEl) titleEl.textContent = item.name;
+          var imgEl = card.querySelector('img');
+          if (imgEl && item.stock === 'in') imgEl.classList.remove('opacity-75');
+          else if (imgEl && item.stock === 'out') imgEl.classList.add('opacity-75');
+
+          var chipsRow = card.querySelector('.pack-chip') && card.querySelector('.pack-chip').parentElement;
+          if (chipsRow && item.packs && item.packs.length) {
+            var defIdx = Math.max(0, item.packs.findIndex(function (pk) { return pk.default; }));
+            chipsRow.innerHTML = item.packs.map(function (pk, idx) {
+              var active = idx === defIdx;
+              return '<button type="button" data-pack="' + pk.packKey + '" data-price="' + pk.price + '" ' + (active ? 'data-selected="true"' : '') + ' class="pack-chip min-h-touch-min px-md py-xs rounded-pill ' + (active ? 'shadow-pressed bg-marigold-tint text-on-marigold-tint' : 'shadow-raised-sm bg-surface text-on-surface btn-tactile') + ' font-label text-label-sm focus-ring cursor-pointer">' + pk.label + '</button>';
+            }).join('');
+            var priceEl = card.querySelector('.card-price');
+            if (priceEl && item.packs[defIdx]) priceEl.textContent = window.NityaBloomState.formatINR(item.packs[defIdx].price);
+          }
+        });
+
+        Object.keys(byClientId).forEach(function (cid) {
+          var item = byClientId[cid];
+          var defIdx = Math.max(0, (item.packs || []).findIndex(function (pk) { return pk.default; }));
+          var defPack = (item.packs && item.packs[defIdx]) || { label: 'Standard', packKey: 'Standard', price: 100 };
+          var art = document.createElement('article');
+          art.setAttribute('data-product-id', cid);
+          art.setAttribute('data-product-name', item.name);
+          art.setAttribute('data-cat', item.category);
+          art.setAttribute('data-disabled', item.stock === 'out' ? 'true' : 'false');
+          art.setAttribute('data-portal-vibe', 'marigold');
+          art.className = 'card-wake bg-surface rounded-card shadow-raised p-lg flex flex-col justify-between gap-md h-full';
+          art.innerHTML =
+            '<div class="flex flex-col gap-md">' +
+              '<a href="../nityabloom_home_product_detail/code.html" class="block rounded-well shadow-pressed bg-surface-secondary p-sm overflow-hidden focus-ring">' +
+                '<img alt="' + item.name + '" class="w-full h-48 object-cover rounded-well' + (item.stock === 'out' ? ' opacity-75' : '') + '">' +
+              '</a>' +
+              '<div class="flex flex-col gap-xs">' +
+                '<a href="../nityabloom_home_product_detail/code.html" class="focus-ring rounded-well">' +
+                  '<h2 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">' + item.name + '</h2>' +
+                '</a>' +
+                '<p data-design-text-token="price-lg" class="card-price font-price text-price-lg text-on-surface tabular-nums">' + window.NityaBloomState.formatINR(defPack.price) + '</p>' +
+              '</div>' +
+            '</div>' +
+            '<footer class="flex flex-col gap-md">' +
+              '<div class="flex flex-wrap gap-xs">' +
+                (item.packs || [defPack]).map(function (pk, idx) {
+                  var active = idx === defIdx;
+                  return '<button type="button" data-pack="' + pk.packKey + '" data-price="' + pk.price + '" ' + (active ? 'data-selected="true"' : '') + ' class="pack-chip min-h-touch-min px-md py-xs rounded-pill ' + (active ? 'shadow-pressed bg-marigold-tint text-on-marigold-tint' : 'shadow-raised-sm bg-surface text-on-surface btn-tactile') + ' font-label text-label-sm focus-ring cursor-pointer">' + pk.label + '</button>';
+                }).join('') +
+              '</div>' +
+              '<div class="atc-mount"></div>' +
+            '</footer>';
+          art.querySelector('img').setAttribute('src', item.img || '../../images/prod_marigold.jpg');
+          grid.appendChild(art);
+        });
+      })();
+      var cards = Array.from(document.querySelectorAll('article[data-product-id]'));
+      var activeCat = 'All';
+
+      var pendingQuery = window.NityaBloomState.getSearchQuery();
+      if (pendingQuery && searchInput) {
+        searchInput.value = pendingQuery;
+        window.NityaBloomState.setSearchQuery('');
+      }
+
+      function applyFilters() {
+        var q = searchInput ? searchInput.value.trim().toLowerCase() : '';
+        var visible = 0;
+        cards.forEach(function (card) {
+          var cat = card.getAttribute('data-cat') || '';
+          var name = (card.getAttribute('data-product-name') || '').toLowerCase();
+          var adminHidden = card.getAttribute('data-hidden-by-admin') === 'true';
+          var ok = !adminHidden && (activeCat === 'All' || cat === activeCat) && (!q || name.indexOf(q) !== -1 || cat.toLowerCase().indexOf(q) !== -1);
+          card.classList.toggle('hidden', !ok);
+          if (ok) visible += 1;
+        });
+        if (emptyState) emptyState.classList.toggle('hidden', visible > 0);
+      }
+
+      catPills.forEach(function (pill) {
+        pill.addEventListener('click', function () {
+          var chosen = pill.getAttribute('data-cat');
+          activeCat = (activeCat === chosen && chosen !== 'All') ? 'All' : chosen;
+          catPills.forEach(function (p) {
+            var isAct = p.getAttribute('data-cat') === activeCat;
+            p.className = isAct
+              ? 'home-cat-pill min-h-touch-min px-lg py-sm rounded-pill shadow-pressed bg-marigold-tint text-on-marigold-tint focus-ring inline-flex items-center gap-sm cursor-pointer'
+              : 'home-cat-pill min-h-touch-min px-lg py-sm rounded-pill shadow-raised-sm bg-surface text-on-surface btn-tactile focus-ring inline-flex items-center gap-sm cursor-pointer';
+          });
+          applyFilters();
+        });
+      });
+
+      if (searchInput) {
+        searchInput.addEventListener('input', applyFilters);
+      }
 
       function syncStickySummary() {
         var summary = window.NityaBloomState.getPortalSummary('home');
@@ -394,6 +514,12 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
       document.querySelectorAll('article[data-product-id]').forEach(function (card) {
         var productId = card.getAttribute('data-product-id');
+        card.querySelectorAll('a').forEach(function (link) {
+          link.setAttribute('href', '../nityabloom_home_product_detail/code.html');
+          link.addEventListener('click', function () {
+            window.NityaBloomState.setSelectedProduct(productId);
+          });
+        });
         var productName = card.getAttribute('data-product-name');
         var isDisabled = card.getAttribute('data-disabled') === 'true';
         var imgEl = card.querySelector('img');
@@ -444,6 +570,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       });
 
       window.addEventListener('nb:cart-changed', syncStickySummary);
+      applyFilters();
       syncStickySummary();
     })();
   </script>

@@ -97,6 +97,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   <link rel="stylesheet" href="../../shared/tactile-interactions.css">
   <script src="https://cdn.jsdelivr.net/npm/lucide@latest/dist/umd/lucide.min.js"></script>
   <script>document.addEventListener('DOMContentLoaded', () => lucide.createIcons());</script>
+  <script src="../../shared/nityabloom-state.js"></script>
   <style>
     .shadow-raised { box-shadow: 8px 8px 18px #CBC5BA, -8px -8px 18px #FFFFFF; }
     .shadow-raised-sm { box-shadow: 4px 4px 9px #CBC5BA, -4px -4px 9px #FFFFFF; }
@@ -126,23 +127,23 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       </div>
 
       <nav aria-label="Admin navigation" class="flex flex-col gap-sm">
-        <a href="../admin-orders/AdminOrders.html" class="min-h-touch-min px-md py-sm rounded-button bg-surface text-on-surface-variant hover:text-on-surface focus-ring flex items-center gap-sm">
+        <a href="../nityabloom_admin_orders/code.html" class="min-h-touch-min px-md py-sm rounded-button bg-surface text-on-surface-variant hover:text-on-surface focus-ring flex items-center gap-sm">
           <i data-lucide="package" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
           <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Orders</span>
         </a>
-        <a href="../admin-catalog/AdminCatalog.html" class="min-h-touch-min px-md py-sm rounded-button bg-surface text-on-surface-variant hover:text-on-surface focus-ring flex items-center gap-sm">
+        <a href="../nityabloom_admin_catalog/code.html" class="min-h-touch-min px-md py-sm rounded-button bg-surface text-on-surface-variant hover:text-on-surface focus-ring flex items-center gap-sm">
           <i data-lucide="flower-2" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
           <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Catalog</span>
         </a>
-        <a href="../admin-pricing/AdminPricing.html" class="min-h-touch-min px-md py-sm rounded-button bg-surface text-on-surface-variant hover:text-on-surface focus-ring flex items-center gap-sm">
+        <a href="../nityabloom_admin_pricing_slots/code.html" class="min-h-touch-min px-md py-sm rounded-button bg-surface text-on-surface-variant hover:text-on-surface focus-ring flex items-center gap-sm">
           <i data-lucide="tags" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
           <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Pricing &amp; slots</span>
         </a>
-        <a href="AdminQuotesDispatch.html" aria-current="page" class="min-h-touch-min px-md py-sm rounded-button shadow-pressed bg-surface-secondary text-on-surface focus-ring flex items-center gap-sm">
+        <a href="../nityabloom_admin_quotes_dispatch/code.html" aria-current="page" class="min-h-touch-min px-md py-sm rounded-button shadow-pressed bg-surface-secondary text-on-surface focus-ring flex items-center gap-sm">
           <i data-lucide="clipboard-list" class="w-4 h-4 text-on-surface" stroke-width="2" aria-hidden="true"></i>
           <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Quotes &amp; dispatch</span>
         </a>
-        <a href="../admin-customers/AdminCustomers.html" class="min-h-touch-min px-md py-sm rounded-button bg-surface text-on-surface-variant hover:text-on-surface focus-ring flex items-center gap-sm">
+        <a href="../nityabloom_admin_customers/code.html" class="min-h-touch-min px-md py-sm rounded-button bg-surface text-on-surface-variant hover:text-on-surface focus-ring flex items-center gap-sm">
           <i data-lucide="users" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
           <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Customers</span>
         </a>
@@ -151,7 +152,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
     <div class="flex flex-col gap-xs pt-lg">
       <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Sourcing Desk · Bengaluru</span>
-      <a href="../login/Login.html" class="min-h-touch-min px-md py-xs rounded-button shadow-raised-sm bg-surface text-on-surface btn-tactile focus-ring inline-flex items-center gap-xs">
+      <a href="../nityabloom_login/code.html" class="min-h-touch-min px-md py-xs rounded-button shadow-raised-sm bg-surface text-on-surface btn-tactile focus-ring inline-flex items-center gap-xs">
         <i data-lucide="log-out" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
         <span data-design-text-token="label-sm" class="font-label text-label-sm">Log out</span>
       </a>
@@ -303,71 +304,54 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
   <script>
     (function () {
-      const quoteRequests = [
-        {
-          id: 'NB-Q-2042',
-          customer: 'Lakshmi Narayanan',
-          phone: '+91 98451 66210',
-          address: '42, 100 Feet Road, Indiranagar, Bengaluru · 6 Dec, 5:30 AM',
-          status: 'Pending',
-          deliveryFee: 250,
-          notes: 'Need fresh morning harvest for housewarming mandapam.',
-          items: [
-            { name: 'Gendu Marigold Garland (2m)', qty: 25, unit: 'pcs', rate: 220 },
-            { name: 'Madurai Jasmine String', qty: 40, unit: 'm', rate: 65 },
-            { name: 'Bhimseni Camphor', qty: 2, unit: 'kg', rate: 1320 }
-          ]
-        },
-        {
-          id: 'NB-Q-2041',
-          customer: 'Sri Venkateshwara Sabha',
-          phone: '+91 99002 77312',
-          address: '28th Main, Jayanagar 4th Block, Bengaluru · 6 Dec, 6:00 AM',
-          status: 'Quoted',
-          deliveryFee: 250,
-          notes: 'Deliver to back temple gate before 6:00 AM.',
-          items: [
-            { name: 'Gendu Marigold Garland (2m)', qty: 30, unit: 'pcs', rate: 215 },
-            { name: 'Yelakki Banana', qty: 12, unit: 'bunches', rate: 85 }
-          ]
-        },
-        {
-          id: 'NB-Q-2038',
-          customer: 'Annapurna Catering',
-          phone: '+91 98801 44510',
-          address: '80 Feet Road, Koramangala, Bengaluru · 5 Dec, 5:00 AM',
-          status: 'Paid',
-          deliveryFee: 0,
-          notes: 'Paid via PhonePe · TXN-PP-89012',
-          items: [
-            { name: 'Rice Flowers (Bulk crate)', qty: 4, unit: 'crates', rate: 900 },
-            { name: 'Nati Tomato (Bulk crate)', qty: 3, unit: 'crates', rate: 1050 }
-          ]
-        }
-      ];
+      function loadQuoteRequests() {
+        return window.NityaBloomState.getQuotes().map((q) => ({
+          id: q.id,
+          customer: q.customer || 'Sri Venkateshwara Sabha',
+          phone: q.phone || '+91 99002 77312',
+          address: q.address || q.delivery || 'Bengaluru',
+          status: q.status || 'Pending',
+          deliveryFee: typeof q.deliveryFee === 'number' ? q.deliveryFee : 250,
+          notes: q.notes || '',
+          items: (q.items || []).map((it) => ({
+            name: it.name,
+            qty: Number(it.qty) || 1,
+            unit: it.unit || 'pcs',
+            rate: Number(it.rate) || 0
+          }))
+        }));
+      }
 
-      const unassignedOrders = [
-        { id: 'NB-HC-4109', portal: 'Hotel & Canteen', area: 'Koramangala', slot: 'Within 24 hours', badge: 'bg-leaf-tint text-on-leaf-tint' },
-        { id: 'NB-10485', portal: 'Home', area: 'Indiranagar', slot: '30-40 min Express', badge: 'bg-marigold-tint text-on-marigold-tint' },
-        { id: 'NB-Q-2038', portal: 'Custom', area: 'Koramangala', slot: '5 Dec, 5:00 AM', badge: 'bg-sand-tint text-on-sand-tint' }
-      ];
+      let quoteRequests = loadQuoteRequests();
 
-      const riders = [
-        { id: 'r1', name: 'Manjunath K.', hub: 'Indiranagar Hub', duty: 'on', load: '1 active' },
-        { id: 'r2', name: 'Suresh R.', hub: 'Koramangala Hub', duty: 'on', load: '0 active' },
-        { id: 'r3', name: 'Prakash V.', hub: 'Jayanagar Hub', duty: 'on', load: '1 active' },
-        { id: 'r4', name: 'Raghavendra M.', hub: 'Whitefield Hub', duty: 'off', load: 'Off shift' }
-      ];
+      function badgeForPortal(p) {
+        if (p === 'hotel') return { label: 'Hotel & Canteen', cls: 'bg-leaf-tint text-on-leaf-tint' };
+        if (p === 'custom') return { label: 'Custom', cls: 'bg-sand-tint text-on-sand-tint' };
+        return { label: 'Home', cls: 'bg-marigold-tint text-on-marigold-tint' };
+      }
 
-      const activeTrips = [
-        { id: 'NB-10482', portal: 'Home', badge: 'bg-marigold-tint text-on-marigold-tint', area: 'Indiranagar', rider: 'Manjunath K.', status: 'Out for delivery' },
-        { id: 'NB-HC-4105', portal: 'Hotel & Canteen', badge: 'bg-leaf-tint text-on-leaf-tint', area: 'HSR Layout', rider: 'Prakash V.', status: 'Accepted' },
-        { id: 'NB-10479', portal: 'Home', badge: 'bg-marigold-tint text-on-marigold-tint', area: 'BTM Layout', rider: 'Suresh R.', status: 'Assigned' },
-        { id: 'NB-10449', portal: 'Home', badge: 'bg-marigold-tint text-on-marigold-tint', area: 'Jayanagar', rider: 'Suresh R.', status: 'Verified by OTP' }
-      ];
+      function computeDispatchState() {
+        const all = window.NityaBloomState.getAllOrders();
+        const unassigned = [];
+        const trips = [];
+        all.forEach((o) => {
+          const b = badgeForPortal(o.portal);
+          if (!o.rider || o.rider === 'Unassigned') {
+            unassigned.push({ id: o.id, portal: b.label, area: o.area || 'Bengaluru', slot: o.slot || 'Morning', badge: b.cls });
+          } else {
+            trips.push({ id: o.id, portal: b.label, badge: b.cls, area: o.area || 'Bengaluru', rider: o.rider, status: o.badge || o.status || 'Assigned' });
+          }
+        });
+        return { unassigned, trips };
+      }
 
-      let activeQuoteId = 'NB-Q-2042';
-      let selectedOrderId = 'NB-HC-4109';
+      let dispatchState = computeDispatchState();
+      let unassignedOrders = dispatchState.unassigned;
+      let activeTrips = dispatchState.trips;
+      const riders = window.NityaBloomState.getRiders();
+
+      let activeQuoteId = quoteRequests[0] ? quoteRequests[0].id : 'NB-Q-2041';
+      let selectedOrderId = unassignedOrders[0] ? unassignedOrders[0].id : null;
 
       function showToast(msg) {
         const toast = document.getElementById('qd-toast');
@@ -453,31 +437,19 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         const ridersList = document.getElementById('riders-list');
         ridersList.innerHTML = riders.map(r => {
           const onDuty = r.duty === 'on';
-          const approval = r.approval_status || 'approved';
-          const isApproved = approval === 'approved';
-          const approvalBadge = isApproved
-            ? 'bg-leaf-tint text-on-leaf-tint'
-            : approval === 'suspended'
-              ? 'bg-error text-on-error'
-              : 'bg-marigold-tint text-on-marigold-tint';
-          const approvalLabel = approval.charAt(0).toUpperCase() + approval.slice(1);
           return `
             <div class="p-md rounded-button shadow-raised-sm bg-surface flex items-center justify-between gap-sm">
               <div class="flex flex-col gap-xs">
-                <div class="flex flex-wrap items-center gap-sm">
+                <div class="flex items-center gap-sm">
                   <span class="font-title text-body-md text-on-surface">${r.name}</span>
                   <span class="inline-flex items-center gap-xs px-sm py-xs rounded-pill font-label text-label-sm whitespace-nowrap ${onDuty ? 'bg-leaf-tint text-on-leaf-tint' : 'bg-surface-secondary text-on-surface-variant'}">
                     <span class="w-2 h-2 rounded-full ${onDuty ? 'bg-success' : 'bg-on-surface-variant'}" aria-hidden="true"></span>
                     <span>${onDuty ? 'On duty' : 'Off duty'}</span>
                   </span>
-                  <span class="inline-flex items-center px-sm py-xs rounded-pill font-label text-label-sm whitespace-nowrap ${approvalBadge}">${approvalLabel}</span>
                 </div>
                 <span class="font-label text-label-sm text-on-surface-variant">${r.hub} &middot; ${r.load}</span>
               </div>
-              <div class="flex items-center gap-xs">
-                <button type="button" data-rider-approval="${r.id}" data-next-status="${isApproved ? 'suspended' : 'approved'}" class="min-h-touch-min px-md py-xs rounded-button font-label text-label-sm whitespace-nowrap focus-ring shadow-raised-sm bg-surface text-on-surface btn-tactile cursor-pointer">${isApproved ? 'Suspend' : 'Approve'}</button>
-                <button type="button" data-assign-rider="${r.id}" ${isApproved && onDuty && unassignedOrders.length ? '' : 'disabled'} class="min-h-touch-min px-md py-xs rounded-button font-tabular text-tabular-md whitespace-nowrap focus-ring ${isApproved && onDuty && unassignedOrders.length ? 'bg-primary text-on-primary btn-primary-shadow btn-tactile cursor-pointer' : 'bg-surface-secondary text-on-surface-variant shadow-pressed cursor-not-allowed'}">Assign</button>
-              </div>
+              <button type="button" data-assign-rider="${r.id}" ${onDuty && unassignedOrders.length ? '' : 'disabled'} class="min-h-touch-min px-md py-xs rounded-button font-tabular text-tabular-md whitespace-nowrap focus-ring ${onDuty && unassignedOrders.length ? 'bg-primary text-on-primary btn-primary-shadow btn-tactile cursor-pointer' : 'bg-surface-secondary text-on-surface-variant shadow-pressed cursor-not-allowed'}">Assign</button>
             </div>
           `;
         }).join('');
@@ -552,9 +524,15 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         if (q) {
           q.notes = document.getElementById('q-notes').value;
           q.status = 'Quoted';
+          window.NityaBloomState.updateQuote(q.id, {
+            items: q.items,
+            deliveryFee: q.deliveryFee,
+            notes: q.notes,
+            status: 'Quoted'
+          });
           renderQuoteList();
           renderQuoteDetail();
-          showToast('Quote sent for ' + q.id);
+          showToast('Quote published to customer portal (' + q.id + ')');
         }
       });
 
@@ -567,94 +545,22 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         }
       });
 
-      document.getElementById('riders-list').addEventListener('click', async e => {
-        const approvalBtn = e.target.closest('[data-rider-approval]');
-        if (approvalBtn) {
-          const rider = riders.find(r => String(r.id) === String(approvalBtn.dataset.riderApproval));
-          const nextStatus = approvalBtn.dataset.nextStatus;
-          if (rider && nextStatus) {
-            if (window.NBState) {
-              const numericRiderId = Number(String(rider.id).replace(/\D/g, '')) || 1;
-              try {
-                await window.NBState.nbApi('/api/admin/riders/' + numericRiderId + '/approval', {
-                  method: 'POST',
-                  body: { approval_status: nextStatus }
-                });
-              } catch (err) {}
-            }
-            rider.approval_status = nextStatus;
-            if (nextStatus !== 'approved') rider.duty = 'off';
-            renderDispatch();
-            showToast(rider.name + ' marked ' + nextStatus);
-          }
-          return;
-        }
+      document.getElementById('riders-list').addEventListener('click', e => {
         const btn = e.target.closest('[data-assign-rider]');
         if (!btn || btn.disabled) return;
         const rider = riders.find(r => r.id === btn.dataset.assignRider);
         const orderIdx = unassignedOrders.findIndex(o => o.id === selectedOrderId);
         if (rider && orderIdx > -1) {
           const [order] = unassignedOrders.splice(orderIdx, 1);
-          if (window.NBState) {
-            const numericRiderId = Number(String(rider.id).replace(/\D/g, '')) || 1;
-            window.NBState.nbApi('/api/admin/orders/' + encodeURIComponent(order.id) + '/assign-rider', {
-              method: 'POST',
-              body: { rider_id: numericRiderId }
-            }).catch(() => {});
-          }
-          activeTrips.unshift({
-            id: order.id,
-            portal: order.portal,
-            badge: order.badge,
-            area: order.area,
-            rider: rider.name,
-            status: 'Assigned'
-          });
+          window.NityaBloomState.assignRiderToOrder(order.id, rider.name);
+          dispatchState = computeDispatchState();
+          unassignedOrders = dispatchState.unassigned;
+          activeTrips = dispatchState.trips;
           selectedOrderId = unassignedOrders[0] ? unassignedOrders[0].id : null;
           renderDispatch();
           showToast('Assigned ' + order.id + ' to ' + rider.name);
         }
       });
-
-      const sendQuoteBtn = document.getElementById('send-quote-btn');
-      if (sendQuoteBtn) {
-        sendQuoteBtn.addEventListener('click', async () => {
-          if (!window.NBState || !activeQuoteId) return;
-          const qObj = quoteRequests.find((x) => x.id === activeQuoteId);
-          if (!qObj) return;
-          try {
-            await window.NBState.nbApi('/api/admin/quotations/' + encodeURIComponent(qObj.id) + '/send-quote', {
-              method: 'POST',
-              body: {
-                items: (qObj.items || []).map((it) => ({
-                  name: it.name,
-                  qty: Number(it.qty) || 1,
-                  unit: it.unit || 'kg',
-                  rate_paise: Math.round((Number(it.rate) || 0) * 100)
-                })),
-                delivery_fee_paise: Math.round((Number(qObj.deliveryFee) || 0) * 100),
-                notes: qObj.notes || ''
-              }
-            });
-          } catch (e) {}
-        });
-      }
-
-      if (window.NBState) {
-        window.NBState.nbApi('/api/admin/riders').then(res => {
-          if (res && Array.isArray(res.riders) && res.riders.length) {
-            riders.splice(0, riders.length, ...res.riders.map(r => ({
-              id: 'r' + r.id,
-              name: r.full_name,
-              hub: r.hub_name,
-              duty: r.is_on_duty ? 'on' : 'off',
-              approval_status: r.approval_status || 'approved',
-              load: (r.active_orders_count || 0) + ' active'
-            })));
-            renderDispatch();
-          }
-        }).catch(() => {});
-      }
 
       renderQuoteList();
       renderQuoteDetail();

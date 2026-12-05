@@ -242,9 +242,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         }
 
         try {
-          if (window.NBState) {
-            window.NBState.clearPortalLock();
-            var res = await window.NBState.sendWhatsAppOtp(phone, name);
+          if (window.NityaBloomState) {
+            window.NityaBloomState.clearPortalLock();
+            var res = await window.NityaBloomState.sendOtp(phone, name);
             if (res && res.dev_otp) {
               waDesc.textContent = 'Namaste ' + name + '! Your 4-digit WhatsApp code for +91 ' + phone.slice(0, 5) + ' ' + phone.slice(5) + ' is:';
               waCodeEl.textContent = res.dev_otp.split('').join(' ');

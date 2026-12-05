@@ -1,341 +1,249 @@
--- NityaBloom Cloudflare D1 (SQLite) Schema
--- Compatible with Cloudflare D1 SQLite & Workers V8 isolate runtime
-
+-- NityaBloom Cloudflare D1 (SQLite) Schema — Aligned with /api/v1/* & Frontend State
 PRAGMA foreign_keys = ON;
 
--- ============================================================================
--- 1. USERS, OTP CHALLENGES & 60-DAY SESSIONS
--- ============================================================================
+DROP TABLE IF EXISTS notifications;
+DROP TABLE IF EXISTS webhook_events;
+DROP TABLE IF EXISTS payments;
+DROP TABLE IF EXISTS delivery_tracking;
+DROP TABLE IF EXISTS order_events;
+DROP TABLE IF EXISTS order_items;
+DROP TABLE IF EXISTS carts;
+DROP TABLE IF EXISTS orders;
+DROP TABLE IF EXISTS quotes;
+DROP TABLE IF EXISTS quotations;
+DROP TABLE IF EXISTS product_pricing;
+DROP TABLE IF EXISTS product_packs;
+DROP TABLE IF EXISTS products;
+DROP TABLE IF EXISTS riders;
+DROP TABLE IF EXISTS delivery_slots;
+DROP TABLE IF EXISTS delivery_zones;
+DROP TABLE IF EXISTS zones;
+DROP TABLE IF EXISTS otp_challenges;
+DROP TABLE IF EXISTS sessions;
+DROP TABLE IF EXISTS addresses;
+DROP TABLE IF EXISTS users;
 
-CREATE TABLE IF NOT EXISTS users (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
-  phone_e164 TEXT NOT NULL UNIQUE CHECK (length(phone_e164) = 13 AND phone_e164 LIKE '+91%'),
-  full_name TEXT NOT NULL,
-  role TEXT NOT NULL DEFAULT 'customer' CHECK (role IN ('customer', 'rider', 'admin')),
-  category_mode TEXT NOT NULL DEFAULT 'home' CHECK (category_mode IN ('home', 'hotel', 'custom')),
-  default_zone_id INTEGER,
-  saved_address_json TEXT, -- JSON array of saved addresses
-  is_active INTEGER NOT NULL DEFAULT 1 CHECK (is_active IN (0, 1)),
-  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
-  updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
-);
-
-CREATE INDEX IF NOT EXISTS idx_users_role ON users(role);
-
-CREATE TABLE IF NOT EXISTS otp_challenges (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
-  phone_e164 TEXT NOT NULL,
-  otp_hash TEXT NOT NULL,
-  purpose TEXT NOT NULL DEFAULT 'login' CHECK (purpose IN ('login', 'phone_verify')),
-  attempts INTEGER NOT NULL DEFAULT 0,
-  expires_at TEXT NOT NULL,
-  verified_at TEXT,
-  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
-);
-
-CREATE INDEX IF NOT EXISTS idx_otp_phone_active ON otp_challenges(phone_e164, expires_at);
-
-CREATE TABLE IF NOT EXISTS sessions (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
-  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-  token_hash TEXT NOT NULL UNIQUE,
-  expires_at TEXT NOT NULL, -- Set to +60 days on creation
-  revoked_at TEXT,
-  user_agent TEXT,
-  ip_address TEXT,
-  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
-  last_seen_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
-);
-
-CREATE INDEX IF NOT EXISTS idx_sessions_user ON sessions(user_id);
-CREATE INDEX IF NOT EXISTS idx_sessions_expires ON sessions(expires_at);
-
--- ============================================================================
--- 2. ZONES & DELIVERY SLOTS
--- ============================================================================
-
-CREATE TABLE IF NOT EXISTS zones (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
-  code TEXT NOT NULL UNIQUE, -- e.g. 'zone-1'
-  name TEXT NOT NULL,        -- e.g. 'Zone 1'
-  area TEXT NOT NULL,        -- e.g. 'Indiranagar & Koramangala'
-  short_area TEXT NOT NULL,  -- e.g. 'Indiranagar, 560038'
-  eta_label TEXT NOT NULL,   -- e.g. '30–40 min Express'
-  default_address TEXT NOT NULL,
-  pincodes_json TEXT NOT NULL DEFAULT '[]',
-  delivery_fee_paise INTEGER NOT NULL DEFAULT 0,
-  price_adjustment_pct REAL NOT NULL DEFAULT 0.0,
-  is_serviceable INTEGER NOT NULL DEFAULT 1 CHECK (is_serviceable IN (0, 1)),
-  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
-);
-
-CREATE TABLE IF NOT EXISTS delivery_slots (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
-  slot_code TEXT NOT NULL UNIQUE, -- e.g. 'home_express_30', 'hotel_24h'
-  category_mode TEXT NOT NULL CHECK (category_mode IN ('home', 'hotel', 'custom')),
-  label TEXT NOT NULL,
-  window_text TEXT NOT NULL,
-  fee_paise INTEGER NOT NULL DEFAULT 0,
-  is_enabled INTEGER NOT NULL DEFAULT 1 CHECK (is_enabled IN (0, 1)),
-  sort_order INTEGER NOT NULL DEFAULT 0
-);
-
-CREATE INDEX IF NOT EXISTS idx_slots_mode ON delivery_slots(category_mode, is_enabled);
-
--- ============================================================================
--- 3. PRODUCTS & DYNAMIC PRICING (BY MODE, ZONE, SLOT)
--- ============================================================================
-
-CREATE TABLE IF NOT EXISTS products (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
-  slug TEXT NOT NULL UNIQUE, -- e.g. 'home:jasmine', 'hotel:onion'
+CREATE TABLE users (
+  id TEXT PRIMARY KEY,
   name TEXT NOT NULL,
-  short_name TEXT NOT NULL,
-  category TEXT NOT NULL,    -- 'Flowers', 'Vegetables', 'Fruits', 'Pooja essentials'
-  category_mode TEXT NOT NULL CHECK (category_mode IN ('home', 'hotel', 'custom')),
-  pack_label TEXT NOT NULL,  -- e.g. '1m String', '25 kg bag'
-  unit TEXT NOT NULL,        -- e.g. 'string', 'kg', 'bag', 'crate', 'bunch'
+  phone TEXT UNIQUE NOT NULL,
+  role TEXT NOT NULL DEFAULT 'customer',
+  active_portal TEXT,
+  zone_id INTEGER,
+  created_at TEXT NOT NULL
+);
+
+CREATE TABLE addresses (
+  id TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL,
+  portal TEXT NOT NULL,
+  label TEXT NOT NULL,
+  contact_name TEXT NOT NULL,
+  address_line TEXT NOT NULL,
+  pincode TEXT,
+  zone_id INTEGER,
+  lat REAL,
+  lng REAL,
+  gps_accuracy_m INTEGER
+);
+CREATE INDEX idx_addresses_user_portal ON addresses(user_id, portal);
+
+CREATE TABLE products (
+  id TEXT PRIMARY KEY,
+  portal TEXT NOT NULL,
+  category TEXT NOT NULL,
+  name TEXT NOT NULL,
   description TEXT,
-  image_url TEXT,
-  is_visible INTEGER NOT NULL DEFAULT 1 CHECK (is_visible IN (0, 1)),
-  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
-  updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+  image_url TEXT NOT NULL,
+  stock_status TEXT NOT NULL DEFAULT 'in',
+  visibility TEXT NOT NULL DEFAULT 'visible',
+  sort_order INTEGER DEFAULT 0
 );
+CREATE INDEX idx_products_portal ON products(portal, visibility, sort_order);
 
-CREATE INDEX IF NOT EXISTS idx_products_mode_cat ON products(category_mode, category, is_visible);
-
-CREATE TABLE IF NOT EXISTS product_pricing (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
-  product_id INTEGER NOT NULL REFERENCES products(id) ON DELETE CASCADE,
-  category_mode TEXT NOT NULL CHECK (category_mode IN ('home', 'hotel', 'custom')),
-  zone_id INTEGER REFERENCES zones(id) ON DELETE CASCADE,         -- NULL = base rate across zones
-  slot_id INTEGER REFERENCES delivery_slots(id) ON DELETE CASCADE,-- NULL = slot-agnostic rate
+CREATE TABLE product_packs (
+  id TEXT PRIMARY KEY,
+  product_id TEXT NOT NULL REFERENCES products(id) ON DELETE CASCADE,
+  label TEXT NOT NULL,
+  pack_key TEXT NOT NULL,
   price_paise INTEGER NOT NULL,
-  yesterday_price_paise INTEGER,
   per_kg_paise INTEGER,
-  stock_qty INTEGER NOT NULL DEFAULT 0,
-  in_stock INTEGER NOT NULL DEFAULT 1 CHECK (in_stock IN (0, 1)),
-  updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+  is_default INTEGER NOT NULL DEFAULT 0
+);
+CREATE INDEX idx_packs_product ON product_packs(product_id);
+
+CREATE TABLE delivery_zones (
+  id TEXT PRIMARY KEY,
+  portal TEXT NOT NULL,
+  name TEXT NOT NULL,
+  areas TEXT NOT NULL,
+  fee_paise INTEGER NOT NULL,
+  hub_lat REAL NOT NULL,
+  hub_lng REAL NOT NULL,
+  rate_adjustment_pct REAL DEFAULT 0
 );
 
-CREATE UNIQUE INDEX IF NOT EXISTS idx_pricing_unique
-  ON product_pricing(product_id, category_mode, COALESCE(zone_id, 0), COALESCE(slot_id, 0));
-
--- ============================================================================
--- 4. CUSTOM QUOTATIONS
--- ============================================================================
-
-CREATE TABLE IF NOT EXISTS quotations (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
-  quote_number TEXT NOT NULL UNIQUE, -- e.g. 'NB-Q-2042'
-  user_id INTEGER NOT NULL REFERENCES users(id),
-  zone_id INTEGER REFERENCES zones(id),
-  delivery_date TEXT NOT NULL,
-  delivery_address TEXT NOT NULL,
-  items_json TEXT NOT NULL, -- JSON array of { name, qty, unit, notes, rate_paise }
-  delivery_fee_paise INTEGER NOT NULL DEFAULT 0,
-  subtotal_paise INTEGER NOT NULL DEFAULT 0,
-  total_paise INTEGER NOT NULL DEFAULT 0,
-  notes TEXT,
-  status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'quoted', 'approved', 'paid', 'cancelled', 'expired')),
-  valid_until TEXT,
-  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
-  updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+CREATE TABLE delivery_slots (
+  id TEXT PRIMARY KEY,
+  portal TEXT NOT NULL,
+  name TEXT NOT NULL,
+  window_label TEXT NOT NULL,
+  fee_paise INTEGER NOT NULL,
+  enabled INTEGER NOT NULL DEFAULT 1
 );
 
-CREATE INDEX IF NOT EXISTS idx_quotations_user_status ON quotations(user_id, status);
-
--- ============================================================================
--- 5. RIDERS
--- ============================================================================
-
-CREATE TABLE IF NOT EXISTS riders (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
-  user_id INTEGER NOT NULL UNIQUE REFERENCES users(id) ON DELETE CASCADE,
-  full_name TEXT NOT NULL,
-  phone_e164 TEXT NOT NULL UNIQUE,
+CREATE TABLE riders (
+  id TEXT PRIMARY KEY,
+  name TEXT NOT NULL,
+  phone TEXT UNIQUE NOT NULL,
   hub_name TEXT NOT NULL,
-  zone_id INTEGER REFERENCES zones(id),
-  vehicle_type TEXT NOT NULL DEFAULT '2W-EV',
-  capacity_kg INTEGER NOT NULL DEFAULT 40,
-  approval_status TEXT NOT NULL DEFAULT 'pending' CHECK (approval_status IN ('pending', 'approved', 'suspended')),
-  is_on_duty INTEGER NOT NULL DEFAULT 0 CHECK (is_on_duty IN (0, 1)),
+  vehicle_no TEXT,
+  duty_status TEXT NOT NULL DEFAULT 'off',
   last_lat REAL,
   last_lng REAL,
-  last_location_at TEXT,
-  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+  last_seen_at TEXT
 );
 
-CREATE INDEX IF NOT EXISTS idx_riders_duty_zone ON riders(is_on_duty, zone_id);
-
--- ============================================================================
--- 6. ORDERS, ORDER ITEMS, EVENTS & DELIVERY TRACKING
--- ============================================================================
-
-CREATE TABLE IF NOT EXISTS orders (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
-  order_number TEXT NOT NULL UNIQUE CHECK (length(order_number) >= 16 AND order_number LIKE 'NB-________-____%'),
-  user_id INTEGER NOT NULL REFERENCES users(id),
-  category_mode TEXT NOT NULL CHECK (category_mode IN ('home', 'hotel', 'custom')),
-  zone_id INTEGER REFERENCES zones(id),
-  slot_id INTEGER REFERENCES delivery_slots(id),
-  quotation_id INTEGER REFERENCES quotations(id),
-  rider_id INTEGER REFERENCES riders(id),
-  delivery_address_json TEXT NOT NULL,
-  pincode TEXT NOT NULL,
-  subtotal_paise INTEGER NOT NULL,
-  delivery_fee_paise INTEGER NOT NULL DEFAULT 0,
+CREATE TABLE orders (
+  id TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL,
+  portal TEXT NOT NULL,
+  address_text TEXT NOT NULL,
+  customer_lat REAL,
+  customer_lng REAL,
+  zone_label TEXT NOT NULL,
+  slot_label TEXT NOT NULL,
+  items_json TEXT NOT NULL,
+  items_summary TEXT NOT NULL,
   total_paise INTEGER NOT NULL,
-  status TEXT NOT NULL DEFAULT 'pending_payment' CHECK (
-    status IN ('pending_payment', 'paid', 'confirmed', 'assigned', 'accepted', 'out_for_delivery', 'delivered', 'cancelled', 'failed')
-  ),
-  payment_status TEXT NOT NULL DEFAULT 'pending' CHECK (payment_status IN ('pending', 'paid', 'failed', 'refunded')),
-  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
-  updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+  payment_status TEXT NOT NULL,
+  payment_txn_id TEXT,
+  rider_id TEXT,
+  rider_name TEXT DEFAULT 'Unassigned',
+  rider_lat REAL,
+  rider_lng REAL,
+  eta_minutes INTEGER,
+  delivery_otp TEXT,
+  otp_attempts INTEGER DEFAULT 0,
+  otp_status TEXT DEFAULT 'Pending verification',
+  status_badge TEXT NOT NULL,
+  date_iso TEXT NOT NULL,
+  created_at TEXT NOT NULL
 );
+CREATE INDEX idx_orders_user ON orders(user_id, created_at);
+CREATE INDEX idx_orders_rider ON orders(rider_id, status_badge);
 
-CREATE INDEX IF NOT EXISTS idx_orders_user ON orders(user_id, created_at);
-CREATE INDEX IF NOT EXISTS idx_orders_status ON orders(status, created_at);
-CREATE INDEX IF NOT EXISTS idx_orders_rider ON orders(rider_id, status);
-
-CREATE TABLE IF NOT EXISTS order_items (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
-  order_id INTEGER NOT NULL REFERENCES orders(id) ON DELETE CASCADE,
-  product_id INTEGER REFERENCES products(id),
-  item_name TEXT NOT NULL,
-  pack_label TEXT NOT NULL,
-  qty INTEGER NOT NULL CHECK (qty > 0),
-  unit_price_paise INTEGER NOT NULL,
-  line_total_paise INTEGER NOT NULL
+CREATE TABLE quotes (
+  id TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL,
+  customer_name TEXT NOT NULL,
+  phone TEXT NOT NULL,
+  title TEXT NOT NULL,
+  delivery_label TEXT NOT NULL,
+  address_text TEXT NOT NULL,
+  customer_lat REAL,
+  customer_lng REAL,
+  status TEXT NOT NULL DEFAULT 'Pending',
+  items_json TEXT NOT NULL,
+  delivery_fee_paise INTEGER NOT NULL DEFAULT 0,
+  total_paise INTEGER NOT NULL DEFAULT 0,
+  payment_txn_id TEXT,
+  notes TEXT,
+  rider_name TEXT DEFAULT 'Unassigned',
+  created_at TEXT NOT NULL
 );
+CREATE INDEX idx_quotes_user ON quotes(user_id, created_at);
 
-CREATE INDEX IF NOT EXISTS idx_order_items_order ON order_items(order_id);
-
-CREATE TABLE IF NOT EXISTS order_events (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
-  order_id INTEGER NOT NULL REFERENCES orders(id) ON DELETE CASCADE,
-  event_type TEXT NOT NULL,
-  actor_type TEXT NOT NULL CHECK (actor_type IN ('customer', 'rider', 'admin', 'system', 'webhook')),
-  actor_id TEXT,
-  payload_json TEXT,
-  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+CREATE TABLE carts (
+  user_id TEXT NOT NULL,
+  portal TEXT NOT NULL,
+  items_json TEXT NOT NULL,
+  updated_at TEXT NOT NULL,
+  PRIMARY KEY (user_id, portal)
 );
-
-CREATE INDEX IF NOT EXISTS idx_order_events_order ON order_events(order_id, created_at);
-
-CREATE TABLE IF NOT EXISTS delivery_tracking (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
-  order_id INTEGER NOT NULL UNIQUE REFERENCES orders(id) ON DELETE CASCADE,
-  tracking_token TEXT NOT NULL UNIQUE, -- Unguessable random token (e.g. 32-byte hex/base64url)
-  rider_id INTEGER REFERENCES riders(id),
-  otp_hash TEXT NOT NULL,              -- Hashed 4-digit doorstep handover OTP
-  otp_verified_at TEXT,
-  current_lat REAL,                    -- Wiped to NULL on delivery
-  current_lng REAL,                    -- Wiped to NULL on delivery
-  last_ping_at TEXT,
-  gps_locked INTEGER NOT NULL DEFAULT 0 CHECK (gps_locked IN (0, 1)), -- Set to 1 on delivery
-  delivered_at TEXT,
-  expires_at TEXT,                     -- Set to delivered_at + 24 hours
-  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
-);
-
-CREATE INDEX IF NOT EXISTS idx_tracking_token ON delivery_tracking(tracking_token);
 
 -- ============================================================================
--- 7. PAYMENTS, WEBHOOK IDEMPOTENCY & WHATSAPP NOTIFICATIONS
+-- SEED DATA (BENGALURU ZONES, SLOTS, CATALOG, RIDERS & ADMIN)
 -- ============================================================================
 
-CREATE TABLE IF NOT EXISTS payments (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
-  order_id INTEGER REFERENCES orders(id) ON DELETE SET NULL,
-  quotation_id INTEGER REFERENCES quotations(id) ON DELETE SET NULL,
-  provider TEXT NOT NULL DEFAULT 'phonepe',
-  merchant_txn_id TEXT NOT NULL UNIQUE,
-  provider_txn_id TEXT,
-  amount_paise INTEGER NOT NULL,
-  status TEXT NOT NULL DEFAULT 'initiated' CHECK (status IN ('initiated', 'pending', 'completed', 'failed', 'refunded')),
-  raw_response_json TEXT,
-  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
-  updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
-);
+INSERT INTO users (id, name, phone, role, active_portal, zone_id, created_at) VALUES
+  ('u-admin-1', 'NityaBloom Admin', '+919900111222', 'admin', 'admin', 1, '2026-12-01T00:00:00.000Z'),
+  ('u-cust-1', 'Ramesh Nair', '+919845012345', 'customer', 'home', 1, '2026-12-01T00:00:00.000Z'),
+  ('u-rider-1', 'Manjunath K.', '+919845511209', 'rider', NULL, 1, '2026-12-01T00:00:00.000Z'),
+  ('u-rider-2', 'Suresh R.', '+919845188321', 'rider', NULL, 1, '2026-12-01T00:00:00.000Z'),
+  ('u-rider-3', 'Prakash V.', '+919900145210', 'rider', NULL, 3, '2026-12-01T00:00:00.000Z'),
+  ('u-rider-4', 'Raghavendra M.', '+919740077812', 'rider', NULL, 4, '2026-12-01T00:00:00.000Z');
 
-CREATE INDEX IF NOT EXISTS idx_payments_order ON payments(order_id);
+INSERT INTO riders (id, name, phone, hub_name, vehicle_no, duty_status) VALUES
+  ('r1', 'Manjunath K.', '+919845511209', 'Indiranagar Hub', 'KA-03-HK-4821', 'on'),
+  ('r2', 'Suresh R.', '+919845188321', 'Koramangala Hub', 'KA-01-MJ-2204', 'on'),
+  ('r3', 'Prakash V.', '+919900145210', 'Jayanagar Hub', 'KA-05-NB-9102', 'on'),
+  ('r4', 'Raghavendra M.', '+919740077812', 'Whitefield Hub', 'KA-53-TW-1140', 'off');
 
-CREATE TABLE IF NOT EXISTS webhook_events (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
-  provider TEXT NOT NULL,
-  event_id TEXT NOT NULL,
-  idempotency_key TEXT NOT NULL UNIQUE,
-  event_type TEXT NOT NULL,
-  payload_json TEXT NOT NULL,
-  processed_at TEXT,
-  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
-);
+INSERT INTO delivery_zones (id, portal, name, areas, fee_paise, hub_lat, hub_lng, rate_adjustment_pct) VALUES
+  ('z1', 'home', 'Zone 1 — Indiranagar & Koramangala', 'Indiranagar, Koramangala, Domlur', 2900, 12.9718, 77.6412, 0),
+  ('z2', 'home', 'Zone 2 — Malleswaram & Sadashivanagar', 'Malleswaram, Sadashivanagar, Rajajinagar', 3900, 13.0068, 77.5699, 2),
+  ('z3', 'home', 'Zone 3 — Jayanagar & JP Nagar', 'Jayanagar, JP Nagar, BTM, Basavanagudi', 3900, 12.9299, 77.5838, 3),
+  ('z4', 'home', 'Zone 4 — Whitefield & Marathahalli', 'Whitefield, Brookefield, Marathahalli', 5900, 12.9698, 77.7500, 5),
+  ('z5', 'home', 'Zone 5 — HSR Layout & Electronic City', 'HSR Layout, Bommanahalli, Electronic City', 4900, 12.9121, 77.6446, 4),
+  ('hz1', 'hotel', 'Zone 1 — Kitchen Hub', 'Koramangala, Indiranagar, MG Road, Ulsoor', 9200, 12.9352, 77.6245, 0),
+  ('hz2', 'hotel', 'Zone 2 — Tech Corridor', 'Bellandur, Whitefield, Outer Ring Road', 14000, 12.9260, 77.6762, 2),
+  ('cz1', 'custom', 'Bengaluru City Van', 'All BBMP limits', 25000, 12.9716, 77.5946, 0),
+  ('cz2', 'custom', 'Outskirts & Resorts', 'Devanahalli, Kanakapura Rd, Mysore Rd', 55000, 13.1986, 77.7066, 5);
 
-CREATE TABLE IF NOT EXISTS notifications (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
-  user_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
-  phone_e164 TEXT NOT NULL,
-  channel TEXT NOT NULL DEFAULT 'whatsapp',
-  template_name TEXT NOT NULL,
-  payload_json TEXT NOT NULL,
-  provider_msg_id TEXT,
-  status TEXT NOT NULL DEFAULT 'queued' CHECK (status IN ('queued', 'sent', 'delivered', 'failed')),
-  error_message TEXT,
-  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
-);
+INSERT INTO delivery_slots (id, portal, name, window_label, fee_paise, enabled) VALUES
+  ('s1', 'home', '30-40 min Express', 'Dispatched from nearest zone hub', 2900, 1),
+  ('s2', 'home', 'Within 1 hour', 'Next scheduled neighbourhood run', 1500, 1),
+  ('s3', 'home', 'Evening', '5:00 PM – 7:00 PM before evening aarti', 0, 1),
+  ('s4', 'home', 'Night', '8:00 PM – 10:00 PM for next morning', 0, 1),
+  ('hs1', 'hotel', 'Within 24 hours', 'Next morning 5:00 AM – 8:00 AM', 9200, 1),
+  ('hs2', 'hotel', 'Within 48 hours', '48-hour morning dispatch', 4500, 1),
+  ('hs3', 'hotel', 'Scheduled 3-day window', 'Tue / Thu / Sat 5:00 AM', 0, 1);
 
-CREATE INDEX IF NOT EXISTS idx_notifications_phone ON notifications(phone_e164, created_at);
+INSERT INTO products (id, portal, category, name, description, image_url, stock_status, visibility, sort_order) VALUES
+  ('home:marigold', 'home', 'Flowers', 'Gendu Marigold', 'Bright orange morning-harvested Gendu Marigold blooms cut before dawn.', '../../images/prod_marigold.jpg', 'in', 'visible', 1),
+  ('home:jasmine', 'home', 'Flowers', 'Madurai Malli Jasmine String', 'Hand-strung before 5:00 AM with tight white buds wrapped in banana leaf.', '../../images/prod_jasmine.jpg', 'in', 'visible', 2),
+  ('home:tomato', 'home', 'Vegetables', 'Nati Tomato', 'Vine-ripened tangy Nati tomatoes harvested from Kolar farms.', '../../images/prod_tomato.jpg', 'in', 'visible', 3),
+  ('home:banana', 'home', 'Fruits', 'Yelakki Banana', 'Sweet, thin-skinned Yelakki bananas for naivedyam and daily snacking.', '../../images/prod_banana.jpg', 'in', 'visible', 4),
+  ('home:camphor', 'home', 'Pooja essentials', 'Bhimseni Camphor', '100% pure pine-derived Bhimseni camphor crystals.', '../../images/prod_camphor.jpg', 'out', 'visible', 5),
+  ('hotel:onion', 'hotel', 'Vegetables', 'Nashik Red Onion', 'Graded dry red onions for commercial kitchens.', '../../images/prod_onion.jpg', 'in', 'visible', 1),
+  ('hotel:potato', 'hotel', 'Vegetables', 'Kolar Potato', 'Washed medium-large cooking potatoes.', '../../images/prod_potato.jpg', 'in', 'visible', 2),
+  ('hotel:tomato', 'hotel', 'Vegetables', 'Nati Tomato', '20 kg vented crate for kitchen prep.', '../../images/prod_tomato.jpg', 'in', 'visible', 3),
+  ('hotel:banana', 'hotel', 'Fruits', 'Banana bunches', '10-dozen ripening-graded bunches.', '../../images/prod_banana.jpg', 'in', 'visible', 4),
+  ('hotel:rice-flowers', 'hotel', 'Flowers', 'Rice flowers', 'Fresh temple & reception decor blooms.', '../../images/prod_rice_flowers.jpg', 'in', 'visible', 5),
+  ('custom:marigold-garland', 'custom', 'Event Garlands', 'Gendu Marigold Garland (2m)', 'Thick 2-meter event garlands made to order.', '../../images/prod_marigold.jpg', 'in', 'visible', 1),
+  ('custom:jasmine-string', 'custom', 'Event Garlands', 'Madurai Malli Jasmine String', 'Event-grade fresh jasmine strands.', '../../images/prod_jasmine.jpg', 'in', 'visible', 2),
+  ('custom:camphor-bulk', 'custom', 'Bulk Pooja Kits', 'Bhimseni Camphor Bulk Pack', 'Temple & festival camphor packs.', '../../images/prod_camphor.jpg', 'in', 'visible', 3);
 
--- ============================================================================
--- 8. SEED DATA (GROUNDED IN REPOSITORY PROTOTYPE)
--- ============================================================================
-
-INSERT OR IGNORE INTO zones (id, code, name, area, short_area, eta_label, default_address, pincodes_json, delivery_fee_paise, price_adjustment_pct, is_serviceable) VALUES
-  (1, 'zone-1', 'Zone 1', 'Indiranagar & Koramangala', 'Indiranagar, 560038', '30–40 min Express', '12th Main, HAL 2nd Stage, Indiranagar, Bengaluru 560038', '["560038","560008","560034","560095"]', 2900, 0.0, 1),
-  (2, 'zone-2', 'Zone 2', 'Malleswaram & Sadashivanagar', 'Malleswaram, 560003', '35–45 min Morning Dispatch', '8th Cross, Sampige Road, Malleswaram, Bengaluru 560003', '["560003","560080","560055"]', 2900, 0.0, 1),
-  (3, 'zone-3', 'Zone 3', 'Jayanagar & JP Nagar', 'Jayanagar, 560011', '35–45 min Morning Dispatch', '28th Main, 4th Block, Jayanagar, Bengaluru 560011', '["560011","560041","560078"]', 2900, 0.0, 1),
-  (4, 'zone-4', 'Zone 4', 'Whitefield & Marathahalli', 'Whitefield, 560066', '45–60 min Hub Express', 'ITPL Main Road, Brookefield, Whitefield, Bengaluru 560066', '["560066","560037","560048"]', 3900, 5.0, 1),
-  (5, 'zone-5', 'Zone 5', 'HSR Layout & Electronic City', 'HSR Layout, 560102', '40–55 min Morning Dispatch', '27th Main, Sector 1, HSR Layout, Bengaluru 560102', '["560102","560100"]', 3500, 2.0, 1);
-
-INSERT OR IGNORE INTO delivery_slots (id, slot_code, category_mode, label, window_text, fee_paise, is_enabled, sort_order) VALUES
-  (1, 'home_express_30', 'home', '30–40 min Express', 'Dispatched immediately from nearest hub', 2900, 1, 1),
-  (2, 'home_within_1h', 'home', 'Within 1 hour', 'Next scheduled neighbourhood run', 1500, 1, 2),
-  (3, 'home_evening', 'home', 'Evening (5–7 PM)', 'Before evening aarti', 0, 1, 3),
-  (4, 'home_night', 'home', 'Night (8–10 PM)', 'For next morning pooja', 0, 1, 4),
-  (5, 'hotel_24h', 'hotel', 'Within 24 hours', 'Next-morning receiving bay dispatch', 0, 1, 1),
-  (6, 'hotel_48h', 'hotel', 'Within 48 hours', 'Scheduled bulk crate delivery', 0, 1, 2),
-  (7, 'hotel_3day', 'hotel', 'Scheduled 3-day window', 'Recurring contract dispatch', 0, 1, 3),
-  (8, 'custom_morning', 'custom', 'Custom Morning Slot', '5:00 AM – 7:00 AM mandapam/event delivery', 25000, 1, 1);
-
-INSERT OR IGNORE INTO products (id, slug, name, short_name, category, category_mode, pack_label, unit, description, image_url, is_visible) VALUES
-  (1, 'home:jasmine', 'Madurai Malli Jasmine String', 'Jasmine string', 'Flowers', 'home', '1m String', 'string', 'Fresh morning Madurai Malli string.', '../../images/home_shop_jasmine.jpg', 1),
-  (2, 'home:marigold', 'Gendu Marigold', 'Gendu Marigold', 'Flowers', 'home', '500 g', 'g', 'Bright orange marigold loose flowers.', '../../images/home_shop_marigold.jpg', 1),
-  (3, 'home:tomato', 'Nati Tomato', 'Nati Tomato', 'Vegetables', 'home', '1 kg', 'kg', 'Farm-fresh Nati tomatoes.', '../../images/home_shop_tomato.jpg', 1),
-  (4, 'home:banana', 'Yelakki Banana', 'Yelakki Banana', 'Fruits', 'home', 'Bunch', 'bunch', 'Sweet Yelakki banana bunch.', '../../images/home_shop_banana.jpg', 1),
-  (5, 'home:camphor', 'Bhimseni Camphor', 'Bhimseni Camphor', 'Pooja essentials', 'home', '100 g', 'g', 'Pure Bhimseni pooja camphor.', '../../images/home_shop_camphor.jpg', 1),
-  (6, 'hotel:onion', 'Nashik Red Onion', 'Nashik Red Onion', 'Vegetables', 'hotel', '25 kg bag', 'bag', 'Grade-A kitchen bulk 25 kg bag.', '../../images/prod_onion.jpg', 1),
-  (7, 'hotel:potato', 'Kolar Potato', 'Kolar Potato', 'Vegetables', 'hotel', '30 kg bag', 'bag', 'Washed bulk 30 kg sack.', '../../images/prod_potato.jpg', 1),
-  (8, 'hotel:tomato', 'Nati Tomato (Bulk Crate)', 'Nati Tomato', 'Vegetables', 'hotel', 'Bulk crate', 'crate', '20 kg bulk kitchen crate.', '../../images/prod_tomato.jpg', 1);
-
-INSERT OR IGNORE INTO product_pricing (product_id, category_mode, zone_id, slot_id, price_paise, yesterday_price_paise, per_kg_paise, stock_qty, in_stock) VALUES
-  (1, 'home', NULL, NULL, 12000, 11000, NULL, 80, 1),
-  (2, 'home', NULL, NULL, 6500, 6000, 13000, 120, 1),
-  (3, 'home', NULL, NULL, 4800, 5200, 4800, 150, 1),
-  (4, 'home', NULL, NULL, 8800, 8200, NULL, 90, 1),
-  (5, 'home', NULL, NULL, 14500, 14500, NULL, 60, 1),
-  (6, 'hotel', NULL, NULL, 75000, 72000, 3000, 45, 1),
-  (7, 'hotel', NULL, NULL, 66000, 65000, 2200, 40, 1),
-  (8, 'hotel', NULL, NULL, 74000, 76000, 3700, 30, 1);
-
-INSERT OR IGNORE INTO users (id, phone_e164, full_name, role, category_mode, default_zone_id) VALUES
-  (1, '+919845012345', 'Ramesh Nair', 'customer', 'home', 1),
-  (2, '+919900111222', 'NityaBloom Admin', 'admin', 'home', 1),
-  (3, '+919845099001', 'Manjunath K.', 'rider', 'home', 1),
-  (4, '+919845099002', 'Suresh R.', 'rider', 'home', 1),
-  (5, '+919845099003', 'Prakash V.', 'rider', 'home', 3);
-
-INSERT OR IGNORE INTO riders (id, user_id, full_name, phone_e164, hub_name, zone_id, vehicle_type, capacity_kg, approval_status, is_on_duty) VALUES
-  (1, 3, 'Manjunath K.', '+919845099001', 'Indiranagar Hub', 1, '2W-EV', 40, 'approved', 1),
-  (2, 4, 'Suresh R.', '+919845099002', 'Koramangala Hub', 1, '2W-EV', 40, 'approved', 1),
-  (3, 5, 'Prakash V.', '+919845099003', 'Jayanagar Hub', 3, '3W-Cargo', 150, 'approved', 1);
+INSERT INTO product_packs (id, product_id, label, pack_key, price_paise, per_kg_paise, is_default) VALUES
+  ('pk-hm-1', 'home:marigold', '250 g', '250g', 3500, NULL, 0),
+  ('pk-hm-2', 'home:marigold', '500 g', '500g', 6500, NULL, 1),
+  ('pk-hm-3', 'home:marigold', '1 kg', '1kg', 12000, NULL, 0),
+  ('pk-hm-4', 'home:marigold', '2 kg', '2kg', 23000, NULL, 0),
+  ('pk-hj-1', 'home:jasmine', '1 m String', '1m String', 12000, NULL, 1),
+  ('pk-hj-2', 'home:jasmine', '250 g', '250g', 18500, NULL, 0),
+  ('pk-hj-3', 'home:jasmine', '500 g', '500g', 35000, NULL, 0),
+  ('pk-ht-1', 'home:tomato', '500 g', '500g', 2400, NULL, 0),
+  ('pk-ht-2', 'home:tomato', '1 kg', '1kg', 4200, NULL, 1),
+  ('pk-ht-3', 'home:tomato', '2 kg', '2kg', 8000, NULL, 0),
+  ('pk-hb-1', 'home:banana', 'Bunch', 'Bunch', 8800, NULL, 1),
+  ('pk-hb-2', 'home:banana', '500 g', '500g', 5200, NULL, 0),
+  ('pk-hb-3', 'home:banana', '1 kg', '1kg', 9500, NULL, 0),
+  ('pk-hc-1', 'home:camphor', '250 g', '250g', 14500, NULL, 1),
+  ('pk-hc-2', 'home:camphor', '500 g', '500g', 28000, NULL, 0),
+  ('pk-ho-1', 'hotel:onion', '25 kg bag', '25 kg bag', 75000, 3000, 1),
+  ('pk-ho-2', 'hotel:onion', '50 kg sack', '50 kg sack', 140000, 2800, 0),
+  ('pk-hp-1', 'hotel:potato', '30 kg bag', '30 kg bag', 66000, 2200, 1),
+  ('pk-hp-2', 'hotel:potato', '50 kg sack', '50 kg sack', 105000, 2100, 0),
+  ('pk-hto-1', 'hotel:tomato', 'Bulk crate', 'Bulk crate', 74000, 3700, 1),
+  ('pk-hto-2', 'hotel:tomato', '25 kg crate', '25 kg crate', 87500, 3500, 0),
+  ('pk-hba-1', 'hotel:banana', '10 dozen', '10 dozen', 95000, 9500, 1),
+  ('pk-hba-2', 'hotel:banana', '20 dozen', '20 dozen', 180000, 9000, 0),
+  ('pk-hrf-1', 'hotel:rice-flowers', 'Bulk crate', 'Bulk crate', 100000, 10000, 1),
+  ('pk-hrf-2', 'hotel:rice-flowers', 'Double crate', 'Double crate', 190000, 9500, 0),
+  ('pk-cmg-1', 'custom:marigold-garland', '1 garland', '1 garland', 14000, NULL, 1),
+  ('pk-cmg-2', 'custom:marigold-garland', '25 pcs', '25 pcs', 350000, NULL, 0),
+  ('pk-cjs-1', 'custom:jasmine-string', '1 m', '1 m', 9500, NULL, 1),
+  ('pk-cjs-2', 'custom:jasmine-string', '40 m', '40 m', 380000, NULL, 0),
+  ('pk-ccb-1', 'custom:camphor-bulk', '250 g pack', '250 g pack', 30000, NULL, 1),
+  ('pk-ccb-2', 'custom:camphor-bulk', '1 kg', '1 kg', 115000, NULL, 0);

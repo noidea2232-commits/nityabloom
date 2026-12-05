@@ -132,7 +132,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     <!-- Hotel & Canteen Header -->
     <header class="bg-surface rounded-card shadow-raised px-lg py-md flex flex-wrap items-center justify-between gap-md">
       <div class="flex flex-wrap items-center gap-md">
-        <a href="HotelBulkShop.html" class="focus-ring rounded-well inline-flex items-center shrink-0">
+        <a href="../nityabloom_hotel_canteen_bulk_shop/code.html" class="focus-ring rounded-well inline-flex items-center shrink-0">
           <img src="../../images/logo.svg" alt="NityaBloom" class="h-10 w-auto object-contain">
         </a>
         <!-- Non-clickable leaf-green Hotel & Canteen badge -->
@@ -142,13 +142,13 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         </span>
         <!-- Primary Navigation: Bulk shop, Repeat order, Orders -->
         <nav aria-label="Hotel and Canteen portal" class="flex items-center gap-sm pl-sm">
-          <a href="HotelBulkShop.html" aria-current="page" class="min-h-touch-min px-md py-xs rounded-pill shadow-pressed bg-leaf-tint text-on-leaf-tint focus-ring inline-flex items-center">
+          <a href="../nityabloom_hotel_canteen_bulk_shop/code.html" aria-current="page" class="min-h-touch-min px-md py-xs rounded-pill shadow-pressed bg-leaf-tint text-on-leaf-tint focus-ring inline-flex items-center">
             <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Bulk shop</span>
           </a>
-          <a href="../hotel-repeat-order/HotelRepeatOrder.html" class="min-h-touch-min px-md py-xs rounded-pill shadow-raised-sm bg-surface text-on-surface btn-tactile focus-ring inline-flex items-center">
+          <a href="../nityabloom_hotel_canteen_repeat_order/code.html" class="min-h-touch-min px-md py-xs rounded-pill shadow-raised-sm bg-surface text-on-surface btn-tactile focus-ring inline-flex items-center">
             <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Repeat order</span>
           </a>
-          <a href="../hotel-orders/HotelOrders.html" class="min-h-touch-min px-md py-xs rounded-pill shadow-raised-sm bg-surface text-on-surface btn-tactile focus-ring inline-flex items-center">
+          <a href="../nityabloom_hotel_canteen_orders/code.html" class="min-h-touch-min px-md py-xs rounded-pill shadow-raised-sm bg-surface text-on-surface btn-tactile focus-ring inline-flex items-center">
             <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Orders</span>
           </a>
         </nav>
@@ -157,7 +157,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       <div class="flex flex-wrap items-center gap-md flex-1 justify-end">
         <label class="min-h-touch-min px-md bg-surface rounded-well shadow-pressed flex items-center gap-sm w-full sm:w-52 focus-within:outline focus-within:outline-2 focus-within:outline-primary focus-within:outline-offset-2">
           <i data-lucide="search" class="w-4 h-4 text-on-surface-variant shrink-0" stroke-width="2" aria-hidden="true"></i>
-          <input type="search" placeholder="Search bulk bags, crates" aria-label="Search bulk bags or crates" class="w-full bg-transparent text-on-surface placeholder:text-on-surface-variant border-0 focus:ring-0 p-0 font-body text-body-md">
+          <input id="bulk-search" type="search" placeholder="Search bulk bags, crates" aria-label="Search bulk bags or crates" class="w-full bg-transparent text-on-surface placeholder:text-on-surface-variant border-0 focus:ring-0 p-0 font-body text-body-md">
         </label>
 
         <div class="min-h-touch-min px-md py-xs rounded-pill shadow-pressed bg-surface-secondary inline-flex items-center gap-xs shrink-0">
@@ -178,7 +178,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <i data-lucide="chevron-down" class="w-4 h-4 text-on-surface-variant" stroke-width="2" aria-hidden="true"></i>
           </summary>
           <div class="absolute right-0 mt-sm w-48 bg-surface rounded-card shadow-floating p-sm flex flex-col gap-xs z-20">
-            <a href="../hotel-orders/HotelOrders.html" class="min-h-touch-min px-md py-xs rounded-well hover:bg-surface-secondary focus-ring flex items-center gap-sm">
+            <a href="../nityabloom_hotel_canteen_orders/code.html" class="min-h-touch-min px-md py-xs rounded-well hover:bg-surface-secondary focus-ring flex items-center gap-sm">
               <i data-lucide="package" class="w-4 h-4 text-on-surface-variant" stroke-width="2" aria-hidden="true"></i>
               <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Orders</span>
             </a>
@@ -186,7 +186,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               <i data-lucide="map-pin" class="w-4 h-4 text-on-surface-variant" stroke-width="2" aria-hidden="true"></i>
               <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Saved addresses</span>
             </a>
-            <a href="../login/Login.html" class="min-h-touch-min px-md py-xs rounded-well hover:bg-surface-secondary focus-ring flex items-center gap-sm">
+            <a href="../nityabloom_login/code.html" class="min-h-touch-min px-md py-xs rounded-well hover:bg-surface-secondary focus-ring flex items-center gap-sm">
               <i data-lucide="log-out" class="w-4 h-4 text-on-surface-variant" stroke-width="2" aria-hidden="true"></i>
               <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Log out</span>
             </a>
@@ -417,7 +417,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <span id="bulk-grand-total" data-design-text-token="price-lg" class="font-price text-price-lg text-on-surface tabular-nums">₹2,900</span>
         </div>
 
-        <a href="../hotel-orders/HotelOrders.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="min-h-touch-min w-full px-lg py-md bg-primary text-on-primary rounded-button btn-primary-shadow btn-tactile btn-primary-tactile focus-ring inline-flex items-center justify-center gap-sm">
+        <a href="../nityabloom_hotel_canteen_checkout/code.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="min-h-touch-min w-full px-lg py-md bg-primary text-on-primary rounded-button btn-primary-shadow btn-tactile btn-primary-tactile focus-ring inline-flex items-center justify-center gap-sm">
           <span id="bulk-cta-label" data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Approve Order · ₹2,900</span>
         </a>
       </aside>
@@ -439,7 +439,33 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       function recalcTotals() {
         let totalQty = 0;
         let totalAmt = 0;
+        (function syncHotelCatalogOverrides() {
+        const pub = window.NityaBloomState.getPublishedCatalogItems ? window.NityaBloomState.getPublishedCatalogItems('hotel') : [];
+        const byCid = {};
+        pub.forEach((it) => { byCid[it.clientId || ('hotel:' + it.id)] = it; });
         document.querySelectorAll('.bulk-row').forEach((row) => {
+          const pid = row.getAttribute('data-product-id');
+          const item = byCid[pid];
+          if (!item) {
+            row.style.display = 'none';
+            row.setAttribute('data-hidden-by-admin', 'true');
+            return;
+          }
+          if (item.packs && item.packs.length) {
+            const p0 = item.packs[0];
+            row.setAttribute('data-pack-price', String(p0.price));
+            const priceEl = row.querySelector('.pack-price');
+            if (priceEl) priceEl.textContent = formatINR(p0.price);
+            const firstOpt = row.querySelector('.pack-select option');
+            if (firstOpt) firstOpt.value = String(p0.price);
+          }
+          if (item.stock === 'out') {
+            row.setAttribute('data-disabled', 'true');
+          }
+        });
+      })();
+
+      document.querySelectorAll('.bulk-row').forEach((row) => {
           const pid = row.getAttribute('data-product-id');
           const price = Number(row.getAttribute('data-pack-price')) || 0;
           const stored = window.NityaBloomState.getItem(pid);
@@ -481,6 +507,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           name: pname,
           img: imgEl ? imgEl.getAttribute('src') : '',
           variant: 'compact',
+          disabled: row.getAttribute('data-disabled') === 'true',
+          disabledLabel: 'Out of stock',
           viewCartUrl: '#order-summary',
           actionLabel: 'View Cart',
           resolveMeta: getMeta,
@@ -506,9 +534,39 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         });
       });
 
+      const searchInput = document.getElementById('bulk-search');
+      let activeBulkCat = 'All';
+      const pendingQ = window.NityaBloomState.getSearchQuery();
+      if (pendingQ && searchInput) {
+        searchInput.value = pendingQ;
+        window.NityaBloomState.setSearchQuery('');
+      }
+
+      function filterBulkRows() {
+        const q = searchInput ? searchInput.value.trim().toLowerCase() : '';
+        document.querySelectorAll('.bulk-row').forEach((row) => {
+          const rCat = row.getAttribute('data-cat') || '';
+          const rName = (row.getAttribute('data-product-name') || '').toLowerCase();
+          const show = (activeBulkCat === 'All' || rCat === activeBulkCat) && (!q || rName.indexOf(q) !== -1 || rCat.toLowerCase().indexOf(q) !== -1);
+          row.style.display = show ? '' : 'none';
+        });
+      }
+
+      if (searchInput) searchInput.addEventListener('input', filterBulkRows);
+
+      document.querySelectorAll('.schedule-opt').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.schedule-opt').forEach((b) => {
+            b.className = 'schedule-opt min-h-touch-min px-md py-sm rounded-well shadow-raised-sm bg-surface text-on-surface text-left font-tabular text-tabular-md btn-tactile focus-ring cursor-pointer';
+          });
+          btn.className = 'schedule-opt min-h-touch-min px-md py-sm rounded-well shadow-pressed bg-leaf-tint text-on-leaf-tint text-left font-tabular text-tabular-md focus-ring cursor-pointer';
+          window.NityaBloomState.setHotelWindow(btn.textContent.trim());
+        });
+      });
+
       document.querySelectorAll('.bulk-cat-tab').forEach((tab) => {
         tab.addEventListener('click', () => {
-          const cat = tab.getAttribute('data-cat');
+          activeBulkCat = tab.getAttribute('data-cat');
           document.querySelectorAll('.bulk-cat-tab').forEach((t) => {
             const active = t === tab;
             t.setAttribute('aria-selected', active ? 'true' : 'false');
@@ -516,10 +574,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               ? 'bulk-cat-tab min-h-touch-min px-lg py-xs rounded-pill shadow-pressed bg-leaf-tint text-on-leaf-tint font-tabular text-tabular-md focus-ring cursor-pointer'
               : 'bulk-cat-tab min-h-touch-min px-lg py-xs rounded-pill shadow-raised-sm bg-surface text-on-surface font-tabular text-tabular-md btn-tactile focus-ring cursor-pointer';
           });
-          document.querySelectorAll('.bulk-row').forEach((row) => {
-            const rCat = row.getAttribute('data-cat');
-            row.style.display = (cat === 'All' || rCat === cat) ? '' : 'none';
-          });
+          filterBulkRows();
         });
       });
 
@@ -533,6 +588,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       });
 
       window.addEventListener('nb:cart-changed', recalcTotals);
+      filterBulkRows();
       recalcTotals();
     })();
   </script>

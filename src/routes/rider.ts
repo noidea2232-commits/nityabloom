@@ -1,5 +1,4 @@
 import { Hono } from 'hono';
-import { constantTimeEqual, sha256Hex } from '../lib/crypto';
 import { requireRider } from '../lib/session';
 import { sendOrderDeliveredWhatsApp } from '../lib/whatsapp';
 import type { AppVariables, Env } from '../types';
@@ -8,239 +7,207 @@ export const riderRoutes = new Hono<{ Bindings: Env; Variables: AppVariables }>(
 
 riderRoutes.use('*', requireRider);
 
-async function getRiderForUser(db: D1Database, userId: number) {
+async function getRiderByPhone(db: D1Database, phone: string) {
   return db
-    .prepare(`SELECT * FROM riders WHERE user_id = ?`)
-    .bind(userId)
+    .prepare(`SELECT * FROM riders WHERE phone = ?`)
+    .bind(phone)
     .first<{
-      id: number;
-      user_id: number;
-      full_name: string;
-      phone_e164: string;
+      id: string;
+      name: string;
+      phone: string;
       hub_name: string;
-      zone_id: number | null;
-      approval_status: 'pending' | 'approved' | 'suspended';
-      is_on_duty: number;
+      duty_status: string;
     }>();
 }
 
-riderRoutes.post('/duty', async (c) => {
-  const user = c.get('user')!;
-  const rider = await getRiderForUser(c.env.DB, user.id);
-  if (!rider) return c.json({ error: 'Rider profile not found' }, 404);
-  if (rider.approval_status !== 'approved') {
-    return c.json({ error: `Rider account is '${rider.approval_status}' and cannot go on duty` }, 403);
-  }
-
-  const body = await c.req.json<{ is_on_duty?: boolean | number }>().catch(() => ({} as { is_on_duty?: boolean | number }));
-  const nextDuty = body.is_on_duty === true || body.is_on_duty === 1 ? 1 : 0;
-
-  await c.env.DB.prepare(`UPDATE riders SET is_on_duty = ? WHERE id = ?`)
-    .bind(nextDuty, rider.id)
-    .run();
-
-  return c.json({ ok: true, rider_id: rider.id, is_on_duty: nextDuty === 1 });
-});
-
 riderRoutes.get('/orders', async (c) => {
   const user = c.get('user')!;
-  const rider = await getRiderForUser(c.env.DB, user.id);
+  const rider = await getRiderByPhone(c.env.DB, user.phone);
   if (!rider) return c.json({ error: 'Rider profile not found' }, 404);
 
-  const { results } = await c.env.DB.prepare(
-    `SELECT o.*, dt.tracking_token, dt.gps_locked, dt.delivered_at
-     FROM orders o
-     LEFT JOIN delivery_tracking dt ON dt.order_id = o.id
-     WHERE o.rider_id = ?
-     ORDER BY o.id DESC LIMIT 50`
-  )
-    .bind(rider.id)
-    .all();
+  const statusFilter = c.req.query('status');
+  let sql = `SELECT o.id, o.portal, o.address_text, o.customer_lat, o.customer_lng,
+                    o.zone_label, o.slot_label, o.items_json, o.items_summary,
+                    o.total_paise, o.payment_status, o.rider_id, o.rider_name,
+                    o.rider_lat, o.rider_lng, o.eta_minutes, o.otp_status,
+                    o.status_badge, o.date_iso, o.created_at,
+                    u.name AS customer_name, u.phone AS customer_phone
+             FROM orders o
+             JOIN users u ON u.id = o.user_id
+             WHERE o.rider_id = ?`;
+  const binds: unknown[] = [rider.id];
+  if (statusFilter === 'assigned') {
+    sql += ` AND o.status_badge != 'Delivered' AND o.status_badge != 'Cancelled'`;
+  }
+  sql += ` ORDER BY o.created_at DESC LIMIT 50`;
 
+  const { results } = await c.env.DB.prepare(sql).bind(...binds).all();
+  // Note: delivery_otp is strictly omitted from SELECT
   return c.json({
-    rider_id: rider.id,
-    approval_status: rider.approval_status,
-    is_on_duty: rider.is_on_duty === 1,
+    rider: {
+      id: rider.id,
+      name: rider.name,
+      hub_name: rider.hub_name,
+      duty_status: rider.duty_status
+    },
     orders: results
   });
 });
 
-riderRoutes.post('/orders/:orderNumber/accept', async (c) => {
+riderRoutes.post('/duty', async (c) => {
   const user = c.get('user')!;
-  const rider = await getRiderForUser(c.env.DB, user.id);
+  const rider = await getRiderByPhone(c.env.DB, user.phone);
   if (!rider) return c.json({ error: 'Rider profile not found' }, 404);
-  if (rider.approval_status !== 'approved') {
-    return c.json({ error: `Rider account is '${rider.approval_status}' and cannot accept orders` }, 403);
-  }
-  if (rider.is_on_duty !== 1) {
-    return c.json({ error: 'Rider must be on duty to accept an order' }, 403);
-  }
 
-  const orderNumber = c.req.param('orderNumber');
-  const order = await c.env.DB.prepare(
-    `SELECT id, status FROM orders WHERE order_number = ? AND rider_id = ?`
-  )
-    .bind(orderNumber, rider.id)
-    .first<{ id: number; status: string }>();
+  const body = await c.req.json<{ duty_status?: string; is_on_duty?: boolean }>().catch(() => ({} as { duty_status?: string; is_on_duty?: boolean }));
+  const nextDuty = body.duty_status === 'on' || body.is_on_duty === true ? 'on' : 'off';
 
-  if (!order) return c.json({ error: 'Assigned order not found' }, 404);
-  if (order.status !== 'assigned' && order.status !== 'accepted') {
-    return c.json({ error: `Cannot accept order in status '${order.status}'` }, 400);
-  }
-
-  const body = await c.req.json<{ status?: 'accepted' | 'out_for_delivery' }>().catch(() => ({} as { status?: 'accepted' | 'out_for_delivery' }));
-  const nextStatus = body.status === 'out_for_delivery' ? 'out_for_delivery' : 'accepted';
-
-  await c.env.DB.prepare(
-    `UPDATE orders SET status = ?, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ?`
-  )
-    .bind(nextStatus, order.id)
-    .run();
-
-  await c.env.DB.prepare(
-    `UPDATE delivery_tracking SET rider_id = ? WHERE order_id = ?`
-  )
-    .bind(rider.id, order.id)
-    .run();
-
-  await c.env.DB.prepare(
-    `INSERT INTO order_events (order_id, event_type, actor_type, actor_id, payload_json)
-     VALUES (?, ?, 'rider', ?, ?)`
-  )
-    .bind(order.id, `rider_${nextStatus}`, String(rider.id), JSON.stringify({ status: nextStatus }))
-    .run();
-
-  return c.json({ ok: true, order_number: orderNumber, status: nextStatus });
+  await c.env.DB.prepare(`UPDATE riders SET duty_status = ? WHERE id = ?`).bind(nextDuty, rider.id).run();
+  return c.json({ ok: true, rider_id: rider.id, duty_status: nextDuty });
 });
 
-riderRoutes.post('/location', async (c) => {
+riderRoutes.post('/orders/:orderId/accept', async (c) => {
   const user = c.get('user')!;
-  const rider = await getRiderForUser(c.env.DB, user.id);
+  const rider = await getRiderByPhone(c.env.DB, user.phone);
   if (!rider) return c.json({ error: 'Rider profile not found' }, 404);
-
-  if (rider.approval_status !== 'approved') {
-    return c.json({ error: `GPS streaming rejected: rider is '${rider.approval_status}'` }, 403);
-  }
-  if (rider.is_on_duty !== 1) {
-    return c.json({ error: 'GPS streaming rejected: rider is off duty' }, 403);
+  if (rider.duty_status !== 'on') {
+    return c.json({ error: 'Rider must be on duty to accept orders' }, 403);
   }
 
-  const body = await c.req.json<{
-    order_number?: string;
-    lat?: number;
-    lng?: number;
-  }>().catch(() => ({} as { order_number?: string; lat?: number; lng?: number }));
+  const orderId = c.req.param('orderId');
+  const order = await c.env.DB.prepare(`SELECT id, status_badge FROM orders WHERE id = ? AND rider_id = ?`)
+    .bind(orderId, rider.id)
+    .first<{ id: string; status_badge: string }>();
+
+  if (!order) return c.json({ error: 'Assigned order not found' }, 404);
+
+  await c.env.DB.prepare(`UPDATE orders SET status_badge = 'Out for delivery' WHERE id = ?`).bind(orderId).run();
+
+  const stub = c.env.ORDER_TRACKING.get(c.env.ORDER_TRACKING.idFromName(orderId));
+  await stub.fetch('https://do.internal/status', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ orderId, status_badge: 'Out for delivery' })
+  });
+
+  return c.json({ ok: true, orderId, status_badge: 'Out for delivery' });
+});
+
+riderRoutes.post('/orders/:orderId/location', async (c) => {
+  const user = c.get('user')!;
+  const rider = await getRiderByPhone(c.env.DB, user.phone);
+  if (!rider) return c.json({ error: 'Rider profile not found' }, 404);
+  if (rider.duty_status !== 'on') {
+    return c.json({ error: 'GPS rejected: rider is off duty' }, 403);
+  }
+
+  const orderId = c.req.param('orderId');
+  const body = await c.req
+    .json<{ lat?: number; lng?: number; heading?: number; speed?: number }>()
+    .catch(() => ({} as { lat?: number; lng?: number; heading?: number; speed?: number }));
 
   const lat = Number(body.lat);
   const lng = Number(body.lng);
-  if (!body.order_number || !Number.isFinite(lat) || !Number.isFinite(lng)) {
-    return c.json({ error: 'order_number, lat, and lng are required' }, 400);
+  if (!Number.isFinite(lat) || !Number.isFinite(lng)) {
+    return c.json({ error: 'lat and lng are required' }, 400);
   }
 
-  const trip = await c.env.DB.prepare(
-    `SELECT o.id AS order_id, o.status, dt.gps_locked
-     FROM orders o
-     JOIN delivery_tracking dt ON dt.order_id = o.id
-     WHERE o.order_number = ? AND o.rider_id = ?`
+  const order = await c.env.DB.prepare(
+    `SELECT id, status_badge, customer_lat, customer_lng FROM orders WHERE id = ? AND rider_id = ?`
   )
-    .bind(body.order_number, rider.id)
-    .first<{ order_id: number; status: string; gps_locked: number }>();
+    .bind(orderId, rider.id)
+    .first<{ id: string; status_badge: string; customer_lat: number | null; customer_lng: number | null }>();
 
-  if (!trip) {
-    return c.json({ error: 'GPS streaming rejected: order not assigned to this rider' }, 403);
+  if (!order) return c.json({ error: 'Order not assigned to this rider' }, 403);
+  if (order.status_badge === 'Delivered' || order.status_badge === 'Cancelled') {
+    return c.json({ error: 'GPS rejected: order is already completed' }, 403);
   }
 
-  if (trip.gps_locked === 1 || (trip.status !== 'accepted' && trip.status !== 'out_for_delivery')) {
-    return c.json({ error: 'GPS streaming rejected: trip is not active or GPS is locked' }, 403);
-  }
-
+  const stub = c.env.ORDER_TRACKING.get(c.env.ORDER_TRACKING.idFromName(orderId));
+  const doRes = await stub.fetch('https://do.internal/location', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      orderId,
+      lat,
+      lng,
+      heading: body.heading ?? null,
+      speed: body.speed ?? null,
+      customerLat: order.customer_lat,
+      customerLng: order.customer_lng
+    })
+  });
+  const doData = (await doRes.json()) as { telemetry?: { etaMin?: number } };
   const nowIso = new Date().toISOString();
+
   await Promise.all([
-    c.env.DB.prepare(
-      `UPDATE riders SET last_lat = ?, last_lng = ?, last_location_at = ? WHERE id = ?`
-    )
-      .bind(lat, lng, nowIso, rider.id)
+    c.env.DB.prepare(`UPDATE orders SET rider_lat = ?, rider_lng = ?, eta_minutes = ? WHERE id = ?`)
+      .bind(lat, lng, doData.telemetry?.etaMin ?? 10, orderId)
       .run(),
-    c.env.DB.prepare(
-      `UPDATE delivery_tracking SET current_lat = ?, current_lng = ?, last_ping_at = ? WHERE order_id = ? AND gps_locked = 0`
-    )
-      .bind(lat, lng, nowIso, trip.order_id)
+    c.env.DB.prepare(`UPDATE riders SET last_lat = ?, last_lng = ?, last_seen_at = ? WHERE id = ?`)
+      .bind(lat, lng, nowIso, rider.id)
       .run()
   ]);
 
-  return c.json({ ok: true, order_number: body.order_number, last_ping_at: nowIso });
+  return c.json({ ok: true, telemetry: doData.telemetry });
 });
 
-riderRoutes.post('/orders/:orderNumber/verify-handover', async (c) => {
+riderRoutes.post('/orders/:orderId/verify-otp', async (c) => {
   const user = c.get('user')!;
-  const rider = await getRiderForUser(c.env.DB, user.id);
+  const rider = await getRiderByPhone(c.env.DB, user.phone);
   if (!rider) return c.json({ error: 'Rider profile not found' }, 404);
 
-  const orderNumber = c.req.param('orderNumber');
-  const body = await c.req.json<{ otp?: string }>().catch(() => ({} as { otp?: string }));
-  const otp = (body.otp || '').trim();
-  if (!/^\d{4}$/.test(otp)) {
-    return c.json({ error: '4-digit doorstep OTP is required' }, 400);
+  const orderId = c.req.param('orderId');
+  const body = await c.req.json<{ otp?: string; enteredOtp?: string }>().catch(() => ({} as { otp?: string; enteredOtp?: string }));
+  const entered = String(body.enteredOtp || body.otp || '').trim();
+  if (!/^\d{4}$/.test(entered)) {
+    return c.json({ error: '4-digit delivery OTP is required' }, 400);
   }
 
-  const trip = await c.env.DB.prepare(
-    `SELECT o.id AS order_id, o.user_id, o.status, u.phone_e164, dt.otp_hash, dt.gps_locked
+  const order = await c.env.DB.prepare(
+    `SELECT o.id, o.delivery_otp, o.otp_attempts, o.status_badge, u.phone AS customer_phone
      FROM orders o
      JOIN users u ON u.id = o.user_id
-     JOIN delivery_tracking dt ON dt.order_id = o.id
-     WHERE o.order_number = ? AND o.rider_id = ?`
+     WHERE o.id = ? AND o.rider_id = ?`
   )
-    .bind(orderNumber, rider.id)
-    .first<{ order_id: number; user_id: number; status: string; phone_e164: string; otp_hash: string; gps_locked: number }>();
+    .bind(orderId, rider.id)
+    .first<{ id: string; delivery_otp: string | null; otp_attempts: number; status_badge: string; customer_phone: string }>();
 
-  if (!trip) return c.json({ error: 'Assigned order not found' }, 404);
-  if (trip.status === 'delivered' || trip.gps_locked === 1) {
-    return c.json({ error: 'Order already delivered and locked' }, 400);
+  if (!order) return c.json({ error: 'Assigned order not found' }, 404);
+  if (order.status_badge === 'Delivered') {
+    return c.json({ error: 'Order already delivered' }, 400);
+  }
+  if ((order.otp_attempts || 0) >= 5) {
+    return c.json({ error: 'Maximum OTP attempts exceeded' }, 429);
   }
 
-  const submittedHash = await sha256Hex(`${orderNumber}:${otp}:${c.env.SESSION_SECRET || 'nb-default'}`);
-  if (!constantTimeEqual(submittedHash, trip.otp_hash)) {
-    return c.json({ error: 'Invalid 4-digit doorstep handover OTP' }, 400);
+  if (entered !== order.delivery_otp) {
+    await c.env.DB.prepare(`UPDATE orders SET otp_attempts = COALESCE(otp_attempts, 0) + 1 WHERE id = ?`)
+      .bind(orderId)
+      .run();
+    return c.json({ error: 'Invalid delivery OTP' }, 400);
   }
 
-  const deliveredAt = new Date().toISOString();
-  await Promise.all([
-    c.env.DB.prepare(
-      `UPDATE orders SET status = 'delivered', updated_at = ? WHERE id = ?`
-    )
-      .bind(deliveredAt, trip.order_id)
-      .run(),
-    c.env.DB.prepare(
-      `UPDATE delivery_tracking
-       SET otp_verified_at = ?,
-           gps_locked = 1,
-           current_lat = NULL,
-           current_lng = NULL,
-           delivered_at = ?,
-           expires_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now', '+24 hours')
-       WHERE order_id = ?`
-    )
-      .bind(deliveredAt, deliveredAt, trip.order_id)
-      .run(),
-    c.env.DB.prepare(
-      `INSERT INTO order_events (order_id, event_type, actor_type, actor_id, payload_json)
-       VALUES (?, 'order_delivered', 'rider', ?, ?)`
-    )
-      .bind(trip.order_id, String(rider.id), JSON.stringify({ delivered_at: deliveredAt, gps_locked: true }))
-      .run()
-  ]);
+  await c.env.DB.prepare(
+    `UPDATE orders
+     SET otp_status = 'Verified',
+         status_badge = 'Delivered',
+         rider_lat = NULL,
+         rider_lng = NULL,
+         eta_minutes = 0
+     WHERE id = ?`
+  )
+    .bind(orderId)
+    .run();
 
-  await sendOrderDeliveredWhatsApp(c.env, c.env.DB, {
-    userId: trip.user_id,
-    phoneE164: trip.phone_e164,
-    orderNumber
+  const stub = c.env.ORDER_TRACKING.get(c.env.ORDER_TRACKING.idFromName(orderId));
+  await stub.fetch('https://do.internal/status', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ orderId, status_badge: 'Delivered', otp_status: 'Verified', closeSockets: true })
   });
 
-  return c.json({
-    ok: true,
-    order_number: orderNumber,
-    status: 'delivered',
-    gps_locked: true,
-    delivered_at: deliveredAt
-  });
+  await sendOrderDeliveredWhatsApp(c.env, { phone: order.customer_phone, orderId });
+
+  return c.json({ ok: true, orderId, status_badge: 'Delivered', otp_status: 'Verified' });
 });

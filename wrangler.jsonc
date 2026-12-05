@@ -21,6 +21,20 @@
       "id": "69e17e2e8d4247c3bd0c8270d75acf53"
     }
   ],
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "ORDER_TRACKING",
+        "class_name": "OrderTrackingRoom"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": ["OrderTrackingRoom"]
+    }
+  ],
   "vars": {
     "ENVIRONMENT": "development"
   },
@@ -47,7 +61,15 @@
           "binding": "SESSIONS",
           "id": "69e17e2e8d4247c3bd0c8270d75acf53"
         }
-      ]
+      ],
+      "durable_objects": {
+        "bindings": [
+          {
+            "name": "ORDER_TRACKING",
+            "class_name": "OrderTrackingRoom"
+          }
+        ]
+      }
     }
   }
 }

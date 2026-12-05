@@ -70,24 +70,6 @@ globalThis.tailwind.config = {
         'tabular-md': ['14px', { lineHeight: '20px', fontWeight: '700' }],
         'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '700' }],
       },
-      transitionDuration: {
-        'hover-lift': '150ms',
-        'press-in': '150ms',
-        'drawer-enter': '250ms',
-        'drawer-exit': '150ms',
-      },
-      transitionDelay: {
-        'hover-lift': '0ms',
-        'press-in': '0ms',
-        'drawer-enter': '0ms',
-        'drawer-exit': '0ms',
-      },
-      transitionTimingFunction: {
-        'hover-lift': 'ease',
-        'press-in': 'ease',
-        'drawer-enter': 'cubic-bezier(0.2, 0, 0, 1)',
-        'drawer-exit': 'cubic-bezier(0.3, 0, 1, 1)',
-      },
     },
   },
 };
@@ -97,6 +79,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   <link rel="stylesheet" href="../../shared/tactile-interactions.css">
   <script src="https://cdn.jsdelivr.net/npm/lucide@latest/dist/umd/lucide.min.js"></script>
   <script>document.addEventListener('DOMContentLoaded', () => lucide.createIcons());</script>
+  <script src="../../shared/nityabloom-state.js"></script>
   <style>
     .shadow-raised { box-shadow: 8px 8px 18px #CBC5BA, -8px -8px 18px #FFFFFF; }
     .shadow-raised-sm { box-shadow: 4px 4px 9px #CBC5BA, -4px -4px 9px #FFFFFF; }
@@ -113,10 +96,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
   <div class="w-full max-w-[1200px] mx-auto px-md md:px-xl py-lg flex-1 flex flex-col gap-xl">
 
-    <!-- Hotel & Canteen Header (Portal Badge Stays) -->
+    <!-- Hotel & Canteen Header -->
     <header class="bg-surface rounded-card shadow-raised px-lg py-md flex flex-wrap items-center justify-between gap-md">
       <div class="flex flex-wrap items-center gap-md">
-        <a href="../hotel-bulk-shop/HotelBulkShop.html" class="focus-ring rounded-well inline-flex items-center shrink-0">
+        <a href="../nityabloom_hotel_canteen_bulk_shop/code.html" class="focus-ring rounded-well inline-flex items-center shrink-0">
           <img src="../../images/logo.svg" alt="NityaBloom" class="h-10 w-auto object-contain">
         </a>
         <span class="px-md py-xs rounded-pill bg-leaf-tint text-on-leaf-tint inline-flex items-center gap-xs shrink-0">
@@ -124,20 +107,20 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <span data-design-text-token="label-sm" class="font-label text-label-sm">Hotel &amp; Canteen</span>
         </span>
       </div>
-      <a href="../hotel-bulk-shop/HotelBulkShop.html" class="min-h-touch-min px-md py-sm bg-surface text-on-surface rounded-button shadow-raised-sm btn-tactile focus-ring inline-flex items-center gap-xs">
+      <a href="../nityabloom_hotel_canteen_bulk_shop/code.html" class="min-h-touch-min px-md py-sm bg-surface text-on-surface rounded-button shadow-raised-sm btn-tactile focus-ring inline-flex items-center gap-xs">
         <i data-lucide="arrow-left" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
         <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Back to bulk shop</span>
       </a>
     </header>
 
     <div class="flex flex-wrap items-center justify-between gap-md">
-      <h1 data-design-text-token="display-lg" class="font-display text-display-lg-mobile md:text-display-lg text-on-surface">Commercial Checkout</h1>
+      <h1 data-design-text-token="display-lg" class="font-display text-display-lg-mobile md:text-display-lg text-on-surface">Bulk Checkout</h1>
       <div class="flex flex-wrap items-center gap-xs" aria-label="Checkout state preview">
-        <button type="button" data-state="ready" class="state-pill min-h-touch-min px-md py-xs rounded-pill shadow-pressed bg-leaf-tint text-on-leaf-tint font-label text-label-sm focus-ring cursor-pointer">Ready</button>
-        <button type="button" data-state="processing" class="state-pill min-h-touch-min px-md py-xs rounded-pill shadow-raised-sm bg-surface text-on-surface font-label text-label-sm focus-ring cursor-pointer">Processing</button>
-        <button type="button" data-state="failed" class="state-pill min-h-touch-min px-md py-xs rounded-pill shadow-raised-sm bg-surface text-on-surface font-label text-label-sm focus-ring cursor-pointer">Failed</button>
-        <button type="button" data-state="pending" class="state-pill min-h-touch-min px-md py-xs rounded-pill shadow-raised-sm bg-surface text-on-surface font-label text-label-sm focus-ring cursor-pointer">Pending</button>
-        <button type="button" data-state="outside" class="state-pill min-h-touch-min px-md py-xs rounded-pill shadow-raised-sm bg-surface text-on-surface font-label text-label-sm focus-ring cursor-pointer">Outside zone</button>
+        <button type="button" data-nb-local="true" data-state="ready" class="state-pill min-h-touch-min px-md py-xs rounded-pill shadow-pressed bg-leaf-tint text-on-leaf-tint font-label text-label-sm focus-ring cursor-pointer">Ready</button>
+        <button type="button" data-nb-local="true" data-state="processing" class="state-pill min-h-touch-min px-md py-xs rounded-pill shadow-raised-sm bg-surface text-on-surface font-label text-label-sm focus-ring cursor-pointer">Processing</button>
+        <button type="button" data-nb-local="true" data-state="failed" class="state-pill min-h-touch-min px-md py-xs rounded-pill shadow-raised-sm bg-surface text-on-surface font-label text-label-sm focus-ring cursor-pointer">Failed</button>
+        <button type="button" data-nb-local="true" data-state="pending" class="state-pill min-h-touch-min px-md py-xs rounded-pill shadow-raised-sm bg-surface text-on-surface font-label text-label-sm focus-ring cursor-pointer">Pending</button>
+        <button type="button" data-nb-local="true" data-state="outside" class="state-pill min-h-touch-min px-md py-xs rounded-pill shadow-raised-sm bg-surface text-on-surface font-label text-label-sm focus-ring cursor-pointer">Outside zone</button>
       </div>
     </div>
 
@@ -146,31 +129,27 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       <div class="lg:col-span-8 flex flex-col gap-xl">
 
         <!-- Kitchen Receiving Addresses -->
-        <section aria-labelledby="hotel-addr-heading" class="bg-surface rounded-card shadow-raised p-lg flex flex-col gap-lg">
+        <section aria-labelledby="hotel-addr-heading" data-portal-vibe="leaf" class="section-tactile bg-surface rounded-card shadow-raised p-lg flex flex-col gap-lg">
           <div class="flex items-center justify-between gap-sm">
             <h2 id="hotel-addr-heading" data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Kitchen receiving addresses</h2>
-            <button id="hotel-toggle-addr" type="button" class="min-h-touch-min px-md py-xs bg-surface text-on-surface rounded-button shadow-raised-sm btn-tactile focus-ring inline-flex items-center gap-xs cursor-pointer">
+            <button id="hotel-toggle-addr" type="button" data-nb-local="true" class="min-h-touch-min px-md py-xs bg-surface text-on-surface rounded-button shadow-raised-sm btn-tactile focus-ring inline-flex items-center gap-xs cursor-pointer">
               <i data-lucide="plus" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
               <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Add address</span>
             </button>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-md">
-            <button type="button" class="text-left p-md rounded-well shadow-pressed bg-surface-secondary focus-ring cursor-pointer flex flex-col gap-xs">
-              <span data-design-text-token="label-sm" class="self-start px-sm py-xs rounded-pill bg-leaf-tint text-on-leaf-tint font-label text-label-sm">Main Kitchen</span>
-              <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Udupi Grand · Receiving Bay 2</span>
-              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">80 Feet Road, Koramangala, Bengaluru 560034</span>
-            </button>
-            <button type="button" class="text-left p-md rounded-well shadow-raised-sm bg-surface focus-ring cursor-pointer flex flex-col gap-xs">
-              <span data-design-text-token="label-sm" class="self-start px-sm py-xs rounded-pill bg-surface-secondary text-on-surface-variant font-label text-label-sm">Canteen Annex</span>
-              <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Udupi Grand Tech Park Canteen</span>
-              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Outer Ring Road, Bellandur, Bengaluru 560103</span>
-            </button>
-          </div>
+          <div id="hotel-addr-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-md"></div>
 
-          <div id="hotel-add-addr-form" class="hidden bg-surface-secondary rounded-well shadow-pressed p-md grid grid-cols-1 sm:grid-cols-2 gap-md">
-            <input type="text" placeholder="Kitchen / Bay Name &amp; Street" class="min-h-touch-min px-md py-xs bg-surface rounded-well shadow-pressed border-0 focus:ring-0 focus-ring font-body text-body-md">
-            <input type="text" placeholder="6-digit Pincode" inputmode="numeric" class="min-h-touch-min px-md py-xs bg-surface rounded-well shadow-pressed border-0 focus:ring-0 focus-ring font-tabular text-tabular-md tabular-nums">
+          <div id="hotel-add-addr-form" class="hidden bg-surface-secondary rounded-well shadow-pressed p-md flex flex-col gap-md">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-md">
+              <input id="hotel-new-label" type="text" placeholder="Bay label (e.g. Gate 3)" class="min-h-touch-min px-md py-xs bg-surface rounded-well shadow-pressed border-0 focus:ring-0 focus-ring font-body text-body-md">
+              <input id="hotel-new-street" type="text" placeholder="Kitchen / Street" class="min-h-touch-min px-md py-xs bg-surface rounded-well shadow-pressed border-0 focus:ring-0 focus-ring font-body text-body-md">
+              <input id="hotel-new-pin" type="text" placeholder="6-digit Pincode" inputmode="numeric" maxlength="6" class="min-h-touch-min px-md py-xs bg-surface rounded-well shadow-pressed border-0 focus:ring-0 focus-ring font-tabular text-tabular-md tabular-nums">
+            </div>
+            <div class="flex items-center justify-end gap-sm">
+              <button id="hotel-cancel-addr" type="button" data-nb-local="true" class="min-h-touch-min px-md py-xs bg-surface text-on-surface rounded-button shadow-raised-sm btn-tactile focus-ring font-tabular text-tabular-md cursor-pointer">Cancel</button>
+              <button id="hotel-save-addr" type="button" data-nb-local="true" class="min-h-touch-min px-lg py-xs bg-primary text-on-primary rounded-button btn-primary-shadow btn-tactile btn-primary-tactile focus-ring font-tabular text-tabular-md cursor-pointer">Save address</button>
+            </div>
           </div>
 
           <label class="flex flex-col gap-xs">
@@ -188,17 +167,17 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           </div>
         </section>
 
-        <!-- Hotel Schedule Choice (Leaf Theme) -->
-        <section aria-labelledby="hotel-sched-heading" class="bg-surface rounded-card shadow-raised p-lg flex flex-col gap-md">
+        <!-- Hotel Schedule Choice -->
+        <section aria-labelledby="hotel-sched-heading" data-portal-vibe="leaf" class="section-tactile bg-surface rounded-card shadow-raised p-lg flex flex-col gap-md">
           <h2 id="hotel-sched-heading" data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Dispatch schedule</h2>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-md" role="radiogroup" aria-label="Hotel dispatch schedules">
-            <button type="button" class="hotel-sched-opt text-left p-md rounded-well shadow-pressed bg-leaf-tint text-on-leaf-tint focus-ring cursor-pointer">
+            <button type="button" data-nb-local="true" class="hotel-sched-opt text-left p-md rounded-well shadow-pressed bg-leaf-tint text-on-leaf-tint focus-ring cursor-pointer">
               <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Within 24 hours</span>
             </button>
-            <button type="button" class="hotel-sched-opt text-left p-md rounded-well shadow-raised-sm bg-surface text-on-surface btn-tactile focus-ring cursor-pointer">
+            <button type="button" data-nb-local="true" class="hotel-sched-opt text-left p-md rounded-well shadow-raised-sm bg-surface text-on-surface btn-tactile focus-ring cursor-pointer">
               <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Within 48 hours</span>
             </button>
-            <button type="button" class="hotel-sched-opt text-left p-md rounded-well shadow-raised-sm bg-surface text-on-surface btn-tactile focus-ring cursor-pointer">
+            <button type="button" data-nb-local="true" class="hotel-sched-opt text-left p-md rounded-well shadow-raised-sm bg-surface text-on-surface btn-tactile focus-ring cursor-pointer">
               <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Scheduled 3-day window</span>
             </button>
           </div>
@@ -207,12 +186,12 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       </div>
 
       <!-- Right Column: Sticky Bill Summary -->
-      <aside class="lg:col-span-4 bg-surface rounded-card shadow-raised p-lg flex flex-col gap-lg sticky top-lg">
+      <aside data-portal-vibe="leaf" class="section-tactile card-wake lg:col-span-4 bg-surface rounded-card shadow-raised p-lg flex flex-col gap-lg sticky top-lg">
         <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Bill summary</h2>
         <div class="flex flex-col gap-sm">
           <div class="flex items-center justify-between">
             <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Wholesale crate subtotal</span>
-            <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md text-on-surface tabular-nums">₹750</span>
+            <span id="hotel-subtotal-val" data-design-text-token="tabular-md" class="font-tabular text-tabular-md text-on-surface tabular-nums">₹2,900</span>
           </div>
           <div class="flex items-center justify-between">
             <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Commercial van fee</span>
@@ -221,13 +200,13 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         </div>
         <div class="flex items-baseline justify-between pt-sm">
           <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Total payable</span>
-          <span id="hotel-bill-total" data-design-text-token="price-lg" class="font-price text-price-lg text-on-surface tabular-nums">₹842</span>
+          <span id="hotel-bill-total" data-design-text-token="price-lg" class="font-price text-price-lg text-on-surface tabular-nums">₹2,992</span>
         </div>
 
         <div id="hotel-state-banner" class="hidden px-md py-sm rounded-well flex items-center gap-sm"></div>
 
-        <button id="hotel-pay-btn" type="button" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="min-h-touch-min w-full px-lg py-md bg-primary text-on-primary rounded-button btn-primary-shadow btn-tactile btn-primary-tactile focus-ring inline-flex items-center justify-center gap-sm cursor-pointer">
-          <span id="hotel-pay-label" data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Pay ₹842 with PhonePe</span>
+        <button id="hotel-pay-btn" type="button" data-nb-local="true" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="min-h-touch-min w-full px-lg py-md bg-primary text-on-primary rounded-button btn-primary-shadow btn-tactile btn-primary-tactile focus-ring inline-flex items-center justify-center gap-sm cursor-pointer">
+          <span id="hotel-pay-label" data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Pay ₹2,992 with PhonePe</span>
         </button>
       </aside>
     </main>
@@ -236,7 +215,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
   <script>
     (function () {
-      const subtotal = 750;
+      const summary = window.NityaBloomState.getPortalSummary('hotel');
+      const subtotal = summary.total > 0 ? summary.total : 2900;
+      document.getElementById('hotel-subtotal-val').textContent = window.NityaBloomState.formatINR(subtotal);
+
       const zoneSelect = document.getElementById('hotel-zone-select');
       const zoneFeeEl = document.getElementById('hotel-zone-fee');
       const totalEl = document.getElementById('hotel-bill-total');
@@ -246,10 +228,64 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       const stateBanner = document.getElementById('hotel-state-banner');
       const toggleAddr = document.getElementById('hotel-toggle-addr');
       const addrForm = document.getElementById('hotel-add-addr-form');
+      const addrGrid = document.getElementById('hotel-addr-grid');
+      const saveAddrBtn = document.getElementById('hotel-save-addr');
+      const cancelAddrBtn = document.getElementById('hotel-cancel-addr');
 
-      let currentTotal = 842;
+      let selectedAddrIdx = 0;
+      let selectedSchedule = window.NityaBloomState.getHotelWindow ? window.NityaBloomState.getHotelWindow() : 'Within 24 hours';
+      document.querySelectorAll('.hotel-sched-opt').forEach((btn) => {
+        const match = btn.textContent.trim() === selectedSchedule;
+        btn.className = match
+          ? 'hotel-sched-opt text-left p-md rounded-well shadow-pressed bg-leaf-tint text-on-leaf-tint focus-ring cursor-pointer'
+          : 'hotel-sched-opt text-left p-md rounded-well shadow-raised-sm bg-surface text-on-surface btn-tactile focus-ring cursor-pointer';
+      });
+      let currentTotal = subtotal + 92;
+
+      function renderAddresses() {
+        const list = window.NityaBloomState.getAddresses('hotel');
+        if (selectedAddrIdx >= list.length) selectedAddrIdx = 0;
+        addrGrid.innerHTML = list.map((a, idx) => {
+          const active = idx === selectedAddrIdx;
+          return `
+            <button type="button" data-nb-local="true" data-addr-idx="${idx}" class="hotel-addr-card text-left p-md rounded-well ${active ? 'shadow-pressed bg-surface-secondary' : 'shadow-raised-sm bg-surface btn-tactile'} focus-ring cursor-pointer flex flex-col gap-xs">
+              <span class="self-start px-sm py-xs rounded-pill ${active ? 'bg-leaf-tint text-on-leaf-tint' : 'bg-surface-secondary text-on-surface-variant'} font-label text-label-sm">${a.label}</span>
+              <span class="font-body text-body-md text-on-surface">${a.name}</span>
+              <span class="font-label text-label-sm text-on-surface-variant">${a.address}</span>
+            </button>
+          `;
+        }).join('');
+      }
+
+      addrGrid.addEventListener('click', (e) => {
+        const card = e.target.closest('.hotel-addr-card');
+        if (!card) return;
+        selectedAddrIdx = Number(card.getAttribute('data-addr-idx')) || 0;
+        renderAddresses();
+      });
 
       toggleAddr.addEventListener('click', () => addrForm.classList.toggle('hidden'));
+      cancelAddrBtn.addEventListener('click', () => addrForm.classList.add('hidden'));
+      saveAddrBtn.addEventListener('click', () => {
+        const label = (document.getElementById('hotel-new-label').value || '').trim() || 'Receiving Bay';
+        const street = (document.getElementById('hotel-new-street').value || '').trim();
+        const pin = (document.getElementById('hotel-new-pin').value || '').trim();
+        if (!street) {
+          document.getElementById('hotel-new-street').focus();
+          return;
+        }
+        window.NityaBloomState.addAddress('hotel', {
+          label: label,
+          name: 'Udupi Grand · ' + label,
+          address: street + (pin ? ', Bengaluru ' + pin : ', Bengaluru')
+        });
+        selectedAddrIdx = 0;
+        document.getElementById('hotel-new-label').value = '';
+        document.getElementById('hotel-new-street').value = '';
+        document.getElementById('hotel-new-pin').value = '';
+        addrForm.classList.add('hidden');
+        renderAddresses();
+      });
 
       function applyState(state) {
         document.querySelectorAll('.state-pill').forEach((p) => {
@@ -263,7 +299,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         stateBanner.classList.add('hidden');
         payBtn.disabled = false;
         payBtn.className = 'min-h-touch-min w-full px-lg py-md bg-primary text-on-primary rounded-button btn-primary-shadow btn-tactile btn-primary-tactile focus-ring inline-flex items-center justify-center gap-sm cursor-pointer';
-        payLabel.textContent = 'Pay ₹' + currentTotal + ' with PhonePe';
+        payLabel.textContent = 'Pay ' + window.NityaBloomState.formatINR(currentTotal) + ' with PhonePe';
 
         if (state === 'processing') {
           payBtn.disabled = true;
@@ -272,7 +308,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         } else if (state === 'failed') {
           stateBanner.className = 'px-md py-sm rounded-well bg-error text-on-error flex items-center gap-sm';
           stateBanner.innerHTML = '<span class="font-body text-body-md">Payment failed at bank. No amount debited.</span>';
-          payLabel.textContent = 'Retry ₹' + currentTotal + ' with PhonePe';
+          payLabel.textContent = 'Retry ' + window.NityaBloomState.formatINR(currentTotal) + ' with PhonePe';
         } else if (state === 'pending') {
           stateBanner.className = 'px-md py-sm rounded-well bg-warning text-on-warning flex items-center gap-sm';
           stateBanner.innerHTML = '<span class="font-body text-body-md">Pending confirmation from PhonePe UPI.</span>';
@@ -295,7 +331,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           const fee = Number(zoneSelect.value);
           currentTotal = subtotal + fee;
           zoneFeeEl.textContent = '₹' + fee;
-          totalEl.textContent = '₹' + currentTotal;
+          totalEl.textContent = window.NityaBloomState.formatINR(currentTotal);
           applyState('ready');
         }
       });
@@ -310,69 +346,34 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             b.className = 'hotel-sched-opt text-left p-md rounded-well shadow-raised-sm bg-surface text-on-surface btn-tactile focus-ring cursor-pointer';
           });
           btn.className = 'hotel-sched-opt text-left p-md rounded-well shadow-pressed bg-leaf-tint text-on-leaf-tint focus-ring cursor-pointer';
+          selectedSchedule = btn.textContent.trim();
         });
       });
 
-      // Live API wiring for Hotel & Canteen Checkout
-      let selectedHotelSlotId = 5;
-      Array.from(document.querySelectorAll('.hotel-sched-opt')).forEach((btn, idx) => {
-        btn.addEventListener('click', () => { selectedHotelSlotId = 5 + idx; });
-      });
-
-      const hotelPinInput = addrForm ? addrForm.querySelector('input[placeholder*="Pincode"]') : null;
-      if (hotelPinInput) {
-        hotelPinInput.addEventListener('blur', async () => {
-          const pin = (hotelPinInput.value || '').trim();
-          if (/^\d{6}$/.test(pin) && window.NBState) {
-            try {
-              const res = await window.NBState.checkPincode(pin);
-              if (!res.serviceable) {
-                zoneFeeEl.textContent = '—';
-                applyState('outside');
-              } else {
-                applyState('ready');
-              }
-            } catch (e) {}
-          }
-        });
-      }
-
-      payBtn.addEventListener('click', async () => {
-        if (payBtn.disabled || !window.NBState) return;
+      payBtn.addEventListener('click', () => {
+        if (payBtn.disabled) return;
         applyState('processing');
-        try {
-          const zone = window.NBState.getZone() || {};
-          const cartItems = window.NBState.getPortalItems('hotel').map((it) => ({
-            slug: it.id,
-            qty: Number(it.qty) || 1
-          }));
-          if (!cartItems.length) {
-            cartItems.push({ slug: 'hotel:onion', qty: 1 });
-          }
-          const pincode = (hotelPinInput && /^\d{6}$/.test(hotelPinInput.value.trim()) ? hotelPinInput.value.trim() : null) ||
-            zone.pincode ||
-            ((zone.shortArea || '').match(/\d{6}/) || ['560038'])[0];
-
-          const res = await window.NBState.createOrderAndPay({
-            categoryMode: 'hotel',
-            zoneId: zone.zoneId || 1,
-            slotId: selectedHotelSlotId,
-            pincode: pincode,
-            address: { line1: zone.address || 'Main Kitchen Udupi Grand, Receiving Bay 2', pincode: pincode },
-            items: cartItems
-          });
-
-          if (res && res.completedMock) {
-            window.NBState.navigateToScreen('nityabloom_hotel_canteen_orders');
-          }
-        } catch (err) {
-          applyState('failed');
-          stateBanner.innerHTML = '<span class="font-body text-body-md">' + ((err && err.message) || 'Bulk checkout failed.') + '</span>';
-        }
+        const itemsText = summary.items.map((i) => i.qty + ' ' + i.name).join(', ') || '2 Onion bags, 1 Potato bag, 1 Tomato crate';
+        window.NityaBloomState.addOrder('hotel', {
+          id: '#NB-HC-' + Math.floor(4140 + Math.random() * 80),
+          window: 'Today · ' + selectedSchedule,
+          slot: selectedSchedule,
+          itemsText: itemsText,
+          summary: itemsText,
+          total: currentTotal,
+          status: 'Scheduled',
+          badge: 'Scheduled'
+        });
+        window.NityaBloomState.clearPortalCart('hotel');
+        setTimeout(() => {
+          window.NityaBloomState.navigate('nityabloom_hotel_canteen_orders', '../nityabloom_hotel_canteen_orders/code.html');
+        }, 450);
       });
+
+      renderAddresses();
+      totalEl.textContent = window.NityaBloomState.formatINR(currentTotal);
+      applyState('ready');
     })();
   </script>
-
-
 
 </body></html>

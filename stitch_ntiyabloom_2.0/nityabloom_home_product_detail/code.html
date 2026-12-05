@@ -121,7 +121,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     <!-- Home Portal Header -->
     <header class="bg-surface rounded-card shadow-raised px-lg py-md flex flex-wrap items-center justify-between gap-md">
       <div class="flex flex-wrap items-center gap-md">
-        <a href="../home-shop/HomeShop.html" class="focus-ring rounded-well inline-flex items-center shrink-0">
+        <a href="../nityabloom_home_shop/code.html" class="focus-ring rounded-well inline-flex items-center shrink-0">
           <img src="../../images/logo.svg" alt="NityaBloom" class="h-10 w-auto object-contain">
         </a>
         <span class="px-md py-xs rounded-pill bg-marigold-tint text-on-marigold-tint inline-flex items-center gap-xs shrink-0">
@@ -129,10 +129,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <span data-design-text-token="label-sm" class="font-label text-label-sm">Home</span>
         </span>
         <nav aria-label="Home portal" class="flex items-center gap-sm pl-sm">
-          <a href="../home-shop/HomeShop.html" class="min-h-touch-min px-md py-xs rounded-pill shadow-pressed bg-marigold-tint text-on-marigold-tint focus-ring inline-flex items-center">
+          <a href="../nityabloom_home_shop/code.html" class="min-h-touch-min px-md py-xs rounded-pill shadow-pressed bg-marigold-tint text-on-marigold-tint focus-ring inline-flex items-center">
             <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Shop</span>
           </a>
-          <a href="../home-slots/HomeDeliverySlots.html" class="min-h-touch-min px-md py-xs rounded-pill shadow-raised-sm bg-surface text-on-surface btn-tactile focus-ring inline-flex items-center">
+          <a href="../nityabloom_home_orders/code.html" class="min-h-touch-min px-md py-xs rounded-pill shadow-raised-sm bg-surface text-on-surface btn-tactile focus-ring inline-flex items-center">
             <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Orders</span>
           </a>
         </nav>
@@ -141,7 +141,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       <div class="flex flex-wrap items-center gap-md flex-1 justify-end">
         <label class="min-h-touch-min px-md bg-surface rounded-well shadow-pressed flex items-center gap-sm w-full sm:w-56 focus-within:outline focus-within:outline-2 focus-within:outline-primary focus-within:outline-offset-2">
           <i data-lucide="search" class="w-4 h-4 text-on-surface-variant shrink-0" stroke-width="2" aria-hidden="true"></i>
-          <input type="search" placeholder="Search flowers, produce" aria-label="Search flowers or produce" class="w-full bg-transparent text-on-surface placeholder:text-on-surface-variant border-0 focus:ring-0 p-0 font-body text-body-md">
+          <input id="detail-search" type="search" placeholder="Search flowers, produce" aria-label="Search flowers or produce" class="w-full bg-transparent text-on-surface placeholder:text-on-surface-variant border-0 focus:ring-0 p-0 font-body text-body-md">
         </label>
 
         <div class="min-h-touch-min px-md py-xs rounded-pill shadow-pressed bg-surface-secondary inline-flex items-center gap-xs shrink-0">
@@ -162,15 +162,15 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <i data-lucide="chevron-down" class="w-4 h-4 text-on-surface-variant" stroke-width="2" aria-hidden="true"></i>
           </summary>
           <div class="absolute right-0 mt-sm w-48 bg-surface rounded-card shadow-floating p-sm flex flex-col gap-xs z-20">
-            <a href="../home-slots/HomeDeliverySlots.html" class="min-h-touch-min px-md py-xs rounded-well hover:bg-surface-secondary focus-ring flex items-center gap-sm">
+            <a href="../nityabloom_home_orders/code.html" class="min-h-touch-min px-md py-xs rounded-well hover:bg-surface-secondary focus-ring flex items-center gap-sm">
               <i data-lucide="package" class="w-4 h-4 text-on-surface-variant" stroke-width="2" aria-hidden="true"></i>
               <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Orders</span>
             </a>
-            <a href="#addresses" class="min-h-touch-min px-md py-xs rounded-well hover:bg-surface-secondary focus-ring flex items-center gap-sm">
+            <a href="../nityabloom_home_account/code.html" class="min-h-touch-min px-md py-xs rounded-well hover:bg-surface-secondary focus-ring flex items-center gap-sm">
               <i data-lucide="map-pin" class="w-4 h-4 text-on-surface-variant" stroke-width="2" aria-hidden="true"></i>
               <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Saved addresses</span>
             </a>
-            <a href="../login/Login.html" class="min-h-touch-min px-md py-xs rounded-well hover:bg-surface-secondary focus-ring flex items-center gap-sm">
+            <a href="../nityabloom_login/code.html" class="min-h-touch-min px-md py-xs rounded-well hover:bg-surface-secondary focus-ring flex items-center gap-sm">
               <i data-lucide="log-out" class="w-4 h-4 text-on-surface-variant" stroke-width="2" aria-hidden="true"></i>
               <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Log out</span>
             </a>
@@ -181,7 +181,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
     <!-- Back link -->
     <div>
-      <a href="../home-shop/HomeShop.html" class="min-h-touch-min px-md py-sm bg-surface text-on-surface rounded-button shadow-raised-sm btn-tactile focus-ring inline-flex items-center gap-xs">
+      <a href="../nityabloom_home_shop/code.html" class="min-h-touch-min px-md py-sm bg-surface text-on-surface rounded-button shadow-raised-sm btn-tactile focus-ring inline-flex items-center gap-xs">
         <i data-lucide="arrow-left" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
         <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Back to Shop</span>
       </a>
@@ -191,20 +191,20 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     <main data-portal-vibe="marigold" class="section-tactile card-wake bg-surface rounded-card shadow-raised p-lg md:p-xl grid grid-cols-1 lg:grid-cols-12 gap-xl items-start">
       <div class="lg:col-span-6">
         <div class="rounded-well shadow-pressed bg-surface-secondary p-md overflow-hidden">
-          <img src="../../images/prod_jasmine.jpg" alt="Fresh white Madurai Malli Jasmine string on a banana leaf" class="w-full h-60 sm:h-80 md:h-[420px] object-cover rounded-well">
+          <img id="detail-img" src="../../images/prod_jasmine.jpg" alt="Fresh white Madurai Malli Jasmine string on a banana leaf" class="w-full h-60 sm:h-80 md:h-[420px] object-cover rounded-well">
         </div>
       </div>
 
       <div class="lg:col-span-6 flex flex-col gap-lg">
         <div class="flex flex-col gap-sm">
-          <span data-design-text-token="label-sm" class="self-start px-md py-xs rounded-pill bg-marigold-tint text-on-marigold-tint font-label text-label-sm">Pooja Fresh · Flowers</span>
-          <h1 data-design-text-token="display-lg" class="font-display text-display-lg-mobile md:text-display-lg text-on-surface">Madurai Malli Jasmine String</h1>
-          <p data-design-text-token="body-lg" class="font-body text-body-lg text-on-surface-variant max-w-prose">Hand-strung before 5:00 AM with tight white buds and wrapped in fresh banana leaf to hold fragrance through evening aarti.</p>
+          <span id="detail-cat" data-design-text-token="label-sm" class="self-start px-md py-xs rounded-pill bg-marigold-tint text-on-marigold-tint font-label text-label-sm">Pooja Fresh · Flowers</span>
+          <h1 id="detail-title" data-design-text-token="display-lg" class="font-display text-display-lg-mobile md:text-display-lg text-on-surface">Madurai Malli Jasmine String</h1>
+          <p id="detail-desc" data-design-text-token="body-lg" class="font-body text-body-lg text-on-surface-variant max-w-prose">Hand-strung before 5:00 AM with tight white buds and wrapped in fresh banana leaf to hold fragrance through evening aarti.</p>
         </div>
 
         <div class="flex flex-col gap-sm">
           <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Select pack</span>
-          <div class="flex flex-wrap gap-md" role="radiogroup" aria-label="Pack size">
+          <div id="detail-packs" class="flex flex-wrap gap-md" role="radiogroup" aria-label="Pack size">
             <button type="button" data-nb-local="true" data-pack="1m String" data-price="120" data-selected="true" class="pack-option min-h-touch-min px-lg py-sm rounded-pill shadow-pressed bg-marigold-tint text-on-marigold-tint font-tabular text-tabular-md focus-ring cursor-pointer">String (1m)</button>
             <button type="button" data-nb-local="true" data-pack="250g" data-price="185" class="pack-option min-h-touch-min px-lg py-sm rounded-pill shadow-raised-sm bg-surface text-on-surface font-tabular text-tabular-md btn-tactile focus-ring cursor-pointer">250 g</button>
             <button type="button" data-nb-local="true" data-pack="500g" data-price="350" class="pack-option min-h-touch-min px-lg py-sm rounded-pill shadow-raised-sm bg-surface text-on-surface font-tabular text-tabular-md btn-tactile focus-ring cursor-pointer">500 g</button>
@@ -225,6 +225,32 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
   <script>
     (function () {
+      const pid = window.NityaBloomState.getSelectedProduct();
+      const liveItem = window.NityaBloomState.getCatalogItemByClientId ? window.NityaBloomState.getCatalogItemByClientId(pid) : null;
+      const fallbackProd = window.NityaBloomState.PRODUCTS[pid] || window.NityaBloomState.PRODUCTS['home:jasmine'];
+      const prod = liveItem ? {
+        id: liveItem.clientId || pid,
+        name: liveItem.name || fallbackProd.name,
+        category: liveItem.fullCategory || liveItem.category || fallbackProd.category,
+        desc: liveItem.desc || fallbackProd.desc,
+        img: liveItem.img || fallbackProd.img,
+        inStock: liveItem.stock !== 'out',
+        packs: liveItem.packs && liveItem.packs.length ? liveItem.packs : fallbackProd.packs
+      } : fallbackProd;
+
+      document.getElementById('detail-img').src = prod.img;
+      document.getElementById('detail-img').alt = prod.name;
+      document.getElementById('detail-cat').textContent = prod.category;
+      document.getElementById('detail-title').textContent = prod.name;
+      document.getElementById('detail-desc').textContent = prod.desc;
+      document.title = 'NityaBloom Home — ' + prod.name;
+
+      const packsEl = document.getElementById('detail-packs');
+      packsEl.innerHTML = prod.packs.map((pk, idx) => {
+        const isDef = pk.default || (idx === 0 && !prod.packs.some(x => x.default));
+        return `<button type="button" data-nb-local="true" data-pack="${pk.packKey}" data-price="${pk.price}" ${isDef ? 'data-selected="true"' : ''} class="pack-option min-h-touch-min px-lg py-sm rounded-pill ${isDef ? 'shadow-pressed bg-marigold-tint text-on-marigold-tint' : 'shadow-raised-sm bg-surface text-on-surface btn-tactile'} font-tabular text-tabular-md focus-ring cursor-pointer">${pk.label}</button>`;
+      }).join('');
+
       const options = Array.from(document.querySelectorAll('.pack-option'));
       const priceEl = document.getElementById('detail-price');
       const mountEl = document.getElementById('detail-atc-mount');
@@ -233,9 +259,11 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         const active = options.find((o) => o.getAttribute('data-selected') === 'true') || options[0];
         return {
           pack: active.getAttribute('data-pack'),
-          price: Number(active.getAttribute('data-price')) || 120
+          price: Number(active.getAttribute('data-price')) || 0
         };
       }
+
+      priceEl.textContent = '₹' + getSelected().price;
 
       options.forEach((btn) => {
         btn.addEventListener('click', () => {
@@ -249,11 +277,24 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         });
       });
 
+      const searchEl = document.getElementById('detail-search');
+      if (searchEl) {
+        searchEl.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            window.NityaBloomState.setSearchQuery(searchEl.value.trim());
+            window.NityaBloomState.navigate('nityabloom_home_shop', '../nityabloom_home_shop/code.html');
+          }
+        });
+      }
+
       window.AddToCartButton.mount(mountEl, {
-        productId: 'home:jasmine',
+        productId: prod.id,
         portal: 'home',
-        name: 'Madurai Malli Jasmine String',
-        img: '../../images/prod_jasmine.jpg',
+        name: prod.name,
+        img: prod.img,
+        disabled: !prod.inStock,
+        disabledLabel: 'Out of stock',
         variant: 'detail',
         viewCartUrl: '../nityabloom_home_cart_drawer/code.html',
         onViewCart: function (e) {

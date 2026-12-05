@@ -70,24 +70,6 @@ globalThis.tailwind.config = {
         'tabular-md': ['14px', { lineHeight: '20px', fontWeight: '700' }],
         'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '700' }],
       },
-      transitionDuration: {
-        'hover-lift': '150ms',
-        'press-in': '150ms',
-        'drawer-enter': '250ms',
-        'drawer-exit': '150ms',
-      },
-      transitionDelay: {
-        'hover-lift': '0ms',
-        'press-in': '0ms',
-        'drawer-enter': '0ms',
-        'drawer-exit': '0ms',
-      },
-      transitionTimingFunction: {
-        'hover-lift': 'ease',
-        'press-in': 'ease',
-        'drawer-enter': 'cubic-bezier(0.2, 0, 0, 1)',
-        'drawer-exit': 'cubic-bezier(0.3, 0, 1, 1)',
-      },
     },
   },
 };
@@ -97,6 +79,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   <link rel="stylesheet" href="../../shared/tactile-interactions.css">
   <script src="https://cdn.jsdelivr.net/npm/lucide@latest/dist/umd/lucide.min.js"></script>
   <script>document.addEventListener('DOMContentLoaded', () => lucide.createIcons());</script>
+  <script src="../../shared/nityabloom-state.js"></script>
   <style>
     .shadow-raised { box-shadow: 8px 8px 18px #CBC5BA, -8px -8px 18px #FFFFFF; }
     .shadow-raised-sm { box-shadow: 4px 4px 9px #CBC5BA, -4px -4px 9px #FFFFFF; }
@@ -115,7 +98,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     <!-- Custom Portal Header -->
     <header class="bg-surface rounded-card shadow-raised px-lg py-md flex flex-wrap items-center justify-between gap-md">
       <div class="flex flex-wrap items-center gap-md">
-        <a href="../custom-new-request/CustomNewRequest.html" class="focus-ring rounded-well inline-flex items-center shrink-0">
+        <a href="../nityabloom_custom_new_request/code.html" class="focus-ring rounded-well inline-flex items-center shrink-0">
           <img src="../../images/logo.svg" alt="NityaBloom" class="h-10 w-auto object-contain">
         </a>
         <span class="px-md py-xs rounded-pill bg-sand-tint text-on-sand-tint inline-flex items-center gap-xs shrink-0">
@@ -123,10 +106,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <span data-design-text-token="label-sm" class="font-label text-label-sm">Custom</span>
         </span>
         <nav aria-label="Custom portal" class="flex items-center gap-sm pl-sm">
-          <a href="../custom-new-request/CustomNewRequest.html" class="min-h-touch-min px-md py-xs rounded-pill shadow-raised-sm bg-surface text-on-surface btn-tactile focus-ring inline-flex items-center">
+          <a href="../nityabloom_custom_new_request/code.html" class="min-h-touch-min px-md py-xs rounded-pill shadow-raised-sm bg-surface text-on-surface btn-tactile focus-ring inline-flex items-center">
             <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">New request</span>
           </a>
-          <a href="CustomQuotations.html" aria-current="page" class="min-h-touch-min px-md py-xs rounded-pill shadow-pressed bg-sand-tint text-on-sand-tint focus-ring inline-flex items-center">
+          <a href="../nityabloom_custom_my_quotations/code.html" aria-current="page" class="min-h-touch-min px-md py-xs rounded-pill shadow-pressed bg-sand-tint text-on-sand-tint focus-ring inline-flex items-center">
             <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">My quotations</span>
           </a>
         </nav>
@@ -144,7 +127,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               <i data-lucide="map-pin" class="w-4 h-4 text-on-surface-variant" stroke-width="2" aria-hidden="true"></i>
               <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Saved addresses</span>
             </a>
-            <a href="../login/Login.html" class="min-h-touch-min px-md py-xs rounded-well hover:bg-surface-secondary focus-ring flex items-center gap-sm">
+            <a href="../nityabloom_login/code.html" class="min-h-touch-min px-md py-xs rounded-well hover:bg-surface-secondary focus-ring flex items-center gap-sm">
               <i data-lucide="log-out" class="w-4 h-4 text-on-surface-variant" stroke-width="2" aria-hidden="true"></i>
               <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Log out</span>
             </a>
@@ -160,74 +143,65 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       </div>
 
       <!-- Timeline-Style List -->
-      <section aria-label="Quotation timeline" class="relative pl-xl flex flex-col gap-lg">
-        <!-- Vertical timeline track -->
+      <section id="quotations-timeline" aria-label="Quotation timeline" class="relative pl-xl flex flex-col gap-lg">
         <div aria-hidden="true" class="absolute left-3 top-6 bottom-6 w-0.5 bg-shadow-dark"></div>
-
-        <!-- Item 1: Pending -->
-        <article class="relative">
-          <span aria-hidden="true" class="absolute -left-xl top-6 w-6 h-6 rounded-full bg-sand-tint shadow-raised-sm flex items-center justify-center">
-            <span class="w-2 h-2 rounded-full bg-on-surface"></span>
-          </span>
-          <a href="../custom-quote-detail/CustomQuoteDetail.html?state=pending" class="block bg-surface rounded-card shadow-raised p-lg btn-tactile focus-ring">
-            <div class="flex flex-wrap items-center justify-between gap-md">
-              <div class="flex flex-col gap-xs">
-                <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md text-on-surface tabular-nums">#NB-Q-2048</span>
-                <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">2 Dec 2026 · 4 items · Malleswaram Temple Hall</p>
-              </div>
-              <div class="flex items-center gap-md">
-                <span data-design-text-token="label-sm" class="px-md py-xs rounded-pill bg-sand-tint text-on-sand-tint font-label text-label-sm">Pending</span>
-                <i data-lucide="chevron-right" class="w-4 h-4 text-on-surface-variant" stroke-width="2" aria-hidden="true"></i>
-              </div>
-            </div>
-          </a>
-        </article>
-
-        <!-- Item 2: Quoted -->
-        <article class="relative">
-          <span aria-hidden="true" class="absolute -left-xl top-6 w-6 h-6 rounded-full bg-dark-bar shadow-raised-sm flex items-center justify-center">
-            <span class="w-2 h-2 rounded-full bg-on-dark-bar"></span>
-          </span>
-          <a href="../custom-quote-detail/CustomQuoteDetail.html" class="block bg-surface rounded-card shadow-raised p-lg btn-tactile focus-ring">
-            <div class="flex flex-wrap items-center justify-between gap-md">
-              <div class="flex flex-col gap-xs">
-                <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md text-on-surface tabular-nums">#NB-Q-2041</span>
-                <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">1 Dec 2026 · 3 items · Jayanagar 4th Block</p>
-              </div>
-              <div class="flex items-center gap-md">
-                <span data-design-text-token="label-sm" class="px-md py-xs rounded-pill bg-dark-bar text-on-dark-bar font-label text-label-sm">Quoted</span>
-                <i data-lucide="chevron-right" class="w-4 h-4 text-on-surface-variant" stroke-width="2" aria-hidden="true"></i>
-              </div>
-            </div>
-          </a>
-        </article>
-
-        <!-- Item 3: Paid -->
-        <article class="relative">
-          <span aria-hidden="true" class="absolute -left-xl top-6 w-6 h-6 rounded-full bg-success shadow-raised-sm flex items-center justify-center">
-            <i data-lucide="check" class="w-3.5 h-3.5 text-on-success" stroke-width="2" aria-hidden="true"></i>
-          </span>
-          <a href="../custom-quote-detail/CustomQuoteDetail.html" class="block bg-surface rounded-card shadow-raised p-lg btn-tactile focus-ring">
-            <div class="flex flex-wrap items-center justify-between gap-md">
-              <div class="flex flex-col gap-xs">
-                <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md text-on-surface tabular-nums">#NB-Q-2019</span>
-                <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">24 Nov 2026 · 5 items · Basavanagudi</p>
-              </div>
-              <div class="flex items-center gap-md">
-                <span data-design-text-token="label-sm" class="inline-flex items-center gap-xs px-md py-xs rounded-pill bg-success text-on-success font-label text-label-sm">
-                  <i data-lucide="check" class="w-3.5 h-3.5" stroke-width="2" aria-hidden="true"></i>
-                  Paid
-                </span>
-                <i data-lucide="chevron-right" class="w-4 h-4 text-on-surface-variant" stroke-width="2" aria-hidden="true"></i>
-              </div>
-            </div>
-          </a>
-        </article>
+        <div id="quotations-items" class="flex flex-col gap-lg"></div>
       </section>
     </main>
 
   </div>
 
+  <script>
+    (function () {
+      const container = document.getElementById('quotations-items');
+      const quotes = window.NityaBloomState.getQuotes();
 
+      function dotHTML(status) {
+        if (status === 'Paid') {
+          return '<span aria-hidden="true" class="absolute -left-xl top-6 w-6 h-6 rounded-full bg-success shadow-raised-sm flex items-center justify-center"><i data-lucide="check" class="w-3.5 h-3.5 text-on-success" stroke-width="2" aria-hidden="true"></i></span>';
+        }
+        if (status === 'Quoted') {
+          return '<span aria-hidden="true" class="absolute -left-xl top-6 w-6 h-6 rounded-full bg-dark-bar shadow-raised-sm flex items-center justify-center"><span class="w-2 h-2 rounded-full bg-on-dark-bar"></span></span>';
+        }
+        return '<span aria-hidden="true" class="absolute -left-xl top-6 w-6 h-6 rounded-full bg-sand-tint shadow-raised-sm flex items-center justify-center"><span class="w-2 h-2 rounded-full bg-on-surface"></span></span>';
+      }
+
+      function badgeHTML(status) {
+        if (status === 'Paid') {
+          return '<span class="inline-flex items-center gap-xs px-md py-xs rounded-pill bg-success text-on-success font-label text-label-sm"><i data-lucide="check" class="w-3.5 h-3.5" stroke-width="2" aria-hidden="true"></i>Paid</span>';
+        }
+        if (status === 'Quoted') {
+          return '<span class="px-md py-xs rounded-pill bg-dark-bar text-on-dark-bar font-label text-label-sm">Quoted</span>';
+        }
+        return '<span class="px-md py-xs rounded-pill bg-sand-tint text-on-sand-tint font-label text-label-sm">Pending</span>';
+      }
+
+      container.innerHTML = quotes.map((q) => `
+        <article class="relative">
+          ${dotHTML(q.status)}
+          <a href="../nityabloom_custom_quote_detail/code.html" data-quote-id="${q.id}" data-portal-vibe="sand" class="card-wake block bg-surface rounded-card shadow-raised p-lg focus-ring">
+            <div class="flex flex-wrap items-center justify-between gap-md">
+              <div class="flex flex-col gap-xs">
+                <span class="font-tabular text-tabular-md text-on-surface tabular-nums">#${q.id}</span>
+                <p class="font-body text-body-md text-on-surface-variant">${q.date} · ${q.items.length} items · ${q.title}</p>
+              </div>
+              <div class="flex items-center gap-md">
+                ${badgeHTML(q.status)}
+                <i data-lucide="chevron-right" class="w-4 h-4 text-on-surface-variant" stroke-width="2" aria-hidden="true"></i>
+              </div>
+            </div>
+          </a>
+        </article>
+      `).join('');
+
+      container.querySelectorAll('a[data-quote-id]').forEach((a) => {
+        a.addEventListener('click', () => {
+          window.NityaBloomState.setSelectedQuoteId(a.getAttribute('data-quote-id'));
+        });
+      });
+
+      if (window.lucide) lucide.createIcons();
+    })();
+  </script>
 
 </body></html>

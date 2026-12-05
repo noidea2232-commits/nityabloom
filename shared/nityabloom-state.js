@@ -1,4 +1,4 @@
-/* NityaBloom Shared State, Unified API Client, Cart Persistence, Portal Lock & Tactile Chrome */
+/* NityaBloom Shared State, Cart Persistence, Portal Lock, Admin Sync, Live GPS & Delivery Telemetry */
 (function (global) {
   'use strict';
 
@@ -7,8 +7,19 @@
     ZONE: 'nb_zone_location_v1',
     PORTAL: 'nb_active_portal_v1',
     CART: 'nb_cart_v1',
-    LAST_ORDER: 'nb_last_order_v1',
-    LAST_TRACK_TOKEN: 'nb_last_tracking_token_v1'
+    SELECTED_PRODUCT: 'nb_selected_product_v1',
+    SEARCH_QUERY: 'nb_search_query_v1',
+    ADDRESSES: 'nb_addresses_v1',
+    ORDERS: 'nb_orders_v1',
+    QUOTES: 'nb_custom_quotes_v1',
+    SELECTED_QUOTE: 'nb_selected_quote_v1',
+    SELECTED_ORDER: 'nb_selected_order_v1',
+    CATALOG_DRAFT: 'nb_admin_catalog_draft_v1',
+    CATALOG_PUBLISHED: 'nb_admin_catalog_pub_v1',
+    CATALOG_META: 'nb_admin_catalog_meta_v1',
+    PRICING_CONFIG: 'nb_pricing_config_v1',
+    RIDERS: 'nb_riders_v1',
+    HOTEL_WINDOW: 'nb_hotel_window_v1'
   };
 
   var ZONES = [
@@ -18,7 +29,9 @@
       area: 'Indiranagar & Koramangala',
       eta: '30–40 min Express',
       defaultAddress: '12th Main, HAL 2nd Stage, Indiranagar, Bengaluru 560038',
-      shortArea: 'Indiranagar, 560038'
+      shortArea: 'Indiranagar, 560038',
+      lat: 12.9718,
+      lng: 77.6412
     },
     {
       id: 2,
@@ -26,7 +39,9 @@
       area: 'Malleswaram & Sadashivanagar',
       eta: '35–45 min Morning Dispatch',
       defaultAddress: '8th Cross, Sampige Road, Malleswaram, Bengaluru 560003',
-      shortArea: 'Malleswaram, 560003'
+      shortArea: 'Malleswaram, 560003',
+      lat: 13.0068,
+      lng: 77.5699
     },
     {
       id: 3,
@@ -34,7 +49,9 @@
       area: 'Jayanagar & JP Nagar',
       eta: '35–45 min Morning Dispatch',
       defaultAddress: '28th Main, 4th Block, Jayanagar, Bengaluru 560011',
-      shortArea: 'Jayanagar, 560011'
+      shortArea: 'Jayanagar, 560011',
+      lat: 12.9299,
+      lng: 77.5838
     },
     {
       id: 4,
@@ -42,7 +59,9 @@
       area: 'Whitefield & Marathahalli',
       eta: '45–60 min Hub Express',
       defaultAddress: 'ITPL Main Road, Brookefield, Whitefield, Bengaluru 560066',
-      shortArea: 'Whitefield, 560066'
+      shortArea: 'Whitefield, 560066',
+      lat: 12.9698,
+      lng: 77.7500
     },
     {
       id: 5,
@@ -50,8 +69,184 @@
       area: 'HSR Layout & Electronic City',
       eta: '40–55 min Morning Dispatch',
       defaultAddress: '27th Main, Sector 1, HSR Layout, Bengaluru 560102',
-      shortArea: 'HSR Layout, 560102'
+      shortArea: 'HSR Layout, 560102',
+      lat: 12.9121,
+      lng: 77.6446
     }
+  ];
+
+  var PRODUCTS = {
+    'home:marigold': {
+      id: 'home:marigold',
+      name: 'Gendu Marigold',
+      category: 'Pooja Fresh · Flowers',
+      shopCat: 'Flowers',
+      desc: 'Bright orange morning-harvested Gendu Marigold blooms cut before dawn and packed in breathable banana leaves for torans and daily pooja.',
+      img: '../../images/prod_marigold.jpg',
+      inStock: true,
+      packs: [
+        { label: '250 g', packKey: '250g', price: 35 },
+        { label: '500 g', packKey: '500g', price: 65, default: true },
+        { label: '1 kg', packKey: '1kg', price: 120 },
+        { label: '2 kg', packKey: '2kg', price: 230 }
+      ]
+    },
+    'home:jasmine': {
+      id: 'home:jasmine',
+      name: 'Madurai Malli Jasmine String',
+      category: 'Pooja Fresh · Flowers',
+      shopCat: 'Flowers',
+      desc: 'Hand-strung before 5:00 AM with tight white buds and wrapped in fresh banana leaf to hold fragrance through evening aarti.',
+      img: '../../images/prod_jasmine.jpg',
+      inStock: true,
+      packs: [
+        { label: 'String (1m)', packKey: '1m String', price: 120, default: true },
+        { label: '250 g', packKey: '250g', price: 185 },
+        { label: '500 g', packKey: '500g', price: 350 },
+        { label: '1 kg', packKey: '1kg', price: 680 }
+      ]
+    },
+    'home:tomato': {
+      id: 'home:tomato',
+      name: 'Nati Tomato',
+      category: 'Farm Fresh · Vegetables',
+      shopCat: 'Vegetables',
+      desc: 'Vine-ripened tangy Nati tomatoes harvested from Kolar farms this morning, sorted by hand for daily kitchen prep.',
+      img: '../../images/prod_tomato.jpg',
+      inStock: true,
+      packs: [
+        { label: '500 g', packKey: '500g', price: 24 },
+        { label: '1 kg', packKey: '1kg', price: 42, default: true },
+        { label: '2 kg', packKey: '2kg', price: 80 }
+      ]
+    },
+    'home:banana': {
+      id: 'home:banana',
+      name: 'Yelakki Banana',
+      category: 'Orchard Pick · Fruits',
+      shopCat: 'Fruits',
+      desc: 'Sweet, thin-skinned Yelakki bananas ideal for naivedyam offerings and daily family snacking.',
+      img: '../../images/prod_banana.jpg',
+      inStock: true,
+      packs: [
+        { label: 'Bunch', packKey: 'Bunch', price: 88, default: true },
+        { label: '500 g', packKey: '500g', price: 52 },
+        { label: '1 kg', packKey: '1kg', price: 95 }
+      ]
+    },
+    'home:camphor': {
+      id: 'home:camphor',
+      name: 'Bhimseni Camphor',
+      category: 'Pooja Essentials · Pure',
+      shopCat: 'Pooja essentials',
+      desc: '100% pure pine-derived Bhimseni camphor crystals that burn cleanly without residue during daily aarti.',
+      img: '../../images/prod_camphor.jpg',
+      inStock: false,
+      packs: [
+        { label: '250 g', packKey: '250g', price: 145, default: true },
+        { label: '500 g', packKey: '500g', price: 280 }
+      ]
+    }
+  };
+
+  var DEFAULT_CATALOG = {
+    home: {
+      categories: ['Flowers', 'Vegetables', 'Fruits', 'Pooja essentials'],
+      items: [
+        { id: 'h1', clientId: 'home:marigold', name: 'Gendu Marigold', category: 'Flowers', img: '../../images/prod_marigold.jpg', desc: 'Bright orange morning-harvested Gendu Marigold blooms cut before dawn and packed in breathable banana leaves for torans and daily pooja.', packs: [{ label: '250 g', packKey: '250g', price: 35 }, { label: '500 g', packKey: '500g', price: 65, default: true }, { label: '1 kg', packKey: '1kg', price: 120 }, { label: '2 kg', packKey: '2kg', price: 230 }], stock: 'in', vis: 'visible' },
+        { id: 'h2', clientId: 'home:jasmine', name: 'Madurai Malli Jasmine String', category: 'Flowers', img: '../../images/prod_jasmine.jpg', desc: 'Hand-strung before 5:00 AM with tight white buds and wrapped in fresh banana leaf to hold fragrance through evening aarti.', packs: [{ label: '1 m String', packKey: '1m String', price: 120, default: true }, { label: '250 g', packKey: '250g', price: 185 }, { label: '500 g', packKey: '500g', price: 350 }], stock: 'in', vis: 'visible' },
+        { id: 'h3', clientId: 'home:tomato', name: 'Nati Tomato', category: 'Vegetables', img: '../../images/prod_tomato.jpg', desc: 'Vine-ripened tangy Nati tomatoes harvested from Kolar farms this morning, sorted by hand for daily kitchen prep.', packs: [{ label: '500 g', packKey: '500g', price: 24 }, { label: '1 kg', packKey: '1kg', price: 42, default: true }, { label: '2 kg', packKey: '2kg', price: 80 }], stock: 'in', vis: 'visible' },
+        { id: 'h4', clientId: 'home:banana', name: 'Yelakki Banana', category: 'Fruits', img: '../../images/prod_banana.jpg', desc: 'Sweet, thin-skinned Yelakki bananas ideal for naivedyam offerings and daily family snacking.', packs: [{ label: 'Bunch', packKey: 'Bunch', price: 88, default: true }, { label: '500 g', packKey: '500g', price: 52 }, { label: '1 kg', packKey: '1kg', price: 95 }], stock: 'in', vis: 'visible' },
+        { id: 'h5', clientId: 'home:camphor', name: 'Bhimseni Camphor', category: 'Pooja essentials', img: '../../images/prod_camphor.jpg', desc: '100% pure pine-derived Bhimseni camphor crystals that burn cleanly without residue during daily aarti.', packs: [{ label: '250 g', packKey: '250g', price: 145, default: true }, { label: '500 g', packKey: '500g', price: 280 }], stock: 'out', vis: 'visible' }
+      ]
+    },
+    hotel: {
+      categories: ['Vegetables', 'Fruits', 'Flowers'],
+      items: [
+        { id: 'hc1', clientId: 'hotel:onion', name: 'Nashik Red Onion', category: 'Vegetables', img: '../../images/prod_onion.jpg', desc: 'Graded dry red onions for commercial kitchens.', packs: [{ label: '25 kg bag', perKg: 30, price: 750, default: true }, { label: '50 kg sack', perKg: 28, price: 1400 }], stock: 'in', vis: 'visible' },
+        { id: 'hc2', clientId: 'hotel:potato', name: 'Kolar Potato', category: 'Vegetables', img: '../../images/prod_potato.jpg', desc: 'Washed medium-large cooking potatoes.', packs: [{ label: '30 kg bag', perKg: 22, price: 660, default: true }, { label: '50 kg sack', perKg: 21, price: 1050 }], stock: 'in', vis: 'visible' },
+        { id: 'hc3', clientId: 'hotel:tomato', name: 'Nati Tomato', category: 'Vegetables', img: '../../images/prod_tomato.jpg', desc: '20 kg vented crate for kitchen prep.', packs: [{ label: 'Bulk crate', perKg: 37, price: 740, default: true }, { label: '25 kg crate', perKg: 35, price: 875 }], stock: 'in', vis: 'visible' },
+        { id: 'hc4', clientId: 'hotel:banana', name: 'Banana bunches', category: 'Fruits', img: '../../images/prod_banana.jpg', desc: '10-dozen ripening-graded bunches.', packs: [{ label: '10 dozen', perKg: 95, price: 950, default: true }, { label: '20 dozen', perKg: 90, price: 1800 }], stock: 'in', vis: 'visible' },
+        { id: 'hc5', clientId: 'hotel:rice-flowers', name: 'Rice flowers', category: 'Flowers', img: '../../images/prod_rice_flowers.jpg', desc: 'Fresh temple & reception decor blooms.', packs: [{ label: 'Bulk crate', perKg: 100, price: 1000, default: true }, { label: 'Double crate', perKg: 95, price: 1900 }], stock: 'in', vis: 'visible' }
+      ]
+    },
+    custom: {
+      categories: ['Event Garlands', 'Bulk Pooja Kits', 'Produce Hampers'],
+      items: [
+        { id: 'c1', clientId: 'custom:marigold-garland', name: 'Gendu Marigold Garland (2m)', category: 'Event Garlands', img: '../../images/prod_marigold.jpg', desc: 'Thick 2-meter event garlands made to order.', packs: [{ label: '1 garland', price: 140, default: true }, { label: '25 pcs', price: 3500 }], stock: 'in', vis: 'visible' },
+        { id: 'c2', clientId: 'custom:jasmine-string', name: 'Madurai Malli Jasmine String', category: 'Event Garlands', img: '../../images/prod_jasmine.jpg', desc: 'Event-grade fresh jasmine strands.', packs: [{ label: '1 m', price: 95, default: true }, { label: '40 m', price: 3800 }], stock: 'in', vis: 'visible' },
+        { id: 'c3', clientId: 'custom:camphor-bulk', name: 'Bhimseni Camphor Bulk Pack', category: 'Bulk Pooja Kits', img: '../../images/prod_camphor.jpg', desc: 'Temple & festival camphor packs.', packs: [{ label: '250 g pack', price: 300, default: true }, { label: '1 kg', price: 1150 }], stock: 'in', vis: 'visible' }
+      ]
+    }
+  };
+
+  var DEFAULT_PRICING_CONFIG = {
+    home: {
+      rates: [
+        { id: 'r1', clientId: 'home:marigold', packMatch: '500', item: 'Gendu Marigold (500 g)', category: 'Flowers', yesterday: 60, today: 65 },
+        { id: 'r2', clientId: 'home:jasmine', packMatch: '1', item: 'Madurai Malli Jasmine (1 m)', category: 'Flowers', yesterday: 110, today: 120 },
+        { id: 'r3', clientId: 'home:tomato', packMatch: '1 kg', item: 'Nati Tomato (1 kg)', category: 'Vegetables', yesterday: 46, today: 42 },
+        { id: 'r4', clientId: 'home:banana', packMatch: 'Bunch', item: 'Yelakki Banana (Bunch)', category: 'Fruits', yesterday: 82, today: 88 },
+        { id: 'r5', clientId: 'home:camphor', packMatch: '250', item: 'Bhimseni Camphor (250 g)', category: 'Pooja essentials', yesterday: 145, today: 145 },
+        { id: 'r6', item: 'Curry Leaves (250 g)', category: 'Vegetables', yesterday: 22, today: 25 },
+        { id: 'r7', item: 'Pooja Betel Leaves (20 pcs)', category: 'Pooja essentials', yesterday: 30, today: 35 }
+      ],
+      zones: [
+        { id: 'z1', name: 'Zone 1 — Indiranagar & Koramangala', areas: 'Indiranagar, Koramangala, Domlur', fee: 29, adj: 0 },
+        { id: 'z2', name: 'Zone 2 — Malleswaram & Sadashivanagar', areas: 'Malleswaram, Sadashivanagar, Rajajinagar', fee: 39, adj: 2 },
+        { id: 'z3', name: 'Zone 3 — Jayanagar & JP Nagar', areas: 'Jayanagar, JP Nagar, BTM, Basavanagudi', fee: 39, adj: 3 },
+        { id: 'z4', name: 'Zone 4 — Whitefield & Marathahalli', areas: 'Whitefield, Brookefield, Marathahalli', fee: 59, adj: 5 },
+        { id: 'z5', name: 'Zone 5 — HSR Layout & Electronic City', areas: 'HSR Layout, Bommanahalli, Electronic City', fee: 49, adj: 4 }
+      ],
+      slots: [
+        { id: 's1', name: '30-40 min Express', window: 'Dispatched from nearest zone hub', fee: 29, enabled: true },
+        { id: 's2', name: 'Within 1 hour', window: 'Next scheduled neighbourhood run', fee: 15, enabled: true },
+        { id: 's3', name: 'Evening', window: '5:00 PM – 7:00 PM before evening aarti', fee: 0, enabled: true },
+        { id: 's4', name: 'Night', window: '8:00 PM – 10:00 PM for next morning', fee: 0, enabled: true }
+      ]
+    },
+    hotel: {
+      rates: [
+        { id: 'hr1', clientId: 'hotel:onion', packMatch: '25', item: 'Nashik Red Onion (25 kg bag)', category: 'Vegetables', yesterday: 720, today: 750 },
+        { id: 'hr2', clientId: 'hotel:potato', packMatch: '30', item: 'Kolar Potato (30 kg bag)', category: 'Vegetables', yesterday: 640, today: 660 },
+        { id: 'hr3', clientId: 'hotel:tomato', packMatch: 'Bulk', item: 'Nati Tomato (Bulk crate)', category: 'Vegetables', yesterday: 760, today: 740 },
+        { id: 'hr4', clientId: 'hotel:banana', packMatch: '10', item: 'Banana bunches (10 dozen)', category: 'Fruits', yesterday: 920, today: 950 },
+        { id: 'hr5', clientId: 'hotel:rice-flowers', packMatch: 'Bulk', item: 'Rice flowers (Bulk crate)', category: 'Flowers', yesterday: 960, today: 1000 }
+      ],
+      zones: [
+        { id: 'hz1', name: 'Zone 1 — Kitchen Hub', areas: 'Koramangala, Indiranagar, MG Road, Ulsoor', fee: 92, adj: 0 },
+        { id: 'hz2', name: 'Zone 2 — Tech Corridor', areas: 'Bellandur, Whitefield, Outer Ring Road', fee: 140, adj: 2 }
+      ],
+      slots: [
+        { id: 'hs1', name: 'Within 24 hours', window: 'Next morning 5:00 AM – 8:00 AM', fee: 92, enabled: true },
+        { id: 'hs2', name: 'Within 48 hours', window: '48-hour morning dispatch', fee: 45, enabled: true },
+        { id: 'hs3', name: 'Scheduled 3-day window', window: 'Tue / Thu / Sat 5:00 AM', fee: 0, enabled: true }
+      ]
+    },
+    custom: {
+      rates: [
+        { id: 'cr1', item: 'Gendu Marigold Garland (2m)', category: 'Event Garlands', yesterday: 135, today: 140 },
+        { id: 'cr2', item: 'Madurai Jasmine String (1 m)', category: 'Event Garlands', yesterday: 90, today: 95 },
+        { id: 'cr3', item: 'Bhimseni Camphor (250 g pack)', category: 'Bulk Pooja Kits', yesterday: 300, today: 300 }
+      ],
+      zones: [
+        { id: 'cz1', name: 'Bengaluru City Van', areas: 'All BBMP limits', fee: 250, adj: 0 },
+        { id: 'cz2', name: 'Outskirts & Resorts', areas: 'Devanahalli, Kanakapura Rd, Mysore Rd', fee: 550, adj: 5 }
+      ],
+      customSettings: {
+        deliveryFee: 250,
+        freeThreshold: 12000,
+        quoteValidityHours: 48,
+        advanceNoticeHours: 24
+      }
+    }
+  };
+
+  var DEFAULT_RIDERS = [
+    { id: 'r1', name: 'Manjunath K.', phone: '+91 98455 11209', hub: 'Indiranagar Hub', vehicle: 'KA-03-HK-4821', duty: 'on', load: '1 active' },
+    { id: 'r2', name: 'Suresh R.', phone: '+91 98451 88321', hub: 'Koramangala Hub', vehicle: 'KA-01-MJ-2204', duty: 'on', load: '0 active' },
+    { id: 'r3', name: 'Prakash V.', phone: '+91 99001 45210', hub: 'Jayanagar Hub', vehicle: 'KA-05-NB-9102', duty: 'on', load: '1 active' },
+    { id: 'r4', name: 'Raghavendra M.', phone: '+91 97400 77812', hub: 'Whitefield Hub', vehicle: 'KA-53-TW-1140', duty: 'off', load: 'Off shift' }
   ];
 
   var DEFAULT_CART = {
@@ -103,6 +298,234 @@
     }
   };
 
+  var DEFAULT_ADDRESSES = {
+    home: [
+      { id: 'addr-h1', label: 'Home', name: 'Kavitha Subramanian', address: '12th Main, HAL 2nd Stage, Indiranagar, Bengaluru 560038' },
+      { id: 'addr-h2', label: 'Parents', name: 'Subramanian R.', address: '4th Block, Jayanagar, Bengaluru 560011' }
+    ],
+    hotel: [
+      { id: 'addr-b1', label: 'Main Kitchen', name: 'Udupi Grand · Receiving Bay 2', address: '80 Feet Road, Koramangala, Bengaluru 560034' },
+      { id: 'addr-b2', label: 'Canteen Annex', name: 'Udupi Grand Tech Park Canteen', address: 'Outer Ring Road, Bellandur, Bengaluru 560103' }
+    ],
+    custom: [
+      { id: 'addr-c1', label: 'Event Venue', name: 'Sri Lakshmi Temple Hall', address: '8th Cross, Malleswaram, Bengaluru 560003' },
+      { id: 'addr-c2', label: 'Sabha Hall', name: 'Jayanagar 4th Block Function', address: '28th Main, Jayanagar, Bengaluru 560011' }
+    ]
+  };
+
+  var DEFAULT_ORDERS = {
+    home: [
+      {
+        id: 'NB-10482',
+        portal: 'home',
+        customer: 'Ramesh Nair',
+        phone: '+91 98450 12345',
+        area: 'Indiranagar',
+        zone: 'Zone 1 (+₹29)',
+        slot: '30-40 min Express',
+        itemsText: '2 × Jasmine string, 2 × Gendu Marigold (500 g), 1 × Nati Tomato (1 kg)',
+        status: 'active',
+        badge: 'Out for delivery',
+        paymentStatus: 'Paid · TXN-PP-89241',
+        rider: 'Manjunath K.',
+        deliveryOtp: '7392',
+        otpStatus: 'Pending verification',
+        customerCoords: { lat: 12.9718, lng: 77.6412 },
+        riderLocation: { lat: 12.9752, lng: 77.6384, etaMin: 12, distanceKm: 1.4, progress: 0.55 },
+        dateISO: '2026-12-04',
+        meta: 'Today, 6:15 AM · 30-40 min Express · Jasmine string, Gendu Marigold, Nati Tomato',
+        total: 842,
+        address: '12th Main, HAL 2nd Stage, Indiranagar, Bengaluru 560038'
+      },
+      {
+        id: 'NB-10449',
+        portal: 'home',
+        customer: 'Ramesh Nair',
+        phone: '+91 98450 12345',
+        area: 'Indiranagar',
+        zone: 'Zone 1 (+₹15)',
+        slot: 'Within 1 hour',
+        itemsText: '1 × Yelakki Banana, 1 × Bhimseni Camphor',
+        status: 'delivered',
+        badge: 'Delivered',
+        paymentStatus: 'Paid · TXN-PP-88912',
+        rider: 'Suresh R.',
+        deliveryOtp: '4821',
+        otpStatus: 'Verified',
+        dateISO: '2026-11-30',
+        meta: '30 Nov 2026 · Within 1 hour · Yelakki Banana, Bhimseni Camphor',
+        total: 233,
+        address: '12th Main, Indiranagar, Bengaluru 560038'
+      },
+      {
+        id: 'NB-10391',
+        portal: 'home',
+        customer: 'Subramanian R.',
+        phone: '+91 97412 33098',
+        area: 'Jayanagar',
+        zone: 'Zone 3 (+₹39)',
+        slot: 'Evening',
+        itemsText: '1 × Gendu Marigold (500 g)',
+        status: 'delivered',
+        badge: 'Delivered',
+        paymentStatus: 'Paid · TXN-PP-88401',
+        rider: 'Prakash V.',
+        deliveryOtp: '9104',
+        otpStatus: 'Verified',
+        dateISO: '2026-11-26',
+        meta: '26 Nov 2026 · Evening · Gendu Marigold (500 g)',
+        total: 65,
+        address: '4th Block, Jayanagar, Bengaluru 560011'
+      },
+      {
+        id: 'NB-10355',
+        portal: 'home',
+        customer: 'Kavitha Deshmukh',
+        phone: '+91 97412 33098',
+        area: 'HSR Layout',
+        zone: 'Zone 5 (+₹49)',
+        slot: 'Night',
+        itemsText: '1 × Nati Tomato (1 kg)',
+        status: 'cancelled',
+        badge: 'Cancelled',
+        paymentStatus: 'Refunded',
+        rider: 'Unassigned',
+        deliveryOtp: '0000',
+        otpStatus: 'Not generated',
+        dateISO: '2026-11-21',
+        meta: '21 Nov 2026 · Night · Nati Tomato (1 kg)',
+        total: 42,
+        address: '27th Main, HSR Layout, Bengaluru 560102'
+      }
+    ],
+    hotel: [
+      {
+        id: '#NB-HC-4109',
+        portal: 'hotel',
+        customer: 'Annapurna Catering',
+        phone: '+91 98801 44510',
+        area: 'Koramangala',
+        zone: 'Zone 1 (+₹92)',
+        slot: 'Within 24 hours',
+        itemsText: '2 × Banana bunches, 1 × Rice flowers (Bulk crate)',
+        window: 'Wed, 2 Dec · Within 24 hours',
+        summary: '2 Banana crates, 1 Rice flower crate',
+        total: 2900,
+        paymentStatus: 'Paid · TXN-PP-89190',
+        rider: 'Unassigned',
+        deliveryOtp: '6194',
+        otpStatus: 'Not generated',
+        dateISO: '2026-12-04',
+        status: 'Scheduled',
+        badge: 'Scheduled',
+        address: '80 Feet Road, Koramangala Receiving Bay 2, Bengaluru 560034'
+      },
+      {
+        id: '#NB-HC-4134',
+        portal: 'hotel',
+        customer: 'Udupi Grand Kitchen',
+        phone: '+91 98801 44510',
+        area: 'Bellandur',
+        zone: 'Zone 2 (+₹140)',
+        slot: 'Scheduled 3-day window',
+        itemsText: '3 × Onion bags, 2 × Tomato crates',
+        window: 'Fri, 4 Dec · Scheduled 3-day window',
+        summary: '3 Onion bags, 2 Tomato crates',
+        total: 3730,
+        paymentStatus: 'Paid · TXN-PP-89302',
+        rider: 'Prakash V.',
+        deliveryOtp: '5518',
+        otpStatus: 'Pending verification',
+        dateISO: '2026-12-04',
+        status: 'Awaiting confirmation',
+        badge: 'Awaiting confirmation',
+        address: 'Outer Ring Road, Bellandur, Bengaluru 560103'
+      },
+      {
+        id: '#NB-HC-4082',
+        portal: 'hotel',
+        customer: 'Udupi Grand Kitchen',
+        phone: '+91 98801 44510',
+        area: 'Koramangala',
+        zone: 'Zone 1 (+₹92)',
+        slot: 'Within 24 hours',
+        itemsText: '2 × Onion bags, 1 × Potato bag, 1 × Tomato crate',
+        window: 'Mon, 30 Nov · Within 24 hours',
+        summary: '2 Onion bags, 1 Potato bag, 1 Tomato crate',
+        total: 2900,
+        paymentStatus: 'Paid · TXN-PP-88720',
+        rider: 'Suresh R.',
+        deliveryOtp: '3802',
+        otpStatus: 'Verified',
+        dateISO: '2026-11-30',
+        status: 'Delivered',
+        badge: 'Delivered',
+        address: '80 Feet Road, Koramangala Receiving Bay 2, Bengaluru 560034'
+      }
+    ]
+  };
+
+  var DEFAULT_QUOTES = [
+    {
+      id: 'NB-Q-2048',
+      customer: 'Lakshmi Narayanan',
+      phone: '+91 98451 66210',
+      date: '2 Dec 2026',
+      title: 'Malleswaram Temple Hall',
+      delivery: '6 Dec 2026, 5:30 AM – 6:30 AM · 8th Cross, Malleswaram',
+      address: '8th Cross, Malleswaram, Bengaluru · 6 Dec, 5:30 AM',
+      status: 'Pending',
+      notes: 'Fresh morning harvest requested for temple pooja hall.',
+      items: [
+        { name: 'Gendu Marigold Garland (2m)', qty: 25, unit: 'garland', rate: 140 },
+        { name: 'Madurai Malli Jasmine String', qty: 40, unit: 'm', rate: 95 },
+        { name: 'Banana Leaves (Whole)', qty: 200, unit: 'bunch', rate: 25 },
+        { name: 'Paneer Rose Petals', qty: 12, unit: 'kg', rate: 280 }
+      ],
+      deliveryFee: 250,
+      total: 15910
+    },
+    {
+      id: 'NB-Q-2041',
+      customer: 'Sri Venkateshwara Sabha',
+      phone: '+91 99002 77312',
+      date: '1 Dec 2026',
+      title: 'Jayanagar 4th Block Function',
+      delivery: '6 Dec 2026, 5:30 AM – 6:30 AM · 28th Main, Jayanagar',
+      address: '28th Main, Jayanagar 4th Block, Bengaluru · 6 Dec, 6:00 AM',
+      status: 'Quoted',
+      notes: 'Deliver to back temple gate before 6:00 AM.',
+      items: [
+        { name: 'Gendu Marigold Garland (2m)', qty: 25, unit: 'garland', rate: 140 },
+        { name: 'Madurai Malli Jasmine String (m)', qty: 40, unit: 'm', rate: 95 },
+        { name: 'Bhimseni Camphor (250 g pack)', qty: 3, unit: 'pack', rate: 300 }
+      ],
+      deliveryFee: 250,
+      total: 8450
+    },
+    {
+      id: 'NB-Q-2019',
+      customer: 'Annapurna Catering',
+      phone: '+91 98801 44510',
+      date: '24 Nov 2026',
+      title: 'Basavanagudi',
+      delivery: '25 Nov 2026, 5:30 AM – 6:30 AM · DVG Road, Basavanagudi',
+      address: 'DVG Road, Basavanagudi, Bengaluru · 25 Nov, 5:30 AM',
+      status: 'Paid',
+      notes: 'Paid via PhonePe · TXN-PP-89012',
+      items: [
+        { name: 'Gendu Marigold Garland (2m)', qty: 20, unit: 'garland', rate: 140 },
+        { name: 'Madurai Malli Jasmine String (m)', qty: 30, unit: 'm', rate: 95 }
+      ],
+      deliveryFee: 200,
+      total: 5850
+    }
+  ];
+
+  function deepClone(obj) {
+    return JSON.parse(JSON.stringify(obj));
+  }
+
   function readJSON(key, fallback) {
     try {
       var raw = global.localStorage.getItem(key);
@@ -118,28 +541,261 @@
     } catch (e) {}
   }
 
-  function getUser() {
-    return readJSON(KEYS.USER, null);
+  function nbApi(path, opts) {
+    var options = Object.assign({ credentials: 'include' }, opts || {});
+    var headers = Object.assign({}, options.headers || {});
+    if (options.body && typeof options.body !== 'string' && !(options.body instanceof FormData)) {
+      options.body = JSON.stringify(options.body);
+      if (!headers['Content-Type']) headers['Content-Type'] = 'application/json';
+    }
+    options.headers = headers;
+    return fetch(path, options).then(function (res) {
+      return res.json().catch(function () { return null; }).then(function (data) {
+        if (!res.ok) {
+          var err = new Error((data && (data.error || data.message)) || ('HTTP ' + res.status));
+          err.status = res.status;
+          err.data = data;
+          throw err;
+        }
+        return data;
+      });
+    });
   }
 
-  function setUser(user) {
-    writeJSON(KEYS.USER, user);
+  function fireBackground(promise) {
+    if (promise && typeof promise.catch === 'function') {
+      promise.catch(function () {});
+    }
   }
 
-  function getZone() {
-    return readJSON(KEYS.ZONE, null);
+  function sendOtp(phone, name, turnstileToken) {
+    return nbApi('/api/v1/auth/otp/send', {
+      method: 'POST',
+      body: { phone: phone, name: name, turnstileToken: turnstileToken }
+    }).then(function (res) {
+      var prev = getUser() || {};
+      setUser(Object.assign({}, prev, {
+        name: name || prev.name || '',
+        phone: String(phone || '').replace(/\D/g, '').slice(-10),
+        otpCode: res.dev_otp || undefined,
+        verified: false
+      }));
+      return res;
+    });
   }
 
+  function verifyOtp(phone, otp, name) {
+    return nbApi('/api/v1/auth/otp/verify', {
+      method: 'POST',
+      body: { phone: phone, otp: otp, name: name }
+    }).then(function (res) {
+      if (res && res.user) {
+        setUser({
+          id: res.user.id,
+          name: res.user.name,
+          phone: String(res.user.phone || '').replace(/^\+91/, ''),
+          phone_e164: res.user.phone,
+          role: res.user.role,
+          verified: true
+        });
+        if (res.active_portal) {
+          try { global.localStorage.setItem(KEYS.PORTAL, res.active_portal); } catch (e) {}
+          notifyParentShell();
+        }
+      }
+      return res;
+    });
+  }
+
+  function initiatePhonePeCheckout(payload) {
+    return nbApi('/api/v1/checkout/phonepe-init', {
+      method: 'POST',
+      body: payload
+    });
+  }
+
+  function connectOrderTracking(orderId) {
+    if (!orderId) return null;
+    var cleanId = String(orderId).replace(/^#/, '');
+    var closed = false;
+    var pollTimer = null;
+    var ws = null;
+
+    function handleTelemetry(data) {
+      if (!data) return;
+      if (data.status_badge) {
+        updateOrder(orderId, {
+          status_badge: data.status_badge,
+          badge: data.status_badge,
+          otp_status: data.otp_status || undefined,
+          otpStatus: data.otp_status || undefined
+        });
+      }
+      if (data.lat != null && data.lng != null) {
+        updateRiderLocation(orderId, {
+          lat: data.lat,
+          lng: data.lng,
+          etaMin: data.etaMin || 10,
+          distanceKm: data.distanceKm || 1.2,
+          progress: typeof data.progress === 'number' ? data.progress : 0.5
+        });
+      }
+      if (data.status_badge === 'Delivered') {
+        stop();
+      }
+    }
+
+    function pollOnce() {
+      if (closed) return;
+      nbApi('/api/v1/orders/' + encodeURIComponent(cleanId) + '/track')
+        .then(handleTelemetry)
+        .catch(function () {});
+    }
+
+    function startPolling() {
+      if (pollTimer || closed) return;
+      pollOnce();
+      pollTimer = setInterval(pollOnce, 5000);
+    }
+
+    try {
+      var proto = global.location.protocol === 'https:' ? 'wss:' : 'ws:';
+      ws = new WebSocket(proto + '//' + global.location.host + '/api/v1/orders/' + encodeURIComponent(cleanId) + '/track');
+      ws.onmessage = function (ev) {
+        try { handleTelemetry(JSON.parse(ev.data)); } catch (e) {}
+      };
+      ws.onerror = function () { startPolling(); };
+      ws.onclose = function () { if (!closed) startPolling(); };
+    } catch (e) {
+      startPolling();
+    }
+
+    function stop() {
+      closed = true;
+      if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+      if (ws) { try { ws.close(); } catch (e) {} ws = null; }
+    }
+
+    return { stop: stop };
+  }
+
+  function hydrateFromBackend() {
+    fireBackground(
+      nbApi('/api/v1/catalog').then(function (cat) {
+        if (cat && cat.home && cat.hotel && cat.custom) {
+          var norm = normalizeCatalogData(cat);
+          writeJSON(KEYS.CATALOG_PUBLISHED, norm);
+          writeJSON(KEYS.CATALOG_DRAFT, norm);
+        }
+      })
+    );
+
+    fireBackground(
+      nbApi('/api/v1/auth/me').then(function (me) {
+        if (!me || !me.user) return;
+        setUser({
+          id: me.user.id,
+          name: me.user.name,
+          phone: String(me.user.phone || '').replace(/^\+91/, ''),
+          phone_e164: me.user.phone,
+          role: me.user.role,
+          verified: true
+        });
+        if (Array.isArray(me.addresses) && me.addresses.length) {
+          var addrMap = readJSON(KEYS.ADDRESSES, null) || deepClone(DEFAULT_ADDRESSES);
+          ['home', 'hotel', 'custom'].forEach(function (p) {
+            var filtered = me.addresses.filter(function (a) { return a.portal === p; }).map(function (a) {
+              return { id: a.id, label: a.label, name: a.contact_name, address: a.address_line };
+            });
+            if (filtered.length) addrMap[p] = filtered;
+          });
+          writeJSON(KEYS.ADDRESSES, addrMap);
+        }
+        return Promise.all([
+          nbApi('/api/v1/cart').then(function (cartRes) {
+            if (cartRes && cartRes.items && Object.keys(cartRes.items).length) {
+              writeJSON(KEYS.CART, { initialized: true, items: cartRes.items });
+            }
+          }).catch(function () {}),
+          nbApi(me.user.role === 'admin' ? '/api/v1/admin/orders' : '/api/v1/orders').then(function (ordRes) {
+            if (ordRes && Array.isArray(ordRes.orders) && ordRes.orders.length) {
+              var grouped = { home: [], hotel: [] };
+              ordRes.orders.forEach(function (o) {
+                var target = o.portal === 'hotel' ? 'hotel' : 'home';
+                grouped[target].push({
+                  id: o.id,
+                  portal: o.portal,
+                  customer: o.customer_name || me.user.name,
+                  phone: o.customer_phone || me.user.phone,
+                  area: (o.zone_label || '').split('—')[0].trim(),
+                  zone: o.zone_label,
+                  slot: o.slot_label,
+                  itemsText: o.items_summary,
+                  status: o.status_badge === 'Delivered' ? 'delivered' : o.status_badge === 'Cancelled' ? 'cancelled' : 'active',
+                  badge: o.status_badge,
+                  paymentStatus: o.payment_status,
+                  rider: o.rider_name || 'Unassigned',
+                  deliveryOtp: o.delivery_otp,
+                  otpStatus: o.otp_status,
+                  riderLocation: o.rider_lat != null ? { lat: o.rider_lat, lng: o.rider_lng, etaMin: o.eta_minutes || 12, distanceKm: 1.4, progress: 0.5 } : undefined,
+                  dateISO: o.date_iso,
+                  total: Math.round((Number(o.total_paise) || 0) / 100),
+                  address: o.address_text
+                });
+              });
+              if (grouped.home.length || grouped.hotel.length) {
+                writeJSON(KEYS.ORDERS, grouped);
+              }
+            }
+          }).catch(function () {}),
+          nbApi(me.user.role === 'admin' ? '/api/v1/admin/quotes' : '/api/v1/quotes').then(function (qRes) {
+            if (qRes && Array.isArray(qRes.quotes) && qRes.quotes.length) {
+              writeJSON(KEYS.QUOTES, qRes.quotes.map(function (q) {
+                return {
+                  id: q.id,
+                  customer: q.customer_name,
+                  phone: q.phone,
+                  date: (q.created_at || '').slice(0, 10),
+                  title: q.title,
+                  delivery: q.delivery_label,
+                  address: q.address_text,
+                  status: q.status,
+                  notes: q.notes,
+                  items: JSON.parse(q.items_json || '[]'),
+                  deliveryFee: Math.round((Number(q.delivery_fee_paise) || 0) / 100),
+                  total: Math.round((Number(q.total_paise) || 0) / 100)
+                };
+              }));
+            }
+          }).catch(function () {})
+        ]).then(function () {
+          try { global.dispatchEvent(new CustomEvent('nb:state-hydrated')); } catch (e) {}
+        });
+      })
+    );
+  }
+
+  function getUser() { return readJSON(KEYS.USER, null); }
+  function setUser(user) { writeJSON(KEYS.USER, user); }
+  function getZone() { return readJSON(KEYS.ZONE, null); }
   function setZone(zoneObj) {
     writeJSON(KEYS.ZONE, zoneObj);
+    if (zoneObj) {
+      fireBackground(nbApi('/api/v1/user/zone', {
+        method: 'POST',
+        body: {
+          lat: zoneObj.lat || null,
+          lng: zoneObj.lng || null,
+          line1: zoneObj.line1 || '',
+          line2: zoneObj.line2 || zoneObj.address || '',
+          zoneId: zoneObj.zoneId || 1
+        }
+      }));
+    }
   }
 
   function getActivePortal() {
-    try {
-      return global.localStorage.getItem(KEYS.PORTAL) || null;
-    } catch (e) {
-      return null;
-    }
+    try { return global.localStorage.getItem(KEYS.PORTAL) || null; } catch (e) { return null; }
   }
 
   function setActivePortal(portal) {
@@ -148,11 +804,10 @@
       else global.localStorage.removeItem(KEYS.PORTAL);
     } catch (e) {}
     notifyParentShell();
+    fireBackground(nbApi('/api/v1/user/portal', { method: 'POST', body: { portal: portal || null } }));
   }
 
-  function clearPortalLock() {
-    setActivePortal(null);
-  }
+  function clearPortalLock() { setActivePortal(null); }
 
   function logoutAll() {
     try {
@@ -161,6 +816,7 @@
       global.localStorage.removeItem(KEYS.ZONE);
     } catch (e) {}
     notifyParentShell();
+    fireBackground(nbApi('/api/v1/auth/logout', { method: 'POST' }));
   }
 
   function notifyParentShell() {
@@ -171,260 +827,436 @@
     } catch (e) {}
   }
 
-  function navigateToScreen(screenId, query) {
-    var qs = query ? (query.charAt(0) === '?' ? query : '?' + query) : '';
+  function navigate(screenId, fallbackHref) {
     try {
       if (global.parent && global.parent !== global && typeof global.parent.nbGo === 'function') {
-        if (qs) {
-          try {
-            global.sessionStorage.setItem('nb_nav_query', qs);
-          } catch (e) {}
-        }
         global.parent.nbGo(screenId);
         return;
       }
     } catch (e) {}
-    global.location.href = '../' + screenId + '/code.html' + qs;
+    global.location.href = fallbackHref || ('../' + screenId + '/code.html');
   }
 
-  // ============================================================================
-  // UNIFIED API CLIENT (Same-origin HttpOnly 60-day Cookie Auth)
-  // ============================================================================
+  function getSelectedProduct() {
+    try { return global.localStorage.getItem(KEYS.SELECTED_PRODUCT) || 'home:jasmine'; } catch (e) { return 'home:jasmine'; }
+  }
 
-  async function nbApi(path, options) {
-    var opts = Object.assign({ credentials: 'include' }, options || {});
-    var headers = Object.assign({}, opts.headers || {});
-    if (opts.body && typeof opts.body !== 'string' && !(opts.body instanceof FormData)) {
-      opts.body = JSON.stringify(opts.body);
-      if (!headers['Content-Type']) headers['Content-Type'] = 'application/json';
-    } else if (typeof opts.body === 'string' && !headers['Content-Type']) {
-      headers['Content-Type'] = 'application/json';
-    }
-    opts.headers = headers;
+  function setSelectedProduct(pid) {
+    try { if (pid) global.localStorage.setItem(KEYS.SELECTED_PRODUCT, pid); } catch (e) {}
+  }
 
-    var res = await fetch(path, opts);
-    var data = null;
+  function getSearchQuery() {
+    try { return global.localStorage.getItem(KEYS.SEARCH_QUERY) || ''; } catch (e) { return ''; }
+  }
+
+  function setSearchQuery(q) {
     try {
-      data = await res.json();
-    } catch (e) {
-      data = null;
-    }
-
-    if (!res.ok) {
-      var msg = (data && (data.error || data.message)) || ('Request failed (' + res.status + ')');
-      var err = new Error(msg);
-      err.status = res.status;
-      err.data = data;
-      throw err;
-    }
-    return data;
+      if (q) global.localStorage.setItem(KEYS.SEARCH_QUERY, q);
+      else global.localStorage.removeItem(KEYS.SEARCH_QUERY);
+    } catch (e) {}
   }
 
-  async function sendWhatsAppOtp(phone, fullName) {
-    var res = await nbApi('/api/auth/send-otp', {
-      method: 'POST',
-      body: { phone: phone, full_name: fullName }
-    });
-    var existing = getUser() || {};
-    setUser(Object.assign({}, existing, {
-      name: fullName || existing.name || '',
-      phone: phone,
-      phone_e164: res.phone_e164,
-      otpCode: res.dev_otp || undefined
-    }));
-    return res;
+  function getHotelWindow() {
+    try { return global.localStorage.getItem(KEYS.HOTEL_WINDOW) || 'Within 24 hours'; } catch (e) { return 'Within 24 hours'; }
   }
 
-  async function verifyWhatsAppOtp(phone, otp, fullName, categoryMode) {
-    var res = await nbApi('/api/auth/verify-otp', {
-      method: 'POST',
-      body: {
-        phone: phone,
-        otp: otp,
-        full_name: fullName,
-        category_mode: categoryMode
-      }
-    });
-    if (res && res.user) {
-      setUser({
-        id: res.user.id,
-        name: res.user.full_name,
-        phone: (res.user.phone_e164 || '').replace(/^\+91/, ''),
-        phone_e164: res.user.phone_e164,
-        role: res.user.role,
-        category_mode: res.user.category_mode,
-        default_zone_id: res.user.default_zone_id,
-        verified: true
-      });
-    }
-    if (res && res.saved_zone) {
-      setZone({
-        zoneId: res.saved_zone.id,
-        name: res.saved_zone.name,
-        area: res.saved_zone.area,
-        shortArea: res.saved_zone.short_area,
-        address1: res.saved_zone.default_address
-      });
-    }
-    if (res && res.active_portal) {
-      setActivePortal(res.active_portal);
-    }
-    return res;
+  function setHotelWindow(w) {
+    try { if (w) global.localStorage.setItem(KEYS.HOTEL_WINDOW, w); } catch (e) {}
   }
 
-  async function hydrateSession() {
-    try {
-      var res = await nbApi('/api/auth/me', { method: 'GET' });
-      if (res && res.user) {
-        setUser({
-          id: res.user.id,
-          name: res.user.full_name,
-          phone: (res.user.phone_e164 || '').replace(/^\+91/, ''),
-          phone_e164: res.user.phone_e164,
-          role: res.user.role,
-          category_mode: res.user.category_mode,
-          default_zone_id: res.user.default_zone_id,
-          saved_addresses: res.user.saved_addresses || [],
-          verified: true
+  /* ==================== ADMIN <-> CLIENT CATALOG SYNC ==================== */
+  function normalizeCatalogData(raw) {
+    var src = raw && raw.home && raw.hotel && raw.custom ? raw : deepClone(DEFAULT_CATALOG);
+    ['home', 'hotel', 'custom'].forEach(function (portal) {
+      if (!src[portal]) src[portal] = { categories: [], items: [] };
+      src[portal].items = (src[portal].items || []).map(function (it) {
+        var copy = deepClone(it);
+        if (!copy.clientId) copy.clientId = portal + ':' + copy.id;
+        copy.packs = (copy.packs || []).map(function (pk, idx) {
+          return {
+            label: pk.label || 'Standard',
+            packKey: pk.packKey || (pk.label || 'Standard').replace(/\s+/g, ''),
+            price: Number(pk.price) || 0,
+            perKg: pk.perKg ? Number(pk.perKg) : undefined,
+            default: Boolean(pk.default || idx === 0)
+          };
         });
-        if (res.saved_zone) {
-          setZone({
-            zoneId: res.saved_zone.id,
-            name: res.saved_zone.name,
-            area: res.saved_zone.area,
-            shortArea: res.saved_zone.short_area,
-            address1: res.saved_zone.default_address
-          });
-        }
-        return res;
+        return copy;
+      });
+    });
+    return src;
+  }
+
+  function getCatalogPublished() {
+    var pub = readJSON(KEYS.CATALOG_PUBLISHED, null);
+    if (!pub) {
+      pub = normalizeCatalogData(DEFAULT_CATALOG);
+      writeJSON(KEYS.CATALOG_PUBLISHED, pub);
+    }
+    return normalizeCatalogData(pub);
+  }
+
+  function getCatalogDraft() {
+    var draft = readJSON(KEYS.CATALOG_DRAFT, null);
+    if (!draft) {
+      draft = getCatalogPublished();
+      writeJSON(KEYS.CATALOG_DRAFT, draft);
+    }
+    return normalizeCatalogData(draft);
+  }
+
+  function getCatalogMeta() {
+    return readJSON(KEYS.CATALOG_META, { unpublishedCount: 0 });
+  }
+
+  function saveCatalogDraft(catalogData, unpublishedCount) {
+    var norm = normalizeCatalogData(catalogData);
+    writeJSON(KEYS.CATALOG_DRAFT, norm);
+    writeJSON(KEYS.CATALOG_META, { unpublishedCount: Number(unpublishedCount) || 0 });
+    return norm;
+  }
+
+  function publishCatalog(optionalCatalogData) {
+    var draft = optionalCatalogData ? normalizeCatalogData(optionalCatalogData) : getCatalogDraft();
+    writeJSON(KEYS.CATALOG_DRAFT, draft);
+    writeJSON(KEYS.CATALOG_PUBLISHED, draft);
+    writeJSON(KEYS.CATALOG_META, { unpublishedCount: 0 });
+    ['home', 'hotel', 'custom'].forEach(function (portal) {
+      if (draft[portal] && Array.isArray(draft[portal].items)) {
+        fireBackground(nbApi('/api/v1/admin/catalog/publish', {
+          method: 'POST',
+          body: { portal: portal, items: draft[portal].items }
+        }));
       }
-    } catch (e) {
-      // Unauthenticated (401) or offline fallback
+    });
+    return draft;
+  }
+
+  function discardCatalogDraft() {
+    var pub = getCatalogPublished();
+    writeJSON(KEYS.CATALOG_DRAFT, pub);
+    writeJSON(KEYS.CATALOG_META, { unpublishedCount: 0 });
+    return pub;
+  }
+
+  function getPublishedCatalogItems(portal) {
+    var pub = getCatalogPublished();
+    var p = portal || 'home';
+    var items = (pub[p] && pub[p].items) ? pub[p].items : [];
+    return items.filter(function (it) { return it.vis !== 'hidden'; });
+  }
+
+  function getCatalogItemByClientId(clientId) {
+    if (!clientId) return null;
+    var pub = getCatalogPublished();
+    var portals = ['home', 'hotel', 'custom'];
+    for (var i = 0; i < portals.length; i++) {
+      var list = pub[portals[i]].items || [];
+      for (var j = 0; j < list.length; j++) {
+        if (list[j].clientId === clientId || list[j].id === clientId) {
+          return list[j];
+        }
+      }
+    }
+    if (PRODUCTS[clientId]) {
+      var p = PRODUCTS[clientId];
+      return {
+        id: p.id,
+        clientId: p.id,
+        name: p.name,
+        category: p.shopCat || p.category,
+        fullCategory: p.category,
+        img: p.img,
+        desc: p.desc,
+        packs: p.packs,
+        stock: p.inStock ? 'in' : 'out',
+        vis: 'visible'
+      };
     }
     return null;
   }
 
-  async function logoutSession() {
+  /* ==================== ADMIN <-> CLIENT PRICING & SLOTS SYNC ==================== */
+  function getPricingConfig() {
+    var cfg = readJSON(KEYS.PRICING_CONFIG, null);
+    if (!cfg || !cfg.home || !cfg.hotel || !cfg.custom) {
+      cfg = deepClone(DEFAULT_PRICING_CONFIG);
+      writeJSON(KEYS.PRICING_CONFIG, cfg);
+    }
+    return cfg;
+  }
+
+  function savePricingConfig(cfg) {
+    writeJSON(KEYS.PRICING_CONFIG, cfg);
+    return cfg;
+  }
+
+  function publishDailyRates(portal, rates) {
+    var cfg = getPricingConfig();
+    if (cfg[portal]) {
+      cfg[portal].rates = deepClone(rates);
+      savePricingConfig(cfg);
+    }
+    var pub = getCatalogPublished();
+    var draft = getCatalogDraft();
+    [pub, draft].forEach(function (catObj) {
+      var items = (catObj[portal] && catObj[portal].items) || [];
+      rates.forEach(function (r) {
+        if (!r.clientId) return;
+        var item = items.find(function (it) { return it.clientId === r.clientId || it.name === r.item.split(' (')[0]; });
+        if (item && item.packs && item.packs.length) {
+          var targetPack = item.packs.find(function (pk) {
+            return r.packMatch && pk.label.toLowerCase().indexOf(r.packMatch.toLowerCase()) !== -1;
+          }) || item.packs[0];
+          if (targetPack) targetPack.price = Number(r.today) || targetPack.price;
+        }
+      });
+    });
+    writeJSON(KEYS.CATALOG_PUBLISHED, pub);
+    writeJSON(KEYS.CATALOG_DRAFT, draft);
+    fireBackground(nbApi('/api/v1/admin/pricing/publish', {
+      method: 'POST',
+      body: { portal: portal, rates: rates }
+    }));
+    return cfg;
+  }
+
+  /* ==================== ADDRESSES ==================== */
+  function getAddresses(portal) {
+    var all = readJSON(KEYS.ADDRESSES, null);
+    if (!all) {
+      all = deepClone(DEFAULT_ADDRESSES);
+      writeJSON(KEYS.ADDRESSES, all);
+    }
+    var p = portal || 'home';
+    return all[p] || [];
+  }
+
+  function addAddress(portal, entry) {
+    var all = readJSON(KEYS.ADDRESSES, null) || deepClone(DEFAULT_ADDRESSES);
+    var p = portal || 'home';
+    if (!all[p]) all[p] = [];
+    var item = {
+      id: 'addr-' + Date.now(),
+      label: entry.label || 'Saved',
+      name: entry.name || 'Customer',
+      address: entry.address
+    };
+    all[p].unshift(item);
+    writeJSON(KEYS.ADDRESSES, all);
+    fireBackground(nbApi('/api/v1/user/addresses', {
+      method: 'POST',
+      body: { portal: p, label: item.label, contact_name: item.name, address_line: item.address }
+    }));
+    return item;
+  }
+
+  /* ==================== ORDERS, RIDERS & TELEMETRY SYNC ==================== */
+  function getOrders(portal) {
+    var all = readJSON(KEYS.ORDERS, null);
+    if (!all) {
+      all = deepClone(DEFAULT_ORDERS);
+      writeJSON(KEYS.ORDERS, all);
+    }
+    return all[portal || 'home'] || [];
+  }
+
+  function getAllOrders() {
+    var homeOrders = getOrders('home').map(function (o) {
+      return Object.assign({ portal: 'home' }, o);
+    });
+    var hotelOrders = getOrders('hotel').map(function (o) {
+      return Object.assign({ portal: 'hotel' }, o);
+    });
+    return homeOrders.concat(hotelOrders);
+  }
+
+  function addOrder(portal, order) {
+    var all = readJSON(KEYS.ORDERS, null) || deepClone(DEFAULT_ORDERS);
+    var p = portal || 'home';
+    if (!all[p]) all[p] = [];
+    var user = getUser();
+    var zone = getZone();
+    var zLat = (zone && zone.lat) || 12.9718;
+    var zLng = (zone && zone.lng) || 77.6412;
+    var enriched = Object.assign({
+      portal: p,
+      customer: (user && user.name) || (p === 'hotel' ? 'Udupi Grand Kitchen' : 'Kavitha Subramanian'),
+      phone: (user && user.phone) ? ('+91 ' + user.phone) : '+91 98450 12345',
+      area: (zone && zone.shortArea) ? zone.shortArea.split(',')[0] : 'Indiranagar',
+      zone: zone ? ('Zone ' + zone.zoneId) : 'Zone 1',
+      customerCoords: { lat: zLat, lng: zLng },
+      paymentStatus: 'Paid · PhonePe',
+      rider: 'Unassigned',
+      deliveryOtp: String(Math.floor(1000 + Math.random() * 9000)),
+      otpStatus: 'Pending verification',
+      riderLocation: {
+        lat: Number((zLat + 0.0045).toFixed(5)),
+        lng: Number((zLng - 0.0032).toFixed(5)),
+        etaMin: 18,
+        distanceKm: 2.1,
+        progress: 0.25
+      },
+      dateISO: new Date().toISOString().slice(0, 10)
+    }, order);
+    all[p].unshift(enriched);
+    writeJSON(KEYS.ORDERS, all);
+    try { global.localStorage.setItem(KEYS.SELECTED_ORDER, enriched.id); } catch (e) {}
+    return enriched;
+  }
+
+  function updateOrder(orderId, patch) {
+    if (!orderId || !patch) return null;
+    var all = readJSON(KEYS.ORDERS, null) || deepClone(DEFAULT_ORDERS);
+    var updated = null;
+    ['home', 'hotel'].forEach(function (portal) {
+      (all[portal] || []).forEach(function (o) {
+        if (o.id === orderId || o.id.replace(/^#/, '') === String(orderId).replace(/^#/, '')) {
+          Object.assign(o, patch);
+          if (patch.badge && !patch.status) {
+            var b = patch.badge.toLowerCase();
+            if (portal === 'home') {
+              o.status = b.indexOf('deliver') !== -1 && b.indexOf('out') === -1 ? 'delivered' : (b.indexOf('cancel') !== -1 ? 'cancelled' : 'active');
+            } else {
+              o.status = patch.badge;
+            }
+          }
+          if (patch.status && !patch.badge) {
+            o.badge = patch.status === 'delivered' ? 'Delivered' : patch.status === 'cancelled' ? 'Cancelled' : (patch.status === 'active' ? (o.badge || 'Out for delivery') : patch.status);
+          }
+          updated = o;
+        }
+      });
+    });
+    if (updated) writeJSON(KEYS.ORDERS, all);
+    return updated;
+  }
+
+  function getSelectedOrder() {
+    try { return global.localStorage.getItem(KEYS.SELECTED_ORDER) || null; } catch (e) { return null; }
+  }
+
+  function setSelectedOrder(id) {
+    try { if (id) global.localStorage.setItem(KEYS.SELECTED_ORDER, id); } catch (e) {}
+  }
+
+  function getRiders() {
+    var list = readJSON(KEYS.RIDERS, null);
+    if (!list) {
+      list = deepClone(DEFAULT_RIDERS);
+      writeJSON(KEYS.RIDERS, list);
+    }
+    return list;
+  }
+
+  function assignRiderToOrder(orderId, riderName) {
+    fireBackground(nbApi('/api/v1/admin/orders/' + encodeURIComponent(orderId) + '/assign-rider', {
+      method: 'POST',
+      body: { riderName: riderName || 'Manjunath K.' }
+    }));
+    return updateOrder(orderId, {
+      rider: riderName || 'Manjunath K.',
+      badge: 'Out for delivery',
+      otpStatus: 'Pending verification'
+    });
+  }
+
+  function updateRiderLocation(orderId, telemetry) {
+    if (!orderId || !telemetry) return null;
+    var updated = updateOrder(orderId, { riderLocation: telemetry });
     try {
-      await nbApi('/api/auth/logout', { method: 'POST' });
+      global.dispatchEvent(new CustomEvent('nb:rider-location', {
+        detail: { orderId: orderId, telemetry: telemetry, order: updated }
+      }));
     } catch (e) {}
-    logoutAll();
+    return updated;
   }
 
-  async function fetchZonesAndSlots(mode) {
-    var qs = mode ? '?mode=' + encodeURIComponent(mode) : '';
-    return nbApi('/api/zones' + qs, { method: 'GET' });
-  }
-
-  async function checkPincode(pincode) {
-    return nbApi('/api/zones/check-pincode', {
-      method: 'POST',
-      body: { pincode: pincode }
+  function verifyDeliveryOtp(orderId, enteredOtp) {
+    var order = getAllOrders().find(function (o) {
+      return o.id === orderId || o.id.replace(/^#/, '') === String(orderId).replace(/^#/, '');
     });
+    if (!order) return { ok: false, error: 'Order not found' };
+    if (String(enteredOtp || '').trim() !== String(order.deliveryOtp || '')) {
+      return { ok: false, error: 'Invalid delivery OTP' };
+    }
+    var updated = updateOrder(order.id, {
+      otpStatus: 'Verified',
+      badge: 'Delivered',
+      status: 'delivered',
+      riderLocation: Object.assign({}, order.riderLocation || {}, { etaMin: 0, distanceKm: 0, progress: 1 })
+    });
+    return { ok: true, order: updated };
   }
 
-  async function fetchDynamicCatalog(opts) {
-    var o = opts || {};
-    var params = new URLSearchParams();
-    if (o.mode) params.set('mode', o.mode);
-    if (o.zoneId) params.set('zone_id', String(o.zoneId));
-    if (o.slotId) params.set('slot_id', String(o.slotId));
-    if (o.category) params.set('category', o.category);
-    if (o.q) params.set('q', o.q);
-    return nbApi('/api/catalog?' + params.toString(), { method: 'GET' });
+  /* ==================== CUSTOM QUOTES SYNC ==================== */
+  function getQuotes() {
+    var list = readJSON(KEYS.QUOTES, null);
+    if (!list) {
+      list = deepClone(DEFAULT_QUOTES);
+      writeJSON(KEYS.QUOTES, list);
+    }
+    return list;
   }
 
-  async function createOrderAndPay(opts) {
-    var orderRes = await nbApi('/api/orders', {
-      method: 'POST',
-      body: {
-        category_mode: opts.categoryMode || 'home',
-        zone_id: opts.zoneId || null,
-        slot_id: opts.slotId,
-        pincode: opts.pincode,
-        delivery_address: opts.address,
-        items: opts.items
+  function addQuote(quote) {
+    var list = getQuotes();
+    var user = getUser();
+    var enriched = Object.assign({
+      customer: (user && user.name) || 'Lakshmi Narayanan',
+      phone: (user && user.phone) ? ('+91 ' + user.phone) : '+91 98451 66210',
+      deliveryFee: 250,
+      notes: 'Custom event quote submitted from portal.'
+    }, quote);
+    list.unshift(enriched);
+    writeJSON(KEYS.QUOTES, list);
+    return enriched;
+  }
+
+  function updateQuote(quoteId, patch) {
+    var list = getQuotes();
+    var found = null;
+    list.forEach(function (q) {
+      if (q.id === quoteId) {
+        Object.assign(q, patch);
+        if (q.items) {
+          var sub = 0;
+          q.items.forEach(function (it) { sub += (Number(it.qty) || 0) * (Number(it.rate) || 0); });
+          q.total = sub + (Number(q.deliveryFee) || 0);
+        }
+        found = q;
       }
     });
-
-    if (orderRes && orderRes.order) {
-      writeJSON(KEYS.LAST_ORDER, orderRes.order);
-      if (orderRes.order.tracking_token) {
-        try {
-          global.localStorage.setItem(KEYS.LAST_TRACK_TOKEN, orderRes.order.tracking_token);
-        } catch (e) {}
-      }
-    }
-
-    var payRes = await nbApi('/api/payments/phonepe/initiate', {
-      method: 'POST',
-      body: { order_number: orderRes.order.order_number }
-    });
-
-    if (payRes.mock) {
-      await nbApi('/api/payments/mock-complete', {
-        method: 'POST',
-        body: { merchant_txn_id: payRes.merchant_txn_id, code: 'PAYMENT_SUCCESS' }
-      });
-      return { order: orderRes.order, payment: payRes, completedMock: true };
-    }
-
-    if (payRes.redirect_url) {
-      global.location.href = payRes.redirect_url;
-    }
-    return { order: orderRes.order, payment: payRes, completedMock: false };
+    if (found) writeJSON(KEYS.QUOTES, list);
+    return found;
   }
 
-  async function submitCustomQuotation(opts) {
-    return nbApi('/api/quotations', {
-      method: 'POST',
-      body: {
-        zone_id: opts.zoneId || null,
-        delivery_date: opts.deliveryDate,
-        delivery_address: opts.deliveryAddress,
-        notes: opts.notes || '',
-        items: opts.items
-      }
+  function markQuotePaid(quoteId) {
+    return updateQuote(quoteId, {
+      status: 'Paid',
+      notes: 'Paid via PhonePe · TXN-PP-' + Math.floor(89000 + Math.random() * 999)
     });
   }
 
-  async function approveAndPayQuotation(quoteNumber) {
-    await nbApi('/api/quotations/' + encodeURIComponent(quoteNumber) + '/approve', {
-      method: 'POST'
-    });
-    var payRes = await nbApi('/api/payments/phonepe/initiate', {
-      method: 'POST',
-      body: { quote_number: quoteNumber }
-    });
-    if (payRes.mock) {
-      await nbApi('/api/payments/mock-complete', {
-        method: 'POST',
-        body: { merchant_txn_id: payRes.merchant_txn_id, code: 'PAYMENT_SUCCESS' }
-      });
-      return { payment: payRes, completedMock: true };
-    }
-    if (payRes.redirect_url) {
-      global.location.href = payRes.redirect_url;
-    }
-    return { payment: payRes, completedMock: false };
+  function getSelectedQuoteId() {
+    try { return global.localStorage.getItem(KEYS.SELECTED_QUOTE) || 'NB-Q-2041'; } catch (e) { return 'NB-Q-2041'; }
   }
 
-  // ============================================================================
-  // CART & CHROME HELPERS
-  // ============================================================================
+  function setSelectedQuoteId(id) {
+    try { if (id) global.localStorage.setItem(KEYS.SELECTED_QUOTE, id); } catch (e) {}
+  }
 
+  /* ==================== CART STORE ==================== */
   function getCartStore() {
     var store = readJSON(KEYS.CART, null);
     if (!store || !store.items) {
-      store = JSON.parse(JSON.stringify(DEFAULT_CART));
+      store = deepClone(DEFAULT_CART);
       writeJSON(KEYS.CART, store);
     }
     return store;
   }
 
-  function saveCartStore(store) {
-    writeJSON(KEYS.CART, store);
-  }
+  function saveCartStore(store) { writeJSON(KEYS.CART, store); }
 
   function getPortalItems(portal) {
     var store = getCartStore();
@@ -476,6 +1308,10 @@
     }
     saveCartStore(store);
     dispatchCartChanged(portal, store.items[productId]);
+    fireBackground(nbApi('/api/v1/cart', {
+      method: 'PUT',
+      body: { portal: portal, items: store.items }
+    }));
     return store.items[productId];
   }
 
@@ -504,7 +1340,23 @@
     }
     saveCartStore(store);
     dispatchCartChanged(portal, store.items[productId] || null);
+    fireBackground(nbApi('/api/v1/cart', {
+      method: 'PUT',
+      body: { portal: portal, items: store.items }
+    }));
     return qty;
+  }
+
+  function clearPortalCart(portal) {
+    var store = getCartStore();
+    var p = portal || 'home';
+    Object.keys(store.items).forEach(function (k) {
+      if (store.items[k] && store.items[k].portal === p) {
+        delete store.items[k];
+      }
+    });
+    saveCartStore(store);
+    dispatchCartChanged(p, null);
   }
 
   function dispatchCartChanged(portal, item) {
@@ -543,10 +1395,79 @@
   function detectPortalFromPage() {
     var title = (document.title || '').toLowerCase();
     var href = (global.location.href || '').toLowerCase();
+    if (href.indexOf('nityabloom_admin') !== -1) return 'admin';
     if (title.indexOf('hotel') !== -1 || href.indexOf('hotel_canteen') !== -1) return 'hotel';
     if (title.indexOf('custom') !== -1 || href.indexOf('nityabloom_custom') !== -1) return 'custom';
     if (title.indexOf('home') !== -1 || href.indexOf('nityabloom_home') !== -1) return 'home';
     return null;
+  }
+
+  function openAddressesModal(portal) {
+    var p = portal || detectPortalFromPage() || 'home';
+    var existing = document.getElementById('nb-addr-modal-backdrop');
+    if (existing) existing.remove();
+
+    var backdrop = document.createElement('div');
+    backdrop.id = 'nb-addr-modal-backdrop';
+    backdrop.setAttribute('data-nb-local', 'true');
+    backdrop.style.cssText = 'position:fixed;inset:0;background:rgba(43,38,34,0.28);z-index:80;display:flex;align-items:center;justify-content:center;padding:16px;';
+
+    var titleMap = {
+      home: 'Saved home addresses',
+      hotel: 'Kitchen & receiving bays',
+      custom: 'Saved event & temple venues'
+    };
+
+    var card = document.createElement('section');
+    card.setAttribute('role', 'dialog');
+    card.setAttribute('aria-modal', 'true');
+    card.style.cssText = 'width:100%;max-width:480px;max-height:90dvh;overflow-y:auto;background:#E8E4DD;color:#2B2622;border-radius:28px;padding:24px;box-shadow:16px 16px 36px rgba(120,110,95,0.35),-8px -8px 24px #FFFFFF;display:flex;flex-direction:column;gap:16px;font-family:"Nunito",sans-serif;';
+
+    function renderModalBody() {
+      var list = getAddresses(p);
+      var zone = getZone();
+      card.innerHTML =
+        '<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">' +
+          '<h2 style="font-family:\'Fraunces\',sans-serif;font-weight:600;font-size:24px;line-height:30px;margin:0;color:#2B2622;">' + (titleMap[p] || 'Saved addresses') + '</h2>' +
+          '<button type="button" id="nb-addr-close" data-nb-local="true" aria-label="Close addresses" style="min-width:44px;min-height:44px;border:0;border-radius:22px;background:#E8E4DD;color:#2B2622;box-shadow:4px 4px 9px #CBC5BA,-4px -4px 9px #FFFFFF;cursor:pointer;font-weight:800;">✕</button>' +
+        '</div>' +
+        (zone && zone.address ? '<div style="background:#EFEBE4;border-radius:20px;padding:12px 14px;box-shadow:inset 4px 4px 9px #CBC5BA,inset -4px -4px 9px #FFFFFF;font-size:13px;"><strong style="color:#2B2622;">Active Zone ' + zone.zoneId + ':</strong> <span style="color:#5C554D;">' + zone.address + '</span></div>' : '') +
+        '<div id="nb-addr-list" style="display:flex;flex-direction:column;gap:10px;">' +
+          list.map(function (a) {
+            return '<div style="background:#EFEBE4;border-radius:20px;padding:12px 14px;box-shadow:inset 4px 4px 9px #CBC5BA,inset -4px -4px 9px #FFFFFF;display:flex;flex-direction:column;gap:4px;">' +
+              '<span style="align-self:flex-start;padding:2px 10px;border-radius:22px;background:' + (p === 'hotel' ? '#DCE8CC' : p === 'custom' ? '#EADFC8' : '#EFC7A4') + ';font-size:12px;font-weight:700;color:#2B2622;">' + a.label + '</span>' +
+              '<span style="font-weight:700;font-size:14px;color:#2B2622;">' + a.name + '</span>' +
+              '<span style="font-size:13px;color:#5C554D;">' + a.address + '</span>' +
+            '</div>';
+          }).join('') +
+        '</div>' +
+        '<form id="nb-addr-add-form" data-nb-local="true" style="display:flex;flex-direction:column;gap:10px;padding-top:6px;">' +
+          '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">' +
+            '<input id="nb-addr-label" type="text" placeholder="Label (e.g. Gate 2)" required style="min-height:44px;padding:8px 12px;border:0;border-radius:20px;background:#E8E4DD;color:#2B2622;box-shadow:inset 4px 4px 9px #CBC5BA,inset -4px -4px 9px #FFFFFF;font-size:14px;">' +
+            '<input id="nb-addr-name" type="text" placeholder="Contact / Bay" required style="min-height:44px;padding:8px 12px;border:0;border-radius:20px;background:#E8E4DD;color:#2B2622;box-shadow:inset 4px 4px 9px #CBC5BA,inset -4px -4px 9px #FFFFFF;font-size:14px;">' +
+          '</div>' +
+          '<input id="nb-addr-text" type="text" placeholder="Full Bengaluru address &amp; pincode" required style="min-height:44px;padding:8px 12px;border:0;border-radius:20px;background:#E8E4DD;color:#2B2622;box-shadow:inset 4px 4px 9px #CBC5BA,inset -4px -4px 9px #FFFFFF;font-size:14px;">' +
+          '<button type="submit" data-nb-local="true" style="min-height:44px;border:0;border-radius:22px;background:#C74A17;color:#FFFFFF;font-weight:800;font-size:14px;box-shadow:6px 6px 14px #CBC5BA,-6px -6px 14px #FFFFFF;cursor:pointer;">Save address</button>' +
+        '</form>';
+
+      card.querySelector('#nb-addr-close').addEventListener('click', function () { backdrop.remove(); });
+      card.querySelector('#nb-addr-add-form').addEventListener('submit', function (ev) {
+        ev.preventDefault();
+        var l = (card.querySelector('#nb-addr-label').value || '').trim();
+        var n = (card.querySelector('#nb-addr-name').value || '').trim();
+        var t = (card.querySelector('#nb-addr-text').value || '').trim();
+        if (!t) return;
+        addAddress(p, { label: l || 'Saved', name: n || 'NityaBloom Contact', address: t });
+        renderModalBody();
+      });
+    }
+
+    renderModalBody();
+    backdrop.appendChild(card);
+    backdrop.addEventListener('click', function (ev) {
+      if (ev.target === backdrop) backdrop.remove();
+    });
+    document.body.appendChild(backdrop);
   }
 
   function hydrateProfileChrome() {
@@ -567,17 +1488,31 @@
       });
     }
 
-    // Bind logout links so they clear the portal lock and revoke server session cleanly
     document.querySelectorAll('a').forEach(function (a) {
       var txt = (a.textContent || '').trim().toLowerCase();
+      var href = a.getAttribute('href') || '';
       if (txt === 'log out' || txt === 'logout') {
         a.addEventListener('click', function () {
-          logoutSession();
+          clearPortalLock();
         });
+      }
+      if (href === '#addresses' || txt === 'saved addresses') {
+        var portal = detectPortalFromPage();
+        if (portal === 'hotel' || portal === 'custom' || href === '#addresses') {
+          a.setAttribute('data-nb-local', 'true');
+          a.addEventListener('click', function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            if (portal === 'home') {
+              navigate('nityabloom_home_account', '../nityabloom_home_account/code.html');
+            } else {
+              openAddressesModal(portal);
+            }
+          });
+        }
       }
     });
 
-    // Sync header cart count from persisted localStorage on page load
     var portal = detectPortalFromPage();
     if (portal === 'home' || portal === 'hotel') {
       var summary = getPortalSummary(portal);
@@ -588,10 +1523,6 @@
       }
     }
 
-    // Hydrate 60-day session silently in background
-    hydrateSession();
-
-    // Add tactile press pulse for .section-tactile and .card-wake
     var reduceMotion = global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (!reduceMotion) {
       document.addEventListener('pointerdown', function (e) {
@@ -609,12 +1540,22 @@
     }
   }
 
-  document.addEventListener('DOMContentLoaded', hydrateProfileChrome);
+  document.addEventListener('DOMContentLoaded', function () {
+    hydrateProfileChrome();
+    hydrateFromBackend();
+  });
 
   global.addToCart = addToCart;
-  global.nbApi = nbApi;
   global.NityaBloomState = {
+    nbApi: nbApi,
+    sendOtp: sendOtp,
+    verifyOtp: verifyOtp,
+    initiatePhonePeCheckout: initiatePhonePeCheckout,
+    connectOrderTracking: connectOrderTracking,
+    hydrateFromBackend: hydrateFromBackend,
+    KEYS: KEYS,
     ZONES: ZONES,
+    PRODUCTS: PRODUCTS,
     getUser: getUser,
     setUser: setUser,
     getZone: getZone,
@@ -623,27 +1564,51 @@
     setActivePortal: setActivePortal,
     clearPortalLock: clearPortalLock,
     logoutAll: logoutAll,
+    navigate: navigate,
+    getSelectedProduct: getSelectedProduct,
+    setSelectedProduct: setSelectedProduct,
+    getSearchQuery: getSearchQuery,
+    setSearchQuery: setSearchQuery,
+    getHotelWindow: getHotelWindow,
+    setHotelWindow: setHotelWindow,
+    getCatalogPublished: getCatalogPublished,
+    getCatalogDraft: getCatalogDraft,
+    getCatalogMeta: getCatalogMeta,
+    saveCatalogDraft: saveCatalogDraft,
+    publishCatalog: publishCatalog,
+    discardCatalogDraft: discardCatalogDraft,
+    getPublishedCatalogItems: getPublishedCatalogItems,
+    getCatalogItemByClientId: getCatalogItemByClientId,
+    getPricingConfig: getPricingConfig,
+    savePricingConfig: savePricingConfig,
+    publishDailyRates: publishDailyRates,
+    getAddresses: getAddresses,
+    addAddress: addAddress,
+    openAddressesModal: openAddressesModal,
+    getOrders: getOrders,
+    getAllOrders: getAllOrders,
+    addOrder: addOrder,
+    updateOrder: updateOrder,
+    getSelectedOrder: getSelectedOrder,
+    setSelectedOrder: setSelectedOrder,
+    getRiders: getRiders,
+    assignRiderToOrder: assignRiderToOrder,
+    updateRiderLocation: updateRiderLocation,
+    verifyDeliveryOtp: verifyDeliveryOtp,
+    getQuotes: getQuotes,
+    addQuote: addQuote,
+    updateQuote: updateQuote,
+    markQuotePaid: markQuotePaid,
+    getSelectedQuoteId: getSelectedQuoteId,
+    setSelectedQuoteId: setSelectedQuoteId,
     getItem: getItem,
     getPortalItems: getPortalItems,
     getPortalSummary: getPortalSummary,
     addToCart: addToCart,
     updateCartQty: updateCartQty,
+    clearPortalCart: clearPortalCart,
     animateHeaderCart: animateHeaderCart,
     formatINR: formatINR,
-    detectPortalFromPage: detectPortalFromPage,
-    navigateToScreen: navigateToScreen,
-    // API Client & Auth/Checkout Helpers
-    nbApi: nbApi,
-    sendWhatsAppOtp: sendWhatsAppOtp,
-    verifyWhatsAppOtp: verifyWhatsAppOtp,
-    hydrateSession: hydrateSession,
-    logoutSession: logoutSession,
-    fetchZonesAndSlots: fetchZonesAndSlots,
-    checkPincode: checkPincode,
-    fetchDynamicCatalog: fetchDynamicCatalog,
-    createOrderAndPay: createOrderAndPay,
-    submitCustomQuotation: submitCustomQuotation,
-    approveAndPayQuotation: approveAndPayQuotation
+    detectPortalFromPage: detectPortalFromPage
   };
-  global.NBState = global.NityaBloomState;
 })(window);

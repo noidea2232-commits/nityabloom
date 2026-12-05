@@ -120,10 +120,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <img src="../../images/logo.svg" alt="NityaBloom" class="h-9 md:h-12 w-auto object-contain">
       </a>
       <nav aria-label="Primary" class="flex items-center gap-sm md:gap-md">
-        <a href="../login/Login.html" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="min-h-touch-min px-md md:px-lg py-sm bg-surface text-on-surface rounded-button shadow-raised-sm btn-tactile focus-ring inline-flex items-center justify-center shrink-0">
+        <a href="../nityabloom_login/code.html" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="min-h-touch-min px-md md:px-lg py-sm bg-surface text-on-surface rounded-button shadow-raised-sm btn-tactile focus-ring inline-flex items-center justify-center shrink-0">
           <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Login</span>
         </a>
-        <a href="../login/Login.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="min-h-touch-min px-md md:px-lg py-sm bg-primary text-on-primary rounded-button btn-primary-shadow btn-tactile btn-primary-tactile focus-ring inline-flex items-center justify-center shrink-0">
+        <a href="../nityabloom_login/code.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="min-h-touch-min px-md md:px-lg py-sm bg-primary text-on-primary rounded-button btn-primary-shadow btn-tactile btn-primary-tactile focus-ring inline-flex items-center justify-center shrink-0">
           <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Get started</span>
         </a>
       </nav>
@@ -136,11 +136,11 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <h1 data-design-text-token="display-lg" class="font-display text-display-lg-mobile md:text-display-lg text-on-surface text-balance">Fresh flowers and produce, delivered</h1>
           <p data-design-text-token="body-lg" class="font-body text-body-lg text-on-surface-variant max-w-prose text-pretty">Morning-harvested garlands, seasonal vegetables, fruits, and pooja essentials dispatched daily from KR Market and Koyambedu.</p>
           <div class="flex flex-wrap items-center gap-md pt-sm">
-            <a href="../login/Login.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="min-h-touch-min px-lg py-sm bg-primary text-on-primary rounded-button btn-primary-shadow btn-tactile btn-primary-tactile focus-ring inline-flex items-center justify-center gap-sm shrink-0">
+            <a href="../nityabloom_login/code.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="min-h-touch-min px-lg py-sm bg-primary text-on-primary rounded-button btn-primary-shadow btn-tactile btn-primary-tactile focus-ring inline-flex items-center justify-center gap-sm shrink-0">
               <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Get started</span>
               <i data-lucide="arrow-right" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
             </a>
-            <a href="../login/Login.html" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="min-h-touch-min px-lg py-sm bg-surface text-on-surface rounded-button shadow-raised-sm btn-tactile focus-ring inline-flex items-center justify-center shrink-0">
+            <a href="../nityabloom_login/code.html" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="min-h-touch-min px-lg py-sm bg-surface text-on-surface rounded-button shadow-raised-sm btn-tactile focus-ring inline-flex items-center justify-center shrink-0">
               <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Login</span>
             </a>
           </div>
@@ -202,4 +202,31 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
 
 
+<script src="../../shared/nityabloom-state.js"></script>
+<script>
+(function(){
+  if (document.body && !document.body.id) document.body.id = 'top';
+  document.querySelectorAll('article[data-portal-vibe]').forEach(function(card){
+    card.style.cursor = 'pointer';
+    card.setAttribute('tabindex', '0');
+    card.setAttribute('role', 'link');
+    function goPortal() {
+      var portal = card.getAttribute('data-portal-vibe');
+      var portalMap = { marigold: 'home', leaf: 'hotel', sand: 'custom' };
+      try {
+        if (portalMap[portal]) sessionStorage.setItem('nityabloom_intended_portal', portalMap[portal]);
+      } catch(e) {}
+      if (window.NityaBloomState) NityaBloomState.navigate('nityabloom_login', '../nityabloom_login/code.html');
+      else window.location.href = '../nityabloom_login/code.html';
+    }
+    card.addEventListener('click', function(e) {
+      if (e.target && e.target.closest('a, button')) return;
+      goPortal();
+    });
+    card.addEventListener('keydown', function(e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); goPortal(); }
+    });
+  });
+})();
+</script>
 </body></html>
