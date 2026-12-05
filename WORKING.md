@@ -131,6 +131,22 @@ Required environment secrets/vars for production (see `.dev.vars.example`):
 - [x] Deployed to Cloudflare production: `https://nityabloom-production.nityabloom-worker.workers.dev` (Cron `0 * * * *`)
 - [x] Added Rider Approval workflow (`approval_status` in `schema.sql` + `migrations/001_rider_approval.sql`, `/api/admin/riders`, `/api/admin/riders/:riderId/approval`, `rider.ts` approval guards, and Admin Dispatch UI Approve/Suspend controls) while preserving exact original Stitch visual fidelity (`index.html` restored to original 28-screen bar).
 - [x] Set `SESSION_SECRET` and `ADMIN_PHONES` (`+919900111222`) on `--env production`
-- [ ] Remaining third-party secrets to set once ready: `WHATSAPP_API_URL`, `WHATSAPP_API_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_OTP_TEMPLATE`, `PHONEPE_MERCHANT_ID`, `PHONEPE_SALT_KEY`, `PHONEPE_SALT_INDEX`, `PHONEPE_BASE_URL`, `PHONEPE_CALLBACK_URL`, `PHONEPE_REDIRECT_URL`
-- [ ] Write automated E2E tests (Wrangler local D1 + Miniflare/Vitest) covering OTP deduplication, dynamic pricing, PhonePe webhook idempotency, rider GPS lock, and 4-digit handover OTP
-- [ ] Run `wrangler d1 migrations` / `execute` and deploy Worker + static assets to Cloudflare
+- [ ] Remaining third-party secrets to set once ready: `WHATSAPP_API_URL`, `WHATSAPP_API_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_OTP_TEMPLATE`, `PHONEPE_MERCHANT_ID`, `PHONEPE_SALT_KEY`, `PHONEPE_SALT_INDEX`, `PHONEPE_BASE_URL`, `PHONEPE_CALLBACK_URL`, `PHONEPE_REDIRECT_URL`, `TURNSTILE_SECRET_KEY`
+
+---
+
+## 6. OWASP Security Hardening Summary
+
+### Fixes Applied
+1. **A01 — Tracking Anti-IDOR (`src/routes/orders.ts`):** Secured `GET /api/v1/orders/:orderId/track` (HTTP + WebSocket upgrade to `OrderTrackingRoom`) with `resolveSessionUser(c)` (`401` unauthenticated) and strict owner/assigned-rider/admin authorization (`403` otherwise). Confirmed `delivery_otp` is omitted from `GET /api/v1/rider/orders` and masked in `GET /api/v1/admin/orders`.
+2. **A01/A04 — Admin Order Status Allow-List (`src/routes/admin.ts`):** Restricted `POST /api/v1/admin/orders/:orderId/status` to `ALLOWED_ORDER_STATUSES` and blocked reverting a `Delivered` order.
+3. **A02 — Production Secret Guard (`src/lib/crypto.ts`, `src/lib/session.ts`, `src/routes/auth.ts`):** Added `getSessionSecret(env)` failing closed if `SESSION_SECRET` is `< 32` chars in `production`.
+4. **A04 — Webhook Amount Verification (`src/routes/orders.ts`):** Verified `decoded.data.amount === order.total_paise` in `POST /api/v1/webhooks/phonepe` alongside `X-VERIFY` and idempotent `Paid` checks.
+5. **A05 — Security Headers & Safe CORS (`src/index.ts`):** Added `X-Content-Type-Options: nosniff`, `X-Frame-Options: SAMEORIGIN`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy: geolocation=(self)`, HTTPS `HSTS`, and origin-allowlisted CORS (`Vary: Origin`, `Access-Control-Allow-Credentials: true`, no `*`).
+6. **A07 — Strict `dev_otp` & Rate-Limit Enforcement (`src/routes/auth.ts`):** Fixed `isDev` to check `c.env.ENVIRONMENT === 'development'` strictly so `dev_otp` is never returned in production and KV OTP cooldown/rate-limits are always enforced in production.
+7. **A09/A10 — Sanitized Errors & Outbound Timeouts (`src/index.ts`, `src/lib/whatsapp.ts`, `src/lib/phonepe.ts`, `src/routes/auth.ts`):** Added `AbortSignal.timeout(8000)` (WhatsApp/PhonePe) and `AbortSignal.timeout(5000)` (Turnstile) and sanitized `onError` (`{ error, code }`).
+
+### Remaining Operational Items for Client
+- Set `WHATSAPP_*`, `PHONEPE_*`, and `TURNSTILE_SECRET_KEY` via `npx wrangler secret put <KEY> --env production`.
+- Optionally enable Cloudflare Access on `/stitch_ntiyabloom_2.0/nityabloom_admin_*` for an extra Zero Trust layer in front of Admin screens.
+- Optionally enable R2 in Cloudflare Dashboard when ready for image/proof uploads.

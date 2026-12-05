@@ -108,8 +108,8 @@ riderRoutes.post('/orders/:orderId/location', async (c) => {
 
   const lat = Number(body.lat);
   const lng = Number(body.lng);
-  if (!Number.isFinite(lat) || !Number.isFinite(lng)) {
-    return c.json({ error: 'lat and lng are required' }, 400);
+  if (!Number.isFinite(lat) || !Number.isFinite(lng) || lat < -90 || lat > 90 || lng < -180 || lng > 180) {
+    return c.json({ error: 'Valid lat [-90..90] and lng [-180..180] are required' }, 400);
   }
 
   const order = await c.env.DB.prepare(

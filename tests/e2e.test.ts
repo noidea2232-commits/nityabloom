@@ -220,7 +220,9 @@ test('3. Rider duty, accept, GPS Durable Object, OTP isolation & handover', asyn
   });
   assert.equal(gpsRes.status, 200);
 
-  const trackRes = await fetch(`${BASE_URL}/api/v1/orders/${createdOrderId}/track`);
+  const trackRes = await fetch(`${BASE_URL}/api/v1/orders/${createdOrderId}/track`, {
+    headers: { Cookie: customerCookie }
+  });
   assert.equal(trackRes.status, 200);
   const trackData = (await trackRes.json()) as { lat: number; lng: number; status_badge: string };
   assert.equal(trackData.lat, 12.9752);
@@ -247,7 +249,9 @@ test('3. Rider duty, accept, GPS Durable Object, OTP isolation & handover', asyn
   });
   assert.equal(okHandover.status, 200);
 
-  const trackAfter = await (await fetch(`${BASE_URL}/api/v1/orders/${createdOrderId}/track`)).json() as {
+  const trackAfter = await (await fetch(`${BASE_URL}/api/v1/orders/${createdOrderId}/track`, {
+    headers: { Cookie: customerCookie }
+  })).json() as {
     status_badge: string;
     lat: null;
   };
@@ -271,4 +275,65 @@ test('4. Admin catalog publish & pricing update persists in D1 & invalidates KV'
   const catData = (await catRes.json()) as { items: Array<{ id: string; packs: Array<{ price: number }> }> };
   const jasmine = catData.items.find((i) => i.id === 'home:jasmine')!;
   assert.equal(jasmine.packs[0].price, 135);
+});
+
+test('5. OWASP Security Regression: Auth/IDOR, OTP secrecy, webhook replay, validation & headers', async () => {
+  // Security headers present on API responses
+  const healthRes = await fetch(`${BASE_URL}/api/v1/health`);
+  assert.equal(healthRes.status, 200);
+  assert.equal(healthRes.headers.get('x-content-type-options'), 'nosniff');
+  assert.equal(healthRes.headers.get('x-frame-options'), 'SAMEORIGIN');
+  assert.equal(healthRes.headers.get('referrer-policy'), 'strict-origin-when-cross-origin');
+  assert.equal(healthRes.headers.get('permissions-policy'), 'geolocation=(self)');
+
+  // Unauthenticated access -> 401
+  assert.equal((await fetch(`${BASE_URL}/api/v1/orders`)).status, 401);
+  assert.equal((await fetch(`${BASE_URL}/api/v1/orders/${createdOrderId}/track`)).status, 401);
+  assert.equal((await fetch(`${BASE_URL}/api/v1/admin/orders`)).status, 401);
+
+  // Cross-user IDOR -> 403
+  const other = await loginAs('9845022288', 'Other Customer');
+  assert.equal((await fetch(`${BASE_URL}/api/v1/orders/${createdOrderId}`, { headers: { Cookie: other.cookie } })).status, 403);
+  assert.equal((await fetch(`${BASE_URL}/api/v1/orders/${createdOrderId}/track`, { headers: { Cookie: other.cookie } })).status, 403);
+  assert.equal((await fetch(`${BASE_URL}/api/v1/admin/orders`, { headers: { Cookie: other.cookie } })).status, 403);
+
+  // Admin order list masks delivery_otp
+  const adminOrdersRes = await fetch(`${BASE_URL}/api/v1/admin/orders`, { headers: { Cookie: adminCookie } });
+  assert.equal(adminOrdersRes.status, 200);
+  const adminOrdersData = (await adminOrdersRes.json()) as { orders: Array<Record<string, unknown>> };
+  const target = adminOrdersData.orders.find((o) => o.id === createdOrderId);
+  assert.ok(target);
+  assert.equal(target.delivery_otp, undefined, 'Admin list must mask delivery_otp');
+
+  // Invalid phone & invalid status -> 400
+  const badPhoneRes = await fetch(`${BASE_URL}/api/v1/auth/otp/send`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ phone: '123' })
+  });
+  assert.equal(badPhoneRes.status, 400);
+
+  const badStatusRes = await fetch(`${BASE_URL}/api/v1/admin/orders/${createdOrderId}/status`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Cookie: adminCookie },
+    body: JSON.stringify({ status_badge: 'HackedStatus' })
+  });
+  assert.equal(badStatusRes.status, 400);
+
+  // Duplicate PhonePe webhook replay -> 200 duplicate: true
+  const replayPayload = {
+    success: true,
+    code: 'PAYMENT_SUCCESS',
+    data: { merchantTransactionId: createdOrderId, transactionId: 'PP-V1-88001', amount: 2 * 12000 + 2900 }
+  };
+  const b64 = Buffer.from(JSON.stringify(replayPayload), 'utf8').toString('base64');
+  const validXVerify = `${await sha256Hex(`${b64}${SALT_KEY}`)}###${SALT_INDEX}`;
+  const replayRes = await fetch(`${BASE_URL}/api/v1/webhooks/phonepe`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'X-VERIFY': validXVerify },
+    body: JSON.stringify({ response: b64 })
+  });
+  assert.equal(replayRes.status, 200);
+  const replayData = (await replayRes.json()) as { duplicate: boolean };
+  assert.equal(replayData.duplicate, true);
 });

@@ -55,16 +55,32 @@ adminRoutes.post('/orders/:orderId/assign-rider', async (c) => {
   return c.json({ ok: true, orderId, rider_id: rider.id, rider_name: rider.name, status_badge: 'Out for delivery' });
 });
 
+const ALLOWED_ORDER_STATUSES = new Set([
+  'Awaiting payment',
+  'Order confirmed',
+  'Scheduled',
+  'Awaiting confirmation',
+  'Out for delivery',
+  'Delivered',
+  'Cancelled',
+  'Payment failed'
+]);
+
 adminRoutes.post('/orders/:orderId/status', async (c) => {
   const orderId = c.req.param('orderId');
   const body = await c.req.json<{ status_badge?: string }>().catch(() => ({} as { status_badge?: string }));
   const nextStatus = body.status_badge;
-  if (!nextStatus) return c.json({ error: 'status_badge is required' }, 400);
+  if (!nextStatus || !ALLOWED_ORDER_STATUSES.has(nextStatus)) {
+    return c.json({ error: 'Invalid status_badge' }, 400);
+  }
 
-  const order = await c.env.DB.prepare(`SELECT id, payment_status FROM orders WHERE id = ?`)
+  const order = await c.env.DB.prepare(`SELECT id, payment_status, status_badge FROM orders WHERE id = ?`)
     .bind(orderId)
-    .first<{ id: string; payment_status: string }>();
+    .first<{ id: string; payment_status: string; status_badge: string }>();
   if (!order) return c.json({ error: 'Order not found' }, 404);
+  if (order.status_badge === 'Delivered' && nextStatus !== 'Delivered') {
+    return c.json({ error: 'Cannot revert a Delivered order' }, 400);
+  }
 
   const nextPayment = nextStatus === 'Cancelled' && order.payment_status === 'Paid' ? 'Refunded' : order.payment_status;
   await c.env.DB.prepare(`UPDATE orders SET status_badge = ?, payment_status = ? WHERE id = ?`)

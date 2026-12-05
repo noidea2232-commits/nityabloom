@@ -1,7 +1,7 @@
 import type { Context, MiddlewareHandler } from 'hono';
 import { deleteCookie, getCookie, setCookie } from 'hono/cookie';
 import type { AppVariables, AuthUser, Env } from '../types';
-import { generateRandomToken, sha256Hex } from './crypto';
+import { generateRandomToken, getSessionSecret, sha256Hex } from './crypto';
 
 export const SESSION_COOKIE_NAME = 'nb_session';
 export const SESSION_TTL_SECONDS = 60 * 24 * 60 * 60; // 60 days
@@ -16,7 +16,7 @@ export async function createSession(
   userId: string
 ): Promise<{ token: string; expiresAt: string }> {
   const rawToken = generateRandomToken(32);
-  const tokenHash = await sha256Hex(`${rawToken}:${c.env.SESSION_SECRET || 'nb-default'}`);
+  const tokenHash = await sha256Hex(`${rawToken}:${getSessionSecret(c.env)}`);
   const expiresAt = new Date(Date.now() + SESSION_TTL_SECONDS * 1000).toISOString();
 
   const kvPayload: KvSessionPayload = { userId, expiresAt };
@@ -50,7 +50,7 @@ export async function revokeSession(
 ): Promise<void> {
   const rawToken = extractToken(c);
   if (rawToken) {
-    const tokenHash = await sha256Hex(`${rawToken}:${c.env.SESSION_SECRET || 'nb-default'}`);
+    const tokenHash = await sha256Hex(`${rawToken}:${getSessionSecret(c.env)}`);
     await c.env.SESSIONS.delete(`sess:${tokenHash}`);
   }
   deleteCookie(c, SESSION_COOKIE_NAME, { path: '/' });
@@ -62,7 +62,7 @@ export async function resolveSessionUser(
   const rawToken = extractToken(c);
   if (!rawToken) return null;
 
-  const tokenHash = await sha256Hex(`${rawToken}:${c.env.SESSION_SECRET || 'nb-default'}`);
+  const tokenHash = await sha256Hex(`${rawToken}:${getSessionSecret(c.env)}`);
   const kvRaw = await c.env.SESSIONS.get(`sess:${tokenHash}`);
   if (!kvRaw) return null;
 

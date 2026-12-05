@@ -7,7 +7,7 @@ import {
   isPhonePeMockMode,
   verifyPhonePeXVerify
 } from '../lib/phonepe';
-import { requireAuth } from '../lib/session';
+import { requireAuth, resolveSessionUser } from '../lib/session';
 import { sendOrderConfirmedWhatsApp } from '../lib/whatsapp';
 import type { AppVariables, Env } from '../types';
 
@@ -176,7 +176,7 @@ checkoutRoutes.post('/phonepe-init', requireAuth, async (c) => {
 
   for (const line of reqItems) {
     const qty = Number(line.qty);
-    if (!Number.isInteger(qty) || qty <= 0) {
+    if (!Number.isInteger(qty) || qty <= 0 || qty > 1000) {
       return c.json({ error: 'Invalid item quantity' }, 400);
     }
     const prodId = String(line.product_id || line.id || '');
@@ -324,6 +324,13 @@ webhookRoutes.post('/phonepe', async (c) => {
   if (!orderId) return c.json({ error: 'Missing merchantTransactionId' }, 400);
 
   if (decoded.code === 'PAYMENT_SUCCESS') {
+    const existingOrder = await c.env.DB.prepare(`SELECT total_paise FROM orders WHERE id = ?`)
+      .bind(orderId)
+      .first<{ total_paise: number }>();
+    if (!existingOrder) return c.json({ error: 'Order not found' }, 404);
+    if (typeof decoded.data?.amount === 'number' && decoded.data.amount !== existingOrder.total_paise) {
+      return c.json({ error: 'Payment amount mismatch' }, 400);
+    }
     const origin = new URL(c.req.url).origin;
     const res = await finalizeOrderPayment(c.env, origin, orderId, decoded.data?.transactionId || `TXN-PP-${Date.now()}`);
     if (!res.ok) return c.json({ error: 'Order not found' }, 404);
@@ -341,30 +348,28 @@ webhookRoutes.post('/phonepe', async (c) => {
 // ============================================================================
 
 orderRoutes.get('/:orderId/track', async (c) => {
-  const orderId = c.req.param('orderId');
-
-  // WebSocket Upgrade -> forward to OrderTrackingRoom Durable Object
-  if (c.req.header('Upgrade')?.toLowerCase() === 'websocket') {
-    const id = c.env.ORDER_TRACKING.idFromName(orderId);
-    const stub = c.env.ORDER_TRACKING.get(id);
-    return stub.fetch(c.req.raw);
+  const user = await resolveSessionUser(c);
+  if (!user) {
+    return c.json({ error: 'Authentication required' }, 401);
   }
 
-  // Standard HTTP GET -> JSON telemetry snapshot for 5s polling fallback
+  const orderId = c.req.param('orderId');
   const order = await c.env.DB.prepare(
-    `SELECT id, portal, address_text, customer_lat, customer_lng, zone_label, slot_label,
-            rider_name, rider_lat, rider_lng, eta_minutes, otp_status, status_badge
+    `SELECT id, user_id, portal, address_text, customer_lat, customer_lng, zone_label, slot_label,
+            rider_id, rider_name, rider_lat, rider_lng, eta_minutes, otp_status, status_badge
      FROM orders WHERE id = ?`
   )
     .bind(orderId)
     .first<{
       id: string;
+      user_id: string;
       portal: string;
       address_text: string;
       customer_lat: number | null;
       customer_lng: number | null;
       zone_label: string;
       slot_label: string;
+      rider_id: string | null;
       rider_name: string | null;
       rider_lat: number | null;
       rider_lng: number | null;
@@ -374,6 +379,23 @@ orderRoutes.get('/:orderId/track', async (c) => {
     }>();
 
   if (!order) return c.json({ error: 'Order not found' }, 404);
+
+  let isAssignedRider = false;
+  if (user.role === 'rider' && order.rider_id) {
+    const rider = await c.env.DB.prepare(`SELECT id FROM riders WHERE phone = ?`).bind(user.phone).first<{ id: string }>();
+    isAssignedRider = Boolean(rider && rider.id === order.rider_id);
+  }
+
+  if (order.user_id !== user.id && user.role !== 'admin' && !isAssignedRider) {
+    return c.json({ error: 'Forbidden' }, 403);
+  }
+
+  // WebSocket Upgrade -> forward to OrderTrackingRoom Durable Object
+  if (c.req.header('Upgrade')?.toLowerCase() === 'websocket') {
+    const id = c.env.ORDER_TRACKING.idFromName(orderId);
+    const stub = c.env.ORDER_TRACKING.get(id);
+    return stub.fetch(c.req.raw);
+  }
 
   const isDelivered = order.status_badge === 'Delivered';
   return c.json({

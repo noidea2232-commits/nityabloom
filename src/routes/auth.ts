@@ -1,5 +1,5 @@
 import { Hono } from 'hono';
-import { constantTimeEqual, generateFourDigitOtp, generateRandomToken, sha256Hex } from '../lib/crypto';
+import { constantTimeEqual, generateFourDigitOtp, generateRandomToken, getSessionSecret, sha256Hex } from '../lib/crypto';
 import { normalizeIndianPhone, parseAdminPhones } from '../lib/phone';
 import { createSession, requireAuth, revokeSession } from '../lib/session';
 import { sendLoginOtpWhatsApp } from '../lib/whatsapp';
@@ -38,6 +38,7 @@ authRoutes.post('/otp/send', async (c) => {
     form.set('response', token);
     const tsRes = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
       method: 'POST',
+      signal: AbortSignal.timeout(5000),
       body: form
     });
     const tsJson = (await tsRes.json()) as { success?: boolean };
@@ -46,7 +47,7 @@ authRoutes.post('/otp/send', async (c) => {
     }
   }
 
-  const isDev = c.env.ENVIRONMENT === 'development' || !c.env.WHATSAPP_API_TOKEN;
+  const isDev = c.env.ENVIRONMENT === 'development';
   // KV Rate Limit: 30s cooldown + max 3 OTPs per 15 min (enforced in production)
   const cooldownKey = `otp_cd:${phone}`;
   const rateKey = `otp_rl:${phone}`;
@@ -64,7 +65,7 @@ authRoutes.post('/otp/send', async (c) => {
   }
 
   const otp = generateFourDigitOtp();
-  const hash = await sha256Hex(`${otp}${phone}${c.env.SESSION_SECRET || 'nb-default'}`);
+  const hash = await sha256Hex(`${otp}${phone}${getSessionSecret(c.env)}`);
 
   await Promise.all([
     c.env.SESSIONS.put(`otp:${phone}`, JSON.stringify({ hash, attempts: 0 } satisfies OtpKvRecord), {
@@ -113,7 +114,7 @@ authRoutes.post('/otp/verify', async (c) => {
     return c.json({ error: 'Too many failed OTP attempts. Please request a new code.' }, 429);
   }
 
-  const submittedHash = await sha256Hex(`${otp}${phone}${c.env.SESSION_SECRET || 'nb-default'}`);
+  const submittedHash = await sha256Hex(`${otp}${phone}${getSessionSecret(c.env)}`);
   if (!constantTimeEqual(submittedHash, record.hash)) {
     await c.env.SESSIONS.put(
       kvKey,
@@ -135,7 +136,7 @@ authRoutes.post('/otp/verify', async (c) => {
     .bind(phone)
     .first<AuthUser>();
 
-  const cleanName = (body.name || '').trim();
+  const cleanName = (body.name || '').trim().slice(0, 100);
 
   if (!user) {
     const newId = `u-${generateRandomToken(8)}`;
@@ -230,8 +231,8 @@ userRoutes.post('/zone', async (c) => {
     }>()
     .catch(() => ({} as Record<string, unknown>));
 
-  const lat = typeof body.lat === 'number' ? body.lat : null;
-  const lng = typeof body.lng === 'number' ? body.lng : null;
+  const lat = typeof body.lat === 'number' && Number.isFinite(body.lat) && body.lat >= -90 && body.lat <= 90 ? body.lat : null;
+  const lng = typeof body.lng === 'number' && Number.isFinite(body.lng) && body.lng >= -180 && body.lng <= 180 ? body.lng : null;
 
   if (lat !== null && lng !== null && !isWithinBengaluruGeofence(lat, lng)) {
     return c.json({

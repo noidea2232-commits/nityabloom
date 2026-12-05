@@ -11,9 +11,51 @@ export { OrderTrackingRoom };
 
 const app = new Hono<{ Bindings: Env; Variables: AppVariables }>();
 
-app.onError((err, c) => {
-  console.error('Unhandled Worker Error:', err);
-  return c.json({ error: 'Internal server error' }, 500);
+const DEFAULT_ALLOWED_ORIGINS = [
+  'https://nityabloom-production.nityabloom-worker.workers.dev',
+  'http://localhost:8787',
+  'http://127.0.0.1:8787',
+  'http://127.0.0.1:8799'
+];
+
+// Security headers applied to all responses (OWASP A05)
+app.use('*', async (c, next) => {
+  await next();
+  c.header('X-Content-Type-Options', 'nosniff');
+  c.header('X-Frame-Options', 'SAMEORIGIN');
+  c.header('Referrer-Policy', 'strict-origin-when-cross-origin');
+  c.header('Permissions-Policy', 'geolocation=(self)');
+  if (c.req.url.startsWith('https://')) {
+    c.header('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+  }
+});
+
+// Strict origin-allowlisted CORS for /api/* (never wildcard '*' with credentials)
+app.use('/api/*', async (c, next) => {
+  const origin = c.req.header('origin');
+  const extra = (c.env.ALLOWED_ORIGINS || '')
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
+  const allowed = new Set([...DEFAULT_ALLOWED_ORIGINS, ...extra]);
+
+  if (origin && allowed.has(origin)) {
+    c.header('Access-Control-Allow-Origin', origin);
+    c.header('Vary', 'Origin');
+    c.header('Access-Control-Allow-Credentials', 'true');
+    c.header('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
+    c.header('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+  }
+
+  if (c.req.method === 'OPTIONS') {
+    return c.body(null, 204);
+  }
+  await next();
+});
+
+app.onError((_err, c) => {
+  console.error('Unhandled Worker Error');
+  return c.json({ error: 'Internal server error', code: 'INTERNAL_ERROR' }, 500);
 });
 
 app.get('/api/health', (c) => {

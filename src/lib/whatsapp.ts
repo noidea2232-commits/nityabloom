@@ -27,6 +27,7 @@ export async function sendWhatsAppTemplate(
   try {
     const res = await fetch(`${env.WHATSAPP_API_URL}/${env.WHATSAPP_PHONE_NUMBER_ID}/messages`, {
       method: 'POST',
+      signal: AbortSignal.timeout(8000),
       headers: {
         Authorization: `Bearer ${env.WHATSAPP_API_TOKEN}`,
         'Content-Type': 'application/json'

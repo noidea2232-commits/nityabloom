@@ -92,6 +92,7 @@ export async function initiatePhonePePayment(
 
   const res = await fetch(`${baseUrl}/pg/v1/pay`, {
     method: 'POST',
+    signal: AbortSignal.timeout(8000),
     headers: {
       'Content-Type': 'application/json',
       'X-VERIFY': xVerify
@@ -148,6 +149,7 @@ export async function checkPhonePeStatus(
 
   const res = await fetch(`${baseUrl}${path}`, {
     method: 'GET',
+    signal: AbortSignal.timeout(8000),
     headers: {
       'Content-Type': 'application/json',
       'X-VERIFY': xVerify,

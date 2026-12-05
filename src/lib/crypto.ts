@@ -1,4 +1,14 @@
+import type { Env } from '../types';
+
 const encoder = new TextEncoder();
+
+export function getSessionSecret(env: Pick<Env, 'SESSION_SECRET' | 'ENVIRONMENT'>): string {
+  const secret = env.SESSION_SECRET || '';
+  if (env.ENVIRONMENT === 'production' && secret.length < 32) {
+    throw new Error('SESSION_SECRET must be configured (>= 32 chars) in production');
+  }
+  return secret || 'nb-dev-only-secret-do-not-use-in-prod';
+}
 
 function toHex(bytes: Uint8Array): string {
   return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');

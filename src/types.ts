@@ -7,6 +7,7 @@ export interface Env {
   SESSIONS: KVNamespace;
   ORDER_TRACKING: DurableObjectNamespace;
   ENVIRONMENT?: string;
+  ALLOWED_ORIGINS?: string;
   SESSION_SECRET: string;
   TURNSTILE_SECRET_KEY?: string;
   WHATSAPP_API_URL?: string;
