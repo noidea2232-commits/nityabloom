@@ -147,6 +147,7 @@ Required environment secrets/vars for production (see `.dev.vars.example`):
 7. **A09/A10 — Sanitized Errors & Outbound Timeouts (`src/index.ts`, `src/lib/whatsapp.ts`, `src/lib/phonepe.ts`, `src/routes/auth.ts`):** Added `AbortSignal.timeout(8000)` (WhatsApp/PhonePe) and `AbortSignal.timeout(5000)` (Turnstile) and sanitized `onError` (`{ error, code }`).
 
 ### Remaining Operational Items & Client Decisions Needed
+- **Configured Production Secrets (`npx wrangler secret list --env production`):** `SESSION_SECRET`, `ADMIN_PHONES`.
 - **Admin Phone Numbers (`ADMIN_PHONES`):** Provide comma-separated `+91XXXXXXXXXX` numbers for all admins (`npx wrangler secret put ADMIN_PHONES --env production`).
 - **Rider APK Integration Key (`RIDER_APP_KEY`):** Once the Rider APK team shares their API key, set `npx wrangler secret put RIDER_APP_KEY --env production` (sent via `X-Rider-App-Key` header on `/api/v1/rider/*`).
 - **Google Maps (`GOOGLE_MAPS_API_KEY`):** Set `npx wrangler secret put GOOGLE_MAPS_API_KEY --env production` to enable live Google Maps rendering on desktop & mobile order tracking (falls back cleanly to the SVG route map when unset).
@@ -154,3 +155,8 @@ Required environment secrets/vars for production (see `.dev.vars.example`):
 - **WhatsApp Cloud API:** Complete MSME verification, then set `WHATSAPP_API_URL`, `WHATSAPP_API_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_OTP_TEMPLATE`.
 - **PhonePe & Turnstile:** Set `PHONEPE_*` and `TURNSTILE_SECRET_KEY` via `npx wrangler secret put ... --env production`.
 - **Cloudflare R2 (`BUCKET`):** Requires billing card activation on the Cloudflare account before enabling `r2_buckets` for catalog/proof uploads.
+
+### Live End-to-End Verification Checklist (After Setting Secrets)
+1. **Customer OTP & Checkout:** Open `/`, log in with WhatsApp OTP, select Zone 1, add item to cart, complete PhonePe payment, and confirm `delivery_otp` appears on the order tracking page.
+2. **Rider APK & Live Google Maps:** Sign in on Rider APK (`POST /api/v1/auth/otp/verify` + `X-Rider-App-Key`), toggle duty ON (`POST /api/v1/rider/duty`), accept order, stream GPS (`POST /api/v1/rider/orders/:id/location`), and verify live marker movement on Google Maps (`OrderTrackingRoom`).
+3. **Doorstep Handover & GPS Wipe:** Submit 4-digit `delivery_otp` (`POST /api/v1/rider/orders/:id/verify-otp`) and confirm status transitions to `Delivered` with `rider_lat`/`rider_lng` cleared.
