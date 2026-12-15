@@ -220,13 +220,22 @@ test('3. Rider duty, accept, GPS Durable Object, OTP isolation & handover', asyn
   });
   assert.equal(gpsRes.status, 200);
 
+  // Second GPS ping further along route -> verify tracking reflects latest position
+  const gpsRes2 = await fetch(`${BASE_URL}/api/v1/rider/orders/${createdOrderId}/location`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${rider.token}` },
+    body: JSON.stringify({ lat: 12.9731, lng: 77.6401, heading: 85, speed: 22 })
+  });
+  assert.equal(gpsRes2.status, 200);
+
   const trackRes = await fetch(`${BASE_URL}/api/v1/orders/${createdOrderId}/track`, {
     headers: { Cookie: customerCookie }
   });
   assert.equal(trackRes.status, 200);
-  const trackData = (await trackRes.json()) as { lat: number; lng: number; status_badge: string };
-  assert.equal(trackData.lat, 12.9752);
-  assert.equal(trackData.lng, 77.6384);
+  const trackData = (await trackRes.json()) as { lat: number; lng: number; status_badge: string; etaMin: number };
+  assert.equal(trackData.lat, 12.9731);
+  assert.equal(trackData.lng, 77.6401);
+  assert.ok(trackData.etaMin >= 1);
 
   // Fetch customer OTP to verify handover
   const custOrdRes = await fetch(`${BASE_URL}/api/v1/orders/${createdOrderId}`, {
@@ -278,6 +287,12 @@ test('4. Admin catalog publish & pricing update persists in D1 & invalidates KV'
 });
 
 test('5. OWASP Security Regression: Auth/IDOR, OTP secrecy, webhook replay, validation & headers', async () => {
+  // Public config endpoint exposes only non-secret Google Maps key
+  const cfgRes = await fetch(`${BASE_URL}/api/v1/config`);
+  assert.equal(cfgRes.status, 200);
+  const cfgData = (await cfgRes.json()) as { googleMapsApiKey: string | null };
+  assert.ok('googleMapsApiKey' in cfgData);
+
   // Security headers present on API responses
   const healthRes = await fetch(`${BASE_URL}/api/v1/health`);
   assert.equal(healthRes.status, 200);

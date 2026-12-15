@@ -89,6 +89,8 @@ npx wrangler d1 execute nityabloom-db --remote --file=./schema.sql
 # 2. Set required production secrets
 npx wrangler secret put SESSION_SECRET --env production
 npx wrangler secret put ADMIN_PHONES --env production
+npx wrangler secret put RIDER_APP_KEY --env production
+npx wrangler secret put GOOGLE_MAPS_API_KEY --env production
 npx wrangler secret put TURNSTILE_SECRET_KEY --env production
 npx wrangler secret put WHATSAPP_API_URL --env production
 npx wrangler secret put WHATSAPP_API_TOKEN --env production
@@ -104,6 +106,13 @@ npx wrangler secret put PHONEPE_REDIRECT_URL --env production
 # 3. Deploy Worker, Durable Object & Static Assets
 npx wrangler deploy --env production
 ```
+
+### Custom Domain (`nityabloom.in`), WhatsApp & R2 Readiness
+1. **`nityabloom.in` Domain:** In Cloudflare Dashboard → **Workers & Pages → `nityabloom-production` → Settings → Domains & Routes**, add `nityabloom.in` and `www.nityabloom.in` (CORS already allowlists both origins).
+2. **WhatsApp Cloud API:** After MSME verification is approved, set `WHATSAPP_API_URL`, `WHATSAPP_API_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, and `WHATSAPP_OTP_TEMPLATE`.
+3. **Rider APK Key:** Set `RIDER_APP_KEY` so `/api/v1/rider/*` enforces `X-Rider-App-Key` alongside Rider Bearer auth.
+4. **Google Maps:** Set `GOOGLE_MAPS_API_KEY` (served safely via `GET /api/v1/config`) to switch tracking screens from the SVG route fallback to live Google Maps markers.
+5. **Cloudflare R2 (`BUCKET`):** Deferred until a billing card is added on the Cloudflare account to activate R2; `POST /api/v1/admin/upload` falls back cleanly without R2.
 
 ---
 

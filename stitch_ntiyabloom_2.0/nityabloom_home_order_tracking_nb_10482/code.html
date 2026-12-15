@@ -296,6 +296,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         const activeId = urlOrderId || window.NityaBloomState.getSelectedOrder();
         if (activeId) window.NityaBloomState.connectOrderTracking(activeId);
       }
+      if (window.NityaBloomState && window.NityaBloomState.initLiveGoogleMap && mapPanel) {
+        const mapBox = mapPanel.querySelector('.relative');
+        if (mapBox) window.NityaBloomState.initLiveGoogleMap(mapBox, getCurrentOrder());
+      }
 
       function getCurrentOrder() {
         const selectedId = window.NityaBloomState.getSelectedOrder();

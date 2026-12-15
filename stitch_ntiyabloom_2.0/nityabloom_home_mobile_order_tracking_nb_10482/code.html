@@ -221,6 +221,10 @@ document.addEventListener('DOMContentLoaded', function() {
     var activeId = urlOrderId || (S.getSelectedOrder && S.getSelectedOrder());
     if (activeId) S.connectOrderTracking(activeId);
   }
+  if (S.initLiveGoogleMap) {
+    var mobMapBox = document.querySelector('section[aria-label="Live map"] > div');
+    if (mobMapBox) S.initLiveGoogleMap(mobMapBox, null);
+  }
   function syncMobileTrack() {
     var sel = S.getSelectedOrder ? S.getSelectedOrder() : '';
     var orders = S.getOrders ? S.getOrders('home') : [];

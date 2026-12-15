@@ -19,3 +19,12 @@ PHONEPE_REDIRECT_URL=http://127.0.0.1:8787/stitch_ntiyabloom_2.0/nityabloom_home
 
 # Comma-separated E.164 admin phone numbers
 ADMIN_PHONES=+919900111222
+
+# Optional Rider APK shared integration key (sent via X-Rider-App-Key header)
+RIDER_APP_KEY=
+
+# Optional Google Maps JavaScript API key for live tracking map
+GOOGLE_MAPS_API_KEY=
+
+# Optional extra CORS allowed origins (comma-separated)
+ALLOWED_ORIGINS=https://nityabloom.in,https://www.nityabloom.in

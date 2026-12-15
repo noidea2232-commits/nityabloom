@@ -146,7 +146,11 @@ Required environment secrets/vars for production (see `.dev.vars.example`):
 6. **A07 — Strict `dev_otp` & Rate-Limit Enforcement (`src/routes/auth.ts`):** Fixed `isDev` to check `c.env.ENVIRONMENT === 'development'` strictly so `dev_otp` is never returned in production and KV OTP cooldown/rate-limits are always enforced in production.
 7. **A09/A10 — Sanitized Errors & Outbound Timeouts (`src/index.ts`, `src/lib/whatsapp.ts`, `src/lib/phonepe.ts`, `src/routes/auth.ts`):** Added `AbortSignal.timeout(8000)` (WhatsApp/PhonePe) and `AbortSignal.timeout(5000)` (Turnstile) and sanitized `onError` (`{ error, code }`).
 
-### Remaining Operational Items for Client
-- Set `WHATSAPP_*`, `PHONEPE_*`, and `TURNSTILE_SECRET_KEY` via `npx wrangler secret put <KEY> --env production`.
-- Optionally enable Cloudflare Access on `/stitch_ntiyabloom_2.0/nityabloom_admin_*` for an extra Zero Trust layer in front of Admin screens.
-- Optionally enable R2 in Cloudflare Dashboard when ready for image/proof uploads.
+### Remaining Operational Items & Client Decisions Needed
+- **Admin Phone Numbers (`ADMIN_PHONES`):** Provide comma-separated `+91XXXXXXXXXX` numbers for all admins (`npx wrangler secret put ADMIN_PHONES --env production`).
+- **Rider APK Integration Key (`RIDER_APP_KEY`):** Once the Rider APK team shares their API key, set `npx wrangler secret put RIDER_APP_KEY --env production` (sent via `X-Rider-App-Key` header on `/api/v1/rider/*`).
+- **Google Maps (`GOOGLE_MAPS_API_KEY`):** Set `npx wrangler secret put GOOGLE_MAPS_API_KEY --env production` to enable live Google Maps rendering on desktop & mobile order tracking (falls back cleanly to the SVG route map when unset).
+- **Custom Domain (`nityabloom.in`):** Attach `nityabloom.in` and `www.nityabloom.in` in Cloudflare Dashboard -> **Workers & Pages -> `nityabloom-production` -> Settings -> Domains & Routes**.
+- **WhatsApp Cloud API:** Complete MSME verification, then set `WHATSAPP_API_URL`, `WHATSAPP_API_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_OTP_TEMPLATE`.
+- **PhonePe & Turnstile:** Set `PHONEPE_*` and `TURNSTILE_SECRET_KEY` via `npx wrangler secret put ... --env production`.
+- **Cloudflare R2 (`BUCKET`):** Requires billing card activation on the Cloudflare account before enabling `r2_buckets` for catalog/proof uploads.

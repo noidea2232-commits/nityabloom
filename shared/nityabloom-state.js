@@ -614,6 +614,67 @@
     });
   }
 
+  var __nbConfigPromise = null;
+  function getPublicConfig() {
+    if (!__nbConfigPromise) {
+      __nbConfigPromise = nbApi('/api/v1/config').catch(function () { return { googleMapsApiKey: null }; });
+    }
+    return __nbConfigPromise;
+  }
+
+  function initLiveGoogleMap(containerEl, initialOrder) {
+    if (!containerEl) return;
+    getPublicConfig().then(function (cfg) {
+      if (!cfg || !cfg.googleMapsApiKey) return;
+      function mountMap() {
+        if (!global.google || !global.google.maps) return;
+        var cust = (initialOrder && initialOrder.customerCoords) || { lat: 12.9718, lng: 77.6412 };
+        var rider = (initialOrder && initialOrder.riderLocation) || { lat: 12.9752, lng: 77.6384 };
+        containerEl.querySelectorAll('img, svg').forEach(function (el) { el.style.display = 'none'; });
+        var mapDiv = containerEl.querySelector('.nb-gmap');
+        if (!mapDiv) {
+          mapDiv = document.createElement('div');
+          mapDiv.className = 'nb-gmap w-full h-64 sm:h-80 lg:h-96 rounded-well';
+          if (containerEl.classList.contains('h-36')) mapDiv.className = 'nb-gmap w-full h-36 rounded-well';
+          containerEl.appendChild(mapDiv);
+        }
+        var map = new global.google.maps.Map(mapDiv, {
+          center: { lat: rider.lat || cust.lat, lng: rider.lng || cust.lng },
+          zoom: 14,
+          disableDefaultUI: true,
+          zoomControl: true
+        });
+        new global.google.maps.Marker({
+          position: { lat: cust.lat, lng: cust.lng },
+          map: map,
+          title: 'Delivery Destination'
+        });
+        var riderMarker = new global.google.maps.Marker({
+          position: { lat: rider.lat || cust.lat, lng: rider.lng || cust.lng },
+          map: map,
+          title: 'Delivery Partner'
+        });
+        global.addEventListener('nb:rider-location', function (ev) {
+          var loc = ev && ev.detail && ev.detail.telemetry;
+          if (loc && loc.lat != null && loc.lng != null) {
+            var pos = { lat: Number(loc.lat), lng: Number(loc.lng) };
+            riderMarker.setPosition(pos);
+            map.panTo(pos);
+          }
+        });
+      }
+      if (global.google && global.google.maps) {
+        mountMap();
+      } else {
+        var script = document.createElement('script');
+        script.src = 'https://maps.googleapis.com/maps/api/js?key=' + encodeURIComponent(cfg.googleMapsApiKey);
+        script.async = true;
+        script.onload = mountMap;
+        document.head.appendChild(script);
+      }
+    });
+  }
+
   function connectOrderTracking(orderId) {
     if (!orderId) return null;
     var cleanId = String(orderId).replace(/^#/, '');
@@ -1552,6 +1613,8 @@
     verifyOtp: verifyOtp,
     initiatePhonePeCheckout: initiatePhonePeCheckout,
     connectOrderTracking: connectOrderTracking,
+    initLiveGoogleMap: initLiveGoogleMap,
+    getPublicConfig: getPublicConfig,
     hydrateFromBackend: hydrateFromBackend,
     KEYS: KEYS,
     ZONES: ZONES,

@@ -28,15 +28,7 @@
     }
 
     .proto-bar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px 10px;
-      padding: 10px 14px;
-      background: var(--bar);
-      min-height: 56px;
-      flex-shrink: 0;
-      z-index: 20;
+      display: none;
     }
 
     .brand {
@@ -99,7 +91,7 @@
       display: flex;
       justify-content: center;
       align-items: stretch;
-      padding: 12px;
+      padding: 0;
     }
 
     .frame-wrap {
@@ -107,10 +99,9 @@
       max-width: 100%;
       height: 100%;
       background: var(--surface);
-      border: 1px solid var(--frame);
-      border-radius: 16px;
+      border: 0;
+      border-radius: 0;
       overflow: hidden;
-      box-shadow: 8px 8px 16px #cbc5ba, -8px -8px 16px #f4efe8;
       transition: max-width 280ms ease, width 280ms ease;
     }
 

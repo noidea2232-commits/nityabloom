@@ -12,6 +12,8 @@ export { OrderTrackingRoom };
 const app = new Hono<{ Bindings: Env; Variables: AppVariables }>();
 
 const DEFAULT_ALLOWED_ORIGINS = [
+  'https://nityabloom.in',
+  'https://www.nityabloom.in',
   'https://nityabloom-production.nityabloom-worker.workers.dev',
   'http://localhost:8787',
   'http://127.0.0.1:8787',
@@ -64,6 +66,12 @@ app.get('/api/health', (c) => {
 
 app.get('/api/v1/health', (c) => {
   return c.json({ ok: true, service: 'nityabloom-worker', version: 'v1', timestamp: new Date().toISOString() });
+});
+
+app.get('/api/v1/config', (c) => {
+  return c.json({
+    googleMapsApiKey: c.env.GOOGLE_MAPS_API_KEY || null
+  });
 });
 
 app.route('/api/v1/auth', authRoutes);

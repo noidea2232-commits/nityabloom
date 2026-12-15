@@ -21,6 +21,8 @@ export interface Env {
   PHONEPE_CALLBACK_URL?: string;
   PHONEPE_REDIRECT_URL?: string;
   ADMIN_PHONES?: string;
+  RIDER_APP_KEY?: string;
+  GOOGLE_MAPS_API_KEY?: string;
 }
 
 export interface AuthUser {

@@ -1,9 +1,22 @@
 import { Hono } from 'hono';
+import { constantTimeEqual } from '../lib/crypto';
 import { requireRider } from '../lib/session';
 import { sendOrderDeliveredWhatsApp } from '../lib/whatsapp';
 import type { AppVariables, Env } from '../types';
 
 export const riderRoutes = new Hono<{ Bindings: Env; Variables: AppVariables }>();
+
+// Optional Rider APK integration key check (enforced whenever RIDER_APP_KEY secret is configured)
+riderRoutes.use('*', async (c, next) => {
+  const expectedKey = c.env.RIDER_APP_KEY || '';
+  if (expectedKey) {
+    const provided = (c.req.header('x-rider-app-key') || c.req.header('x-api-key') || '').trim();
+    if (!provided || !constantTimeEqual(provided, expectedKey)) {
+      return c.json({ error: 'Invalid or missing Rider APK key' }, 401);
+    }
+  }
+  await next();
+});
 
 riderRoutes.use('*', requireRider);
 
