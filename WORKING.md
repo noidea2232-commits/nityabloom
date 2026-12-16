@@ -157,7 +157,7 @@ Required environment secrets/vars for production (see `.dev.vars.example`):
 - **Cloudflare R2 (`BUCKET`):** Requires billing card activation on the Cloudflare account before enabling `r2_buckets` for catalog/proof uploads.
 
 ### Live End-to-End Verification Checklist (After Setting Secrets)
-- **Top Bar & Logo:** Prototype `.proto-bar` (`index.html`) and landing top header (`nityabloom_landing`) are hidden; `images/logo.svg` is left untouched for manual client replacement.
+- **Top Bar & Logo:** Prototype `.proto-bar` (`index.html`) and landing top header (`nityabloom_landing`) are hidden; replaced `images/logo.svg`, `images/logo.png`, and `images/logo.jpg` with the new Nityabloom lotus/marigold emblem + wordmark logo across all 28 screens and `index.html` favicon.
 - **Direct Entry Without WhatsApp API:** `POST /api/v1/auth/demo-entry` (and `NityaBloomState.directEntry` on `nityabloom_login` / `nityabloom_otp_verification`) issues a real 60-day `HttpOnly` session when `WHATSAPP_*` is unconfigured (`403` once WhatsApp API is active).
 1. **Customer OTP & Checkout:** Open `/`, log in with WhatsApp OTP, select Zone 1, add item to cart, complete PhonePe payment, and confirm `delivery_otp` appears on the order tracking page.
 2. **Rider APK & Live Google Maps:** Sign in on Rider APK (`POST /api/v1/auth/otp/verify` + `X-Rider-App-Key`), toggle duty ON (`POST /api/v1/rider/duty`), accept order, stream GPS (`POST /api/v1/rider/orders/:id/location`), and verify live marker movement on Google Maps (`OrderTrackingRoom`).
