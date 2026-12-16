@@ -181,11 +181,11 @@ INSERT INTO riders (id, name, phone, hub_name, vehicle_no, duty_status) VALUES
   ('r4', 'Raghavendra M.', '+919740077812', 'Whitefield Hub', 'KA-53-TW-1140', 'off');
 
 INSERT INTO delivery_zones (id, portal, name, areas, fee_paise, hub_lat, hub_lng, rate_adjustment_pct) VALUES
-  ('z1', 'home', 'Zone 1 — Indiranagar & Koramangala', 'Indiranagar, Koramangala, Domlur', 2900, 12.9718, 77.6412, 0),
-  ('z2', 'home', 'Zone 2 — Malleswaram & Sadashivanagar', 'Malleswaram, Sadashivanagar, Rajajinagar', 3900, 13.0068, 77.5699, 2),
-  ('z3', 'home', 'Zone 3 — Jayanagar & JP Nagar', 'Jayanagar, JP Nagar, BTM, Basavanagudi', 3900, 12.9299, 77.5838, 3),
-  ('z4', 'home', 'Zone 4 — Whitefield & Marathahalli', 'Whitefield, Brookefield, Marathahalli', 5900, 12.9698, 77.7500, 5),
-  ('z5', 'home', 'Zone 5 — HSR Layout & Electronic City', 'HSR Layout, Bommanahalli, Electronic City', 4900, 12.9121, 77.6446, 4),
+  ('z1', 'home', 'Zone 1 — Malur', 'Malur, Kolar Road, Malur Town', 2900, 13.0037, 77.9383, 0),
+  ('z2', 'home', 'Zone 2 — Chikka Tirupathi', 'Chikka Tirupathi, Sarjapur-Malur Rd', 3900, 12.8936, 77.8689, 2),
+  ('z3', 'home', 'Zone 3 — Varthur', 'Varthur, Whitefield Main Rd, Gunjur', 3900, 12.9406, 77.7469, 3),
+  ('z4', 'home', 'Zone 4 — Yeshwanthpur', 'Yeshwanthpur, Tumkur Rd, Malleswaram West', 5900, 13.0250, 77.5340, 5),
+  ('z5', 'home', 'Zone 5 — Jayanagar & JP Nagar', 'Jayanagar, JP Nagar, BTM, Basavanagudi', 4900, 12.9299, 77.5838, 4),
   ('hz1', 'hotel', 'Zone 1 — Kitchen Hub', 'Koramangala, Indiranagar, MG Road, Ulsoor', 9200, 12.9352, 77.6245, 0),
   ('hz2', 'hotel', 'Zone 2 — Tech Corridor', 'Bellandur, Whitefield, Outer Ring Road', 14000, 12.9260, 77.6762, 2),
   ('cz1', 'custom', 'Bengaluru City Van', 'All BBMP limits', 25000, 12.9716, 77.5946, 0),

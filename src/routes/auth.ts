@@ -14,7 +14,7 @@ interface OtpKvRecord {
 }
 
 function isWithinBengaluruGeofence(lat: number, lng: number): boolean {
-  return lat >= 12.70 && lat <= 13.25 && lng >= 77.35 && lng <= 77.95;
+  return lat >= 12.70 && lat <= 13.25 && lng >= 77.35 && lng <= 78.10;
 }
 
 function isWhatsAppConfigured(env: Env): boolean {

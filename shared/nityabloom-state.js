@@ -26,52 +26,52 @@
     {
       id: 1,
       name: 'Zone 1',
-      area: 'Indiranagar & Koramangala',
+      area: 'Malur',
       eta: '30–40 min Express',
-      defaultAddress: '12th Main, HAL 2nd Stage, Indiranagar, Bengaluru 560038',
-      shortArea: 'Indiranagar, 560038',
-      lat: 12.9718,
-      lng: 77.6412
+      defaultAddress: 'Main Road, Near Railway Station, Malur, 563130',
+      shortArea: 'Malur, 563130',
+      lat: 13.0037,
+      lng: 77.9383
     },
     {
       id: 2,
       name: 'Zone 2',
-      area: 'Malleswaram & Sadashivanagar',
+      area: 'Chikka Tirupathi',
       eta: '35–45 min Morning Dispatch',
-      defaultAddress: '8th Cross, Sampige Road, Malleswaram, Bengaluru 560003',
-      shortArea: 'Malleswaram, 560003',
-      lat: 13.0068,
-      lng: 77.5699
+      defaultAddress: 'Temple Street, Chikka Tirupathi, 563160',
+      shortArea: 'Chikka Tirupathi, 563160',
+      lat: 12.8936,
+      lng: 77.8689
     },
     {
       id: 3,
       name: 'Zone 3',
-      area: 'Jayanagar & JP Nagar',
+      area: 'Varthur',
       eta: '35–45 min Morning Dispatch',
-      defaultAddress: '28th Main, 4th Block, Jayanagar, Bengaluru 560011',
-      shortArea: 'Jayanagar, 560011',
-      lat: 12.9299,
-      lng: 77.5838
+      defaultAddress: 'Varthur Main Road, Near Police Station, Bengaluru 560087',
+      shortArea: 'Varthur, 560087',
+      lat: 12.9406,
+      lng: 77.7469
     },
     {
       id: 4,
       name: 'Zone 4',
-      area: 'Whitefield & Marathahalli',
+      area: 'Yeshwanthpur',
       eta: '45–60 min Hub Express',
-      defaultAddress: 'ITPL Main Road, Brookefield, Whitefield, Bengaluru 560066',
-      shortArea: 'Whitefield, 560066',
-      lat: 12.9698,
-      lng: 77.7500
+      defaultAddress: 'APMC Yard Road, Yeshwanthpur, Bengaluru 560022',
+      shortArea: 'Yeshwanthpur, 560022',
+      lat: 13.0250,
+      lng: 77.5340
     },
     {
       id: 5,
       name: 'Zone 5',
-      area: 'HSR Layout & Electronic City',
+      area: 'Jayanagar & JP Nagar',
       eta: '40–55 min Morning Dispatch',
-      defaultAddress: '27th Main, Sector 1, HSR Layout, Bengaluru 560102',
-      shortArea: 'HSR Layout, 560102',
-      lat: 12.9121,
-      lng: 77.6446
+      defaultAddress: '28th Main, 4th Block, Jayanagar, Bengaluru 560011',
+      shortArea: 'Jayanagar, 560011',
+      lat: 12.9299,
+      lng: 77.5838
     }
   ];
 
@@ -192,11 +192,11 @@
         { id: 'r7', item: 'Pooja Betel Leaves (20 pcs)', category: 'Pooja essentials', yesterday: 30, today: 35 }
       ],
       zones: [
-        { id: 'z1', name: 'Zone 1 — Indiranagar & Koramangala', areas: 'Indiranagar, Koramangala, Domlur', fee: 29, adj: 0 },
-        { id: 'z2', name: 'Zone 2 — Malleswaram & Sadashivanagar', areas: 'Malleswaram, Sadashivanagar, Rajajinagar', fee: 39, adj: 2 },
-        { id: 'z3', name: 'Zone 3 — Jayanagar & JP Nagar', areas: 'Jayanagar, JP Nagar, BTM, Basavanagudi', fee: 39, adj: 3 },
-        { id: 'z4', name: 'Zone 4 — Whitefield & Marathahalli', areas: 'Whitefield, Brookefield, Marathahalli', fee: 59, adj: 5 },
-        { id: 'z5', name: 'Zone 5 — HSR Layout & Electronic City', areas: 'HSR Layout, Bommanahalli, Electronic City', fee: 49, adj: 4 }
+        { id: 'z1', name: 'Zone 1 — Malur', areas: 'Malur, Kolar Road, Malur Town', fee: 29, adj: 0 },
+        { id: 'z2', name: 'Zone 2 — Chikka Tirupathi', areas: 'Chikka Tirupathi, Sarjapur-Malur Rd', fee: 39, adj: 2 },
+        { id: 'z3', name: 'Zone 3 — Varthur', areas: 'Varthur, Whitefield Main Rd, Gunjur', fee: 39, adj: 3 },
+        { id: 'z4', name: 'Zone 4 — Yeshwanthpur', areas: 'Yeshwanthpur, Tumkur Rd, Malleswaram West', fee: 59, adj: 5 },
+        { id: 'z5', name: 'Zone 5 — Jayanagar & JP Nagar', areas: 'Jayanagar, JP Nagar, BTM, Basavanagudi', fee: 49, adj: 4 }
       ],
       slots: [
         { id: 's1', name: '30-40 min Express', window: 'Dispatched from nearest zone hub', fee: 29, enabled: true },
