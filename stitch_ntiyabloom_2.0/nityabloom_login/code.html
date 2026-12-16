@@ -250,6 +250,15 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               waCodeEl.textContent = res.dev_otp.split('').join(' ');
               waPopup.classList.remove('hidden');
               waContinue.focus();
+            } else if (res && res.whatsappConfigured === false) {
+              await window.NityaBloomState.directEntry(phone, name);
+              try {
+                if (window.parent && window.parent !== window && typeof window.parent.nbGo === 'function') {
+                  window.parent.nbGo('nityabloom_zone_location');
+                  return;
+                }
+              } catch (navErr) {}
+              window.location.href = '../nityabloom_zone_location/code.html';
             } else {
               goToOtp();
             }

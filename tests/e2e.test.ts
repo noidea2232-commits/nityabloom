@@ -113,6 +113,18 @@ test('1. Auth OTP send/verify, 60-day session & same-number deduplication', asyn
   assert.equal(meRes.status, 200);
   const meData = (await meRes.json()) as { user: { name: string } };
   assert.equal(meData.user.name, 'V1 Customer');
+
+  // Direct / demo entry when WhatsApp API is not configured
+  const demoRes = await fetch(`${BASE_URL}/api/v1/auth/demo-entry`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ phone: '9845011199', name: 'V1 Customer' })
+  });
+  assert.equal(demoRes.status, 200);
+  const demoCookie = demoRes.headers.get('set-cookie') || '';
+  assert.ok(demoCookie.includes('nb_session='), 'Direct entry must issue real session cookie');
+  const demoData = (await demoRes.json()) as { directEntry: boolean };
+  assert.equal(demoData.directEntry, true);
 });
 
 test('2. Zone geofence, persistent cart, PhonePe init & X-VERIFY webhook', async () => {

@@ -578,8 +578,32 @@
         name: name || prev.name || '',
         phone: String(phone || '').replace(/\D/g, '').slice(-10),
         otpCode: res.dev_otp || undefined,
+        whatsappConfigured: Boolean(res.whatsappConfigured),
         verified: false
       }));
+      return res;
+    });
+  }
+
+  function directEntry(phone, name) {
+    return nbApi('/api/v1/auth/demo-entry', {
+      method: 'POST',
+      body: { phone: phone, name: name }
+    }).then(function (res) {
+      if (res && res.user) {
+        setUser({
+          id: res.user.id,
+          name: res.user.name,
+          phone: String(res.user.phone || '').replace(/^\+91/, ''),
+          phone_e164: res.user.phone,
+          role: res.user.role,
+          verified: true
+        });
+        if (res.active_portal) {
+          try { global.localStorage.setItem(KEYS.PORTAL, res.active_portal); } catch (e) {}
+          notifyParentShell();
+        }
+      }
       return res;
     });
   }
@@ -1610,6 +1634,7 @@
   global.NityaBloomState = {
     nbApi: nbApi,
     sendOtp: sendOtp,
+    directEntry: directEntry,
     verifyOtp: verifyOtp,
     initiatePhonePeCheckout: initiatePhonePeCheckout,
     connectOrderTracking: connectOrderTracking,

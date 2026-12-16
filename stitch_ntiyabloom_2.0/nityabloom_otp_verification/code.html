@@ -165,6 +165,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Verify &amp; Continue</span>
             <i data-lucide="arrow-right" class="w-5 h-5" stroke-width="2" aria-hidden="true"></i>
           </button>
+
+          <button id="direct-entry-btn" type="button" data-nb-local="true" class="hidden min-h-touch-min w-full px-lg py-sm bg-surface text-on-surface rounded-button shadow-raised-sm btn-tactile focus-ring inline-flex items-center justify-center gap-sm cursor-pointer">
+            <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Continue without WhatsApp OTP</span>
+          </button>
         </form>
       </section>
     </main>
@@ -181,6 +185,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       var autofillBtn = document.getElementById('autofill-otp-btn');
       var statusEl = document.getElementById('resend-status');
       var resendBtn = document.getElementById('resend-btn');
+      var directEntryBtn = document.getElementById('direct-entry-btn');
 
       var user = window.NityaBloomState ? window.NityaBloomState.getUser() : null;
       var expectedCode = (user && user.otpCode) || '';
@@ -190,8 +195,26 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       if (expectedCode) {
         demoHint.textContent = expectedCode;
       } else {
-        demoHint.textContent = 'Sent via WhatsApp';
+        demoHint.textContent = (user && user.whatsappConfigured === false) ? 'WhatsApp OTP not configured — use Direct Entry below' : 'Sent via WhatsApp';
         if (autofillBtn) autofillBtn.classList.add('hidden');
+        if (directEntryBtn && (!user || user.whatsappConfigured !== true)) {
+          directEntryBtn.classList.remove('hidden');
+        }
+      }
+
+      if (directEntryBtn) {
+        directEntryBtn.addEventListener('click', async function () {
+          var current = (window.NityaBloomState && window.NityaBloomState.getUser()) || { name: 'Ramesh Nair', phone: '9845012345' };
+          try {
+            if (window.NityaBloomState && window.NityaBloomState.directEntry) {
+              await window.NityaBloomState.directEntry(current.phone_e164 || current.phone, current.name);
+            }
+            goToZoneLocation();
+          } catch (err) {
+            errorText.textContent = (err && err.message) || 'Direct entry unavailable';
+            errorEl.classList.remove('hidden');
+          }
+        });
       }
 
       digits.forEach(function (input, idx) {

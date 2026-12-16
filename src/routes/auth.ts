@@ -1,4 +1,4 @@
-import { Hono } from 'hono';
+import { Hono, type Context } from 'hono';
 import { constantTimeEqual, generateFourDigitOtp, generateRandomToken, getSessionSecret, sha256Hex } from '../lib/crypto';
 import { normalizeIndianPhone, parseAdminPhones } from '../lib/phone';
 import { createSession, requireAuth, revokeSession } from '../lib/session';
@@ -15,6 +15,68 @@ interface OtpKvRecord {
 
 function isWithinBengaluruGeofence(lat: number, lng: number): boolean {
   return lat >= 12.70 && lat <= 13.25 && lng >= 77.35 && lng <= 77.95;
+}
+
+function isWhatsAppConfigured(env: Env): boolean {
+  return Boolean(
+    env.WHATSAPP_API_TOKEN &&
+      env.WHATSAPP_API_TOKEN !== 'mock' &&
+      env.WHATSAPP_PHONE_NUMBER_ID &&
+      env.WHATSAPP_API_URL
+  );
+}
+
+async function upsertAndIssueSession(
+  c: Context<{ Bindings: Env; Variables: AppVariables }>,
+  phone: string,
+  rawName?: string
+) {
+  const adminSet = parseAdminPhones(c.env.ADMIN_PHONES);
+  const riderRow = await c.env.DB.prepare(`SELECT id FROM riders WHERE phone = ?`).bind(phone).first<{ id: string }>();
+  const resolvedRole = adminSet.has(phone) ? 'admin' : riderRow ? 'rider' : 'customer';
+
+  let user = await c.env.DB.prepare(
+    `SELECT id, name, phone, role, active_portal, zone_id, created_at FROM users WHERE phone = ?`
+  )
+    .bind(phone)
+    .first<AuthUser>();
+
+  const cleanName = (rawName || '').trim().slice(0, 100);
+
+  if (!user) {
+    const newId = `u-${generateRandomToken(8)}`;
+    const nowIso = new Date().toISOString();
+    const displayName = cleanName.length >= 2 ? cleanName : 'NityaBloom Guest';
+    await c.env.DB.prepare(
+      `INSERT INTO users (id, name, phone, role, active_portal, zone_id, created_at)
+       VALUES (?, ?, ?, ?, NULL, 1, ?)`
+    )
+      .bind(newId, displayName, phone, resolvedRole, nowIso)
+      .run();
+
+    user = {
+      id: newId,
+      name: displayName,
+      phone,
+      role: resolvedRole,
+      active_portal: null,
+      zone_id: 1,
+      created_at: nowIso
+    };
+  } else {
+    const nextName = cleanName.length >= 2 ? cleanName : user.name;
+    const nextRole = resolvedRole === 'admin' ? 'admin' : resolvedRole === 'rider' ? 'rider' : user.role;
+    if (nextName !== user.name || nextRole !== user.role) {
+      await c.env.DB.prepare(`UPDATE users SET name = ?, role = ? WHERE id = ?`)
+        .bind(nextName, nextRole, user.id)
+        .run();
+      user.name = nextName;
+      user.role = nextRole;
+    }
+  }
+
+  const { token, expiresAt } = await createSession(c, user.id);
+  return { token, expiresAt, user };
 }
 
 authRoutes.post('/otp/send', async (c) => {
@@ -81,7 +143,31 @@ authRoutes.post('/otp/send', async (c) => {
     ok: true,
     phone,
     expires_in_seconds: 300,
+    whatsappConfigured: isWhatsAppConfigured(c.env),
     ...(isDev ? { dev_otp: otp } : {})
+  });
+});
+
+// Direct / demo entry when WhatsApp Cloud API is not yet configured
+authRoutes.post('/demo-entry', async (c) => {
+  if (isWhatsAppConfigured(c.env)) {
+    return c.json({ error: 'Direct entry is disabled when WhatsApp OTP is configured' }, 403);
+  }
+  const body = await c.req
+    .json<{ phone?: string; name?: string }>()
+    .catch(() => ({} as { phone?: string; name?: string }));
+  const phone = normalizeIndianPhone(body.phone);
+  if (!phone) {
+    return c.json({ error: 'Invalid Indian mobile number. Expected 10-digit or +91XXXXXXXXXX.' }, 400);
+  }
+  const { token, expiresAt, user } = await upsertAndIssueSession(c, phone, body.name);
+  return c.json({
+    ok: true,
+    directEntry: true,
+    token,
+    expires_at: expiresAt,
+    user,
+    active_portal: user.active_portal
   });
 });
 
@@ -125,52 +211,7 @@ authRoutes.post('/otp/verify', async (c) => {
   }
 
   await c.env.SESSIONS.delete(kvKey);
-
-  const adminSet = parseAdminPhones(c.env.ADMIN_PHONES);
-  const riderRow = await c.env.DB.prepare(`SELECT id FROM riders WHERE phone = ?`).bind(phone).first<{ id: string }>();
-  const resolvedRole = adminSet.has(phone) ? 'admin' : riderRow ? 'rider' : 'customer';
-
-  let user = await c.env.DB.prepare(
-    `SELECT id, name, phone, role, active_portal, zone_id, created_at FROM users WHERE phone = ?`
-  )
-    .bind(phone)
-    .first<AuthUser>();
-
-  const cleanName = (body.name || '').trim().slice(0, 100);
-
-  if (!user) {
-    const newId = `u-${generateRandomToken(8)}`;
-    const nowIso = new Date().toISOString();
-    const displayName = cleanName.length >= 2 ? cleanName : 'NityaBloom Guest';
-    await c.env.DB.prepare(
-      `INSERT INTO users (id, name, phone, role, active_portal, zone_id, created_at)
-       VALUES (?, ?, ?, ?, NULL, 1, ?)`
-    )
-      .bind(newId, displayName, phone, resolvedRole, nowIso)
-      .run();
-
-    user = {
-      id: newId,
-      name: displayName,
-      phone,
-      role: resolvedRole,
-      active_portal: null,
-      zone_id: 1,
-      created_at: nowIso
-    };
-  } else {
-    const nextName = cleanName.length >= 2 ? cleanName : user.name;
-    const nextRole = resolvedRole === 'admin' ? 'admin' : resolvedRole === 'rider' ? 'rider' : user.role;
-    if (nextName !== user.name || nextRole !== user.role) {
-      await c.env.DB.prepare(`UPDATE users SET name = ?, role = ? WHERE id = ?`)
-        .bind(nextName, nextRole, user.id)
-        .run();
-      user.name = nextName;
-      user.role = nextRole;
-    }
-  }
-
-  const { token, expiresAt } = await createSession(c, user.id);
+  const { token, expiresAt, user } = await upsertAndIssueSession(c, phone, body.name);
 
   return c.json({
     ok: true,
