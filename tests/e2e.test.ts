@@ -364,3 +364,59 @@ test('5. OWASP Security Regression: Auth/IDOR, OTP secrecy, webhook replay, vali
   const replayData = (await replayRes.json()) as { duplicate: boolean };
   assert.equal(replayData.duplicate, true);
 });
+
+test('6. Admin Dashboard End-to-End: Role Auth, D1 Admin Endpoints, Zones 1-5 & Static Screens', async () => {
+  // Admin sign-in via demo-entry with ADMIN_PHONES number
+  const demoAdminRes = await fetch(`${BASE_URL}/api/v1/auth/demo-entry`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ phone: '+919900111222', name: 'NityaBloom Admin' })
+  });
+  assert.equal(demoAdminRes.status, 200);
+  const demoAdminData = (await demoAdminRes.json()) as { user: { role: string } };
+  assert.equal(demoAdminData.user.role, 'admin');
+  const setCookie = demoAdminRes.headers.get('set-cookie') || '';
+  const freshAdminCookie = setCookie.split(';')[0];
+  assert.ok(freshAdminCookie.includes('nb_session='));
+
+  // All admin endpoints return 200 for authenticated admin
+  const adminEndpoints = [
+    '/api/v1/admin/orders',
+    '/api/v1/admin/catalog',
+    '/api/v1/admin/quotes',
+    '/api/v1/admin/riders',
+    '/api/v1/admin/customers'
+  ];
+  for (const ep of adminEndpoints) {
+    const res = await fetch(`${BASE_URL}${ep}`, { headers: { Cookie: freshAdminCookie } });
+    assert.equal(res.status, 200, `${ep} should return 200 for admin`);
+  }
+
+  // Zones 1-5 match Malur, Chikka Tirupathi, Varthur, Yeshwanthpur, Jayanagar & JP Nagar
+  const zRes = await fetch(`${BASE_URL}/api/v1/zones?portal=home`);
+  assert.equal(zRes.status, 200);
+  const zData = (await zRes.json()) as { zones: Array<{ name: string; areas: string }> };
+  const expectedAreas = ['Malur', 'Chikka Tirupathi', 'Varthur', 'Yeshwanthpur', 'Jayanagar & JP Nagar'];
+  for (const area of expectedAreas) {
+    assert.ok(zData.zones.some((z) => `${z.name} ${z.areas}`.includes(area)), `Zones should include ${area}`);
+  }
+
+  // Admin HTML screens, portal entry, and state auth gate load cleanly
+  const [idxRes, portalRes, adminOrdHtmlRes, stateJsRes] = await Promise.all([
+    fetch(`${BASE_URL}/`),
+    fetch(`${BASE_URL}/stitch_ntiyabloom_2.0/nityabloom_choose_portal/code.html`),
+    fetch(`${BASE_URL}/stitch_ntiyabloom_2.0/nityabloom_admin_orders/code.html`),
+    fetch(`${BASE_URL}/shared/nityabloom-state.js`)
+  ]);
+  assert.equal(idxRes.status, 200);
+  assert.equal(portalRes.status, 200);
+  assert.equal(adminOrdHtmlRes.status, 200);
+  assert.equal(stateJsRes.status, 200);
+
+  const idxHtml = await idxRes.text();
+  const portalHtml = await portalRes.text();
+  const stateJs = await stateJsRes.text();
+  assert.ok(idxHtml.includes('nityabloom_admin_orders'));
+  assert.ok(portalHtml.includes('admin-portal-entry'));
+  assert.ok(stateJs.includes('renderAdminAuthGate'));
+});

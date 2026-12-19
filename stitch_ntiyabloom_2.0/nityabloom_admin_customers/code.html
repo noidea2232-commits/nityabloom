@@ -237,6 +237,17 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           }
           return map.get(key);
         }
+        const dbCustomers = S.getAdminCustomers ? S.getAdminCustomers() : [];
+        dbCustomers.forEach((dc) => {
+          const entry = ensure(dc.phone, dc.name || 'NityaBloom Customer', dc.zone_id ? ('Zone ' + dc.zone_id + ', Bengaluru') : 'Bengaluru');
+          if (dc.active_portal) {
+            const pLabel = dc.active_portal === 'hotel' ? 'Hotel & Canteen' : (dc.active_portal === 'custom' ? 'Custom' : 'Home');
+            if (!entry.portals.includes(pLabel)) entry.portals.push(pLabel);
+          }
+          if (dc.total_orders && !entry.totalOrders) {
+            entry.totalOrders = Number(dc.total_orders) || 0;
+          }
+        });
         const u = S.getUser();
         const z = S.getZone();
         if (u && u.phone) {
@@ -331,6 +342,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       backdrop.addEventListener('click', e => { if (e.target === backdrop) backdrop.classList.add('hidden'); });
 
       renderTable();
+      window.addEventListener('nb:state-hydrated', renderTable);
     })();
   </script>
 

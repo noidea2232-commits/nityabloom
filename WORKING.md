@@ -163,3 +163,15 @@ Required environment secrets/vars for production (see `.dev.vars.example`):
 1. **Customer OTP & Checkout:** Open `/`, log in with WhatsApp OTP, select Zone 1, add item to cart, complete PhonePe payment, and confirm `delivery_otp` appears on the order tracking page.
 2. **Rider APK & Live Google Maps:** Sign in on Rider APK (`POST /api/v1/auth/otp/verify` + `X-Rider-App-Key`), toggle duty ON (`POST /api/v1/rider/duty`), accept order, stream GPS (`POST /api/v1/rider/orders/:id/location`), and verify live marker movement on Google Maps (`OrderTrackingRoom`).
 3. **Doorstep Handover & GPS Wipe:** Submit 4-digit `delivery_otp` (`POST /api/v1/rider/orders/:id/verify-otp`) and confirm status transitions to `Delivered` with `rider_lat`/`rider_lng` cleared.
+
+---
+
+## 7. Admin Dashboard Entry & Role Setup
+- **Direct Entry URLs:**
+  - `/#screen=nityabloom_admin_orders` — Orders & Dispatch Queue
+  - `/#screen=nityabloom_admin_catalog` — Catalog & Stock Management
+  - `/#screen=nityabloom_admin_pricing_slots` — Dynamic Pricing, Zones (Malur, Chikka Tirupathi, Varthur, Yeshwanthpur, Jayanagar & JP Nagar) & Delivery Slots
+  - `/#screen=nityabloom_admin_quotes_dispatch` — Custom Quotes & Rider Assignment
+  - `/#screen=nityabloom_admin_customers` — Customer Directory
+- **Portal Navigation:** `nityabloom_choose_portal` displays an **Open Admin Operations Portal** button when signed in with `role: 'admin'`, plus a discreet **Staff / Admin Portal** link in the footer.
+- **Role Gating (`401`/`403`):** Opening any `nityabloom_admin_*` screen while unauthenticated (`401`) or signed in as a non-admin (`403`) renders an inline Admin Sign-In Gate (`renderAdminAuthGate` in `shared/nityabloom-state.js`) requiring a phone number listed in `ADMIN_PHONES` (e.g. `+919900111222` in local dev, or configured via `npx wrangler secret put ADMIN_PHONES --env production`).

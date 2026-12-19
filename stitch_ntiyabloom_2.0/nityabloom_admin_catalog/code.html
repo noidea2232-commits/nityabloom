@@ -1070,6 +1070,13 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       }
       renderCategories();
       renderItems();
+      window.addEventListener('nb:state-hydrated', () => {
+        if (unpublishedCount === 0) {
+          catalogData = window.NityaBloomState.getCatalogDraft();
+          renderCategories();
+          renderItems();
+        }
+      });
     })();
   </script>
 

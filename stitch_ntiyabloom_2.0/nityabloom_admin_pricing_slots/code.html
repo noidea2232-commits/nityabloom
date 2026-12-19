@@ -589,6 +589,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           list.push({ id: 'z-' + Date.now(), name, areas, fee, adj });
         }
         window.NityaBloomState.savePricingConfig(data);
+        const savedZone = existing || list[list.length - 1];
+        if (savedZone && window.NityaBloomState.saveZoneToBackend) {
+          window.NityaBloomState.saveZoneToBackend(currentPortal, savedZone).catch(() => {});
+        }
         document.getElementById('zone-dialog-backdrop').classList.add('hidden');
         renderZones();
         showToast('Saved delivery zone');
@@ -618,6 +622,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           if (sl) {
             sl.enabled = !sl.enabled;
             window.NityaBloomState.savePricingConfig(data);
+            if (window.NityaBloomState.saveSlotToBackend) {
+              window.NityaBloomState.saveSlotToBackend(currentPortal, sl).catch(() => {});
+            }
             renderSlots();
             showToast(sl.name + (sl.enabled ? ' enabled' : ' disabled'));
           }
@@ -634,6 +641,11 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             });
           }
           window.NityaBloomState.savePricingConfig(data);
+          if (window.NityaBloomState.saveSlotToBackend && data[currentPortal].slots) {
+            data[currentPortal].slots.forEach((sl) => {
+              window.NityaBloomState.saveSlotToBackend(currentPortal, sl).catch(() => {});
+            });
+          }
           showToast('Saved slot settings live');
         }
         if (e.target.closest('#save-custom-settings')) {
@@ -651,6 +663,15 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       renderRates();
       renderZones();
       renderSlots();
+      window.addEventListener('nb:state-hydrated', () => {
+        const fresh = window.NityaBloomState.getPricingConfig();
+        ['home', 'hotel', 'custom'].forEach((p) => {
+          if (fresh[p]) data[p] = fresh[p];
+        });
+        renderRates();
+        renderZones();
+        renderSlots();
+      });
     })();
   </script>
 

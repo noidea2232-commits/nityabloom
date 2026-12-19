@@ -565,6 +565,26 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       renderQuoteList();
       renderQuoteDetail();
       renderDispatch();
+      window.addEventListener('nb:state-hydrated', () => {
+        quoteRequests = loadQuoteRequests();
+        dispatchState = computeDispatchState();
+        unassignedOrders = dispatchState.unassigned;
+        activeTrips = dispatchState.trips;
+        const freshRiders = window.NityaBloomState.getRiders();
+        if (freshRiders && freshRiders.length) {
+          riders.length = 0;
+          freshRiders.forEach((r) => riders.push(r));
+        }
+        if (!quoteRequests.find((x) => x.id === activeQuoteId) && quoteRequests[0]) {
+          activeQuoteId = quoteRequests[0].id;
+        }
+        if (!unassignedOrders.find((o) => o.id === selectedOrderId)) {
+          selectedOrderId = unassignedOrders[0] ? unassignedOrders[0].id : null;
+        }
+        renderQuoteList();
+        renderQuoteDetail();
+        renderDispatch();
+      });
     })();
   </script>
 

@@ -19,6 +19,7 @@
     CATALOG_META: 'nb_admin_catalog_meta_v1',
     PRICING_CONFIG: 'nb_pricing_config_v1',
     RIDERS: 'nb_riders_v1',
+    CUSTOMERS: 'nb_admin_customers_v1',
     HOTEL_WINDOW: 'nb_hotel_window_v1'
   };
 
@@ -764,6 +765,105 @@
     return { stop: stop };
   }
 
+  function renderAdminAuthGate(statusCode, currentRole) {
+    if (document.getElementById('nb-admin-auth-gate')) return;
+    var overlay = document.createElement('div');
+    overlay.id = 'nb-admin-auth-gate';
+    overlay.setAttribute('data-nb-local', 'true');
+    overlay.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(43,38,34,0.62);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:16px;font-family:"Nunito",sans-serif;';
+
+    var title = statusCode === 403 ? 'Admin access required (403)' : 'Admin sign-in required (401)';
+    var subtitle = statusCode === 403
+      ? 'You are currently signed in with role "' + (currentRole || 'customer') + '". Sign in with an approved Admin phone number (configured in ADMIN_PHONES) to access the Operations Portal.'
+      : 'Sign in with an approved Admin phone number (configured in ADMIN_PHONES) to manage orders, catalog, pricing, quotes, and dispatch.';
+
+    overlay.innerHTML =
+      '<div style="width:100%;max-width:440px;background:#E8E4DD;color:#2B2622;border-radius:28px;padding:28px;box-shadow:16px 16px 36px rgba(43,38,34,0.35),-8px -8px 24px #FFFFFF;display:flex;flex-direction:column;gap:16px;">' +
+        '<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">' +
+          '<span style="padding:4px 12px;border-radius:22px;background:#F2D5D3;color:#7C1F1C;font-size:12px;font-weight:800;">HTTP ' + statusCode + '</span>' +
+          '<a href="../nityabloom_choose_portal/code.html" id="nb-admin-gate-back" style="font-size:13px;font-weight:700;color:#5C554D;text-decoration:underline;">Choose Portal</a>' +
+        '</div>' +
+        '<h2 style="font-family:\'Fraunces\',serif;font-weight:600;font-size:24px;line-height:30px;margin:0;color:#2B2622;">' + title + '</h2>' +
+        '<p style="font-size:14px;line-height:20px;margin:0;color:#5C554D;">' + subtitle + '</p>' +
+        '<form id="nb-admin-gate-form" style="display:flex;flex-direction:column;gap:12px;">' +
+          '<label style="font-size:12px;font-weight:700;color:#2B2622;">Admin Phone (+91XXXXXXXXXX)</label>' +
+          '<input id="nb-admin-gate-phone" type="tel" required placeholder="+91 99001 11222" value="+91 99001 11222" style="width:100%;min-height:44px;padding:10px 14px;border:0;border-radius:18px;background:#EFEBE4;color:#2B2622;box-shadow:inset 4px 4px 9px #CBC5BA,inset -4px -4px 9px #FFFFFF;font-size:15px;" />' +
+          '<div id="nb-admin-gate-otp-wrap" style="display:none;flex-direction:column;gap:6px;">' +
+            '<label style="font-size:12px;font-weight:700;color:#2B2622;">4-digit OTP</label>' +
+            '<input id="nb-admin-gate-otp" type="text" maxlength="4" placeholder="1234" style="width:100%;min-height:44px;padding:10px 14px;border:0;border-radius:18px;background:#EFEBE4;color:#2B2622;box-shadow:inset 4px 4px 9px #CBC5BA,inset -4px -4px 9px #FFFFFF;font-size:15px;" />' +
+          '</div>' +
+          '<p id="nb-admin-gate-err" style="display:none;font-size:13px;font-weight:700;color:#9F2B26;margin:0;"></p>' +
+          '<div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:4px;">' +
+            '<button type="submit" id="nb-admin-gate-demo" style="flex:1;min-height:44px;padding:10px 16px;border:0;border-radius:22px;background:#2B2622;color:#FFFFFF;font-weight:800;font-size:14px;cursor:pointer;">Sign in (Direct / Demo)</button>' +
+            '<button type="button" id="nb-admin-gate-send-otp" style="min-height:44px;padding:10px 16px;border:0;border-radius:22px;background:#EFEBE4;color:#2B2622;box-shadow:4px 4px 9px #CBC5BA,-4px -4px 9px #FFFFFF;font-weight:700;font-size:13px;cursor:pointer;">Use OTP</button>' +
+          '</div>' +
+        '</form>' +
+      '</div>';
+
+    document.body.appendChild(overlay);
+
+    var backLink = document.getElementById('nb-admin-gate-back');
+    if (backLink) {
+      backLink.addEventListener('click', function (e) {
+        e.preventDefault();
+        navigate('nityabloom_choose_portal', '../nityabloom_choose_portal/code.html');
+      });
+    }
+
+    var errEl = document.getElementById('nb-admin-gate-err');
+    var otpWrap = document.getElementById('nb-admin-gate-otp-wrap');
+    var otpInput = document.getElementById('nb-admin-gate-otp');
+    var phoneInput = document.getElementById('nb-admin-gate-phone');
+    var otpMode = false;
+
+    document.getElementById('nb-admin-gate-send-otp').addEventListener('click', function () {
+      errEl.style.display = 'none';
+      var phone = phoneInput.value.trim();
+      sendOtp(phone, 'NityaBloom Admin').then(function (res) {
+        if (res && res.directEntrySupported && !res.devOtp) {
+          return directEntry(phone, 'NityaBloom Admin').then(function (d) {
+            if (d && d.user && d.user.role === 'admin') {
+              overlay.remove();
+              hydrateFromBackend();
+            } else {
+              errEl.textContent = 'Phone is not authorized as Admin (403).';
+              errEl.style.display = 'block';
+            }
+          });
+        }
+        otpMode = true;
+        otpWrap.style.display = 'flex';
+        if (res && res.devOtp) otpInput.value = res.devOtp;
+        document.getElementById('nb-admin-gate-demo').textContent = 'Verify OTP & Enter';
+      }).catch(function (err) {
+        errEl.textContent = err.message || 'Could not send OTP.';
+        errEl.style.display = 'block';
+      });
+    });
+
+    document.getElementById('nb-admin-gate-form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      errEl.style.display = 'none';
+      var phone = phoneInput.value.trim();
+      var promise = otpMode
+        ? verifyOtp(phone, otpInput.value.trim(), 'NityaBloom Admin')
+        : directEntry(phone, 'NityaBloom Admin');
+      promise.then(function (res) {
+        if (!res || !res.user || res.user.role !== 'admin') {
+          errEl.textContent = 'Access denied (403): This phone is not listed in ADMIN_PHONES.';
+          errEl.style.display = 'block';
+          return;
+        }
+        overlay.remove();
+        hydrateProfileChrome();
+        hydrateFromBackend();
+      }).catch(function (err) {
+        errEl.textContent = err.message || 'Admin sign-in failed.';
+        errEl.style.display = 'block';
+      });
+    });
+  }
+
   function hydrateFromBackend() {
     fireBackground(
       nbApi('/api/v1/catalog').then(function (cat) {
@@ -777,7 +877,14 @@
 
     fireBackground(
       nbApi('/api/v1/auth/me').then(function (me) {
-        if (!me || !me.user) return;
+        var onAdminPage = detectPortalFromPage() === 'admin';
+        if (!me || !me.user) {
+          if (onAdminPage) renderAdminAuthGate(401, null);
+          return;
+        }
+        if (onAdminPage && me.user.role !== 'admin') {
+          renderAdminAuthGate(403, me.user.role);
+        }
         setUser({
           id: me.user.id,
           name: me.user.name,
@@ -796,6 +903,65 @@
           });
           writeJSON(KEYS.ADDRESSES, addrMap);
         }
+        var extraAdminCalls = me.user.role === 'admin' ? [
+          nbApi('/api/v1/admin/riders').then(function (rRes) {
+            if (rRes && Array.isArray(rRes.riders) && rRes.riders.length) {
+              writeJSON(KEYS.RIDERS, rRes.riders.map(function (r) {
+                return {
+                  id: r.id,
+                  name: r.name,
+                  phone: r.phone,
+                  hub: r.hub_name || 'Indiranagar Hub',
+                  status: r.duty_status === 'on' ? 'On Duty' : 'Off Duty',
+                  vehicle: r.vehicle_no || 'Two-wheeler'
+                };
+              }));
+            }
+          }).catch(function () {}),
+          nbApi('/api/v1/admin/customers').then(function (cRes) {
+            if (cRes && Array.isArray(cRes.customers)) {
+              writeJSON(KEYS.CUSTOMERS, cRes.customers);
+            }
+          }).catch(function () {}),
+          Promise.all([
+            nbApi('/api/v1/zones'),
+            nbApi('/api/v1/slots')
+          ]).then(function (zs) {
+            var zRes = zs[0];
+            var sRes = zs[1];
+            var cfg = getPricingConfig();
+            if (zRes && Array.isArray(zRes.zones) && zRes.zones.length) {
+              ['home', 'hotel', 'custom'].forEach(function (p) {
+                var pZones = zRes.zones.filter(function (z) { return z.portal === p; }).map(function (z) {
+                  return {
+                    id: z.id,
+                    name: z.name,
+                    areas: z.areas,
+                    fee: Math.round((Number(z.fee_paise) || 0) / 100),
+                    adj: Number(z.rate_adjustment_pct) || 0
+                  };
+                });
+                if (pZones.length) cfg[p].zones = pZones;
+              });
+            }
+            if (sRes && Array.isArray(sRes.slots) && sRes.slots.length) {
+              ['home', 'hotel', 'custom'].forEach(function (p) {
+                var pSlots = sRes.slots.filter(function (s) { return s.portal === p; }).map(function (s) {
+                  return {
+                    id: s.id,
+                    name: s.name,
+                    window: s.window_label,
+                    fee: Math.round((Number(s.fee_paise) || 0) / 100),
+                    enabled: Number(s.enabled) === 1
+                  };
+                });
+                if (pSlots.length) cfg[p].slots = pSlots;
+              });
+            }
+            writeJSON(KEYS.PRICING_CONFIG, cfg);
+          }).catch(function () {})
+        ] : [];
+
         return Promise.all([
           nbApi('/api/v1/cart').then(function (cartRes) {
             if (cartRes && cartRes.items && Object.keys(cartRes.items).length) {
@@ -853,9 +1019,11 @@
               }));
             }
           }).catch(function () {})
-        ]).then(function () {
+        ].concat(extraAdminCalls)).then(function () {
           try { global.dispatchEvent(new CustomEvent('nb:state-hydrated')); } catch (e) {}
         });
+      }).catch(function () {
+        if (detectPortalFromPage() === 'admin') renderAdminAuthGate(401, null);
       })
     );
   }
@@ -1213,7 +1381,24 @@
         }
       });
     });
-    if (updated) writeJSON(KEYS.ORDERS, all);
+    if (updated) {
+      writeJSON(KEYS.ORDERS, all);
+      var curUser = getUser();
+      if (curUser && curUser.role === 'admin') {
+        if (patch.rider && patch.rider !== 'Unassigned') {
+          fireBackground(nbApi('/api/v1/admin/orders/' + encodeURIComponent(orderId) + '/assign-rider', {
+            method: 'POST',
+            body: { riderName: patch.rider }
+          }));
+        }
+        if (patch.badge) {
+          fireBackground(nbApi('/api/v1/admin/orders/' + encodeURIComponent(orderId) + '/status', {
+            method: 'POST',
+            body: { status_badge: patch.badge }
+          }));
+        }
+      }
+    }
     return updated;
   }
 
@@ -1312,8 +1497,53 @@
         found = q;
       }
     });
-    if (found) writeJSON(KEYS.QUOTES, list);
+    if (found) {
+      writeJSON(KEYS.QUOTES, list);
+      var curUser = getUser();
+      if (curUser && curUser.role === 'admin' && patch && patch.status === 'Quoted') {
+        fireBackground(nbApi('/api/v1/admin/quotes/' + encodeURIComponent(quoteId) + '/send-quote', {
+          method: 'POST',
+          body: {
+            items: found.items || [],
+            deliveryFee: found.deliveryFee || 0,
+            notes: found.notes || ''
+          }
+        }));
+      }
+    }
     return found;
+  }
+
+  function getAdminCustomers() {
+    return readJSON(KEYS.CUSTOMERS, []);
+  }
+
+  function saveZoneToBackend(portal, zone) {
+    return nbApi('/api/v1/admin/zones', {
+      method: 'POST',
+      body: {
+        id: zone.id,
+        portal: portal,
+        name: zone.name,
+        areas: zone.areas,
+        fee: zone.fee,
+        adj: zone.adj
+      }
+    });
+  }
+
+  function saveSlotToBackend(portal, slot) {
+    return nbApi('/api/v1/admin/slots', {
+      method: 'POST',
+      body: {
+        id: slot.id,
+        portal: portal,
+        name: slot.name,
+        window: slot.window,
+        fee: slot.fee,
+        enabled: slot.enabled
+      }
+    });
   }
 
   function markQuotePaid(quoteId) {
@@ -1675,6 +1905,9 @@
     openAddressesModal: openAddressesModal,
     getOrders: getOrders,
     getAllOrders: getAllOrders,
+    getAdminCustomers: getAdminCustomers,
+    saveZoneToBackend: saveZoneToBackend,
+    saveSlotToBackend: saveSlotToBackend,
     addOrder: addOrder,
     updateOrder: updateOrder,
     getSelectedOrder: getSelectedOrder,

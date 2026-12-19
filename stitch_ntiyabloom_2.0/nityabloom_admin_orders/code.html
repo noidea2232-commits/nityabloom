@@ -493,6 +493,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       });
 
       renderTable();
+      window.addEventListener('nb:state-hydrated', renderTable);
     })();
   </script>
 
