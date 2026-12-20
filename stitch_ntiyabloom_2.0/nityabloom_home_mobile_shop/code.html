@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="en"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>NityaBloom Home (Mobile) — Shop</title>
+  <title>NityaBloom Home (Mobile) â€” Shop</title>
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
   <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
 globalThis.tailwind = globalThis.tailwind || {};
@@ -117,10 +117,12 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 </head>
 <body class="bg-surface text-on-surface font-body min-h-screen flex flex-col justify-between" data-stitch-vh="min-h-screen===min-h-screen">
 
-  <!-- Mobile Header (Home Portal Only, No Switcher) -->
-  <header class="bg-surface shadow-raised px-md py-sm flex items-center justify-between gap-sm sticky top-0 z-20">
+  <!-- Mobile Header (Home Portal + Admin Access) -->
+  <header class="nb-sticky-header px-md py-sm flex items-center justify-between gap-sm sticky top-0 z-20">
     <div class="flex items-center gap-sm min-w-0">
-      <img src="../../images/logo.svg" alt="NityaBloom" class="h-8 w-auto object-contain shrink-0">
+      <a href="../nityabloom_home_shop/code.html" aria-label="NityaBloom Home Shop">
+        <img src="../../images/logo-brand.png" alt="NityaBloom" class="nb-logo-img h-8 w-auto shrink-0" onerror="this.style.display='none';">
+      </a>
       <span class="inline-flex items-center gap-xs px-sm py-xs rounded-pill bg-marigold-tint text-on-marigold-tint font-label text-label-sm whitespace-nowrap">
         <i data-lucide="home" class="w-3.5 h-3.5" stroke-width="2" aria-hidden="true"></i>
         <span>Home</span>
@@ -128,14 +130,15 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     </div>
 
     <div class="flex items-center gap-xs">
-      <span class="min-h-touch-min px-sm rounded-pill shadow-raised-sm bg-surface inline-flex items-center gap-xs font-label text-label-sm text-on-surface whitespace-nowrap">
-        <i data-lucide="map-pin" class="w-3.5 h-3.5 text-on-surface-variant" stroke-width="2" aria-hidden="true"></i>
-        <span>Indiranagar</span>
-      </span>
+      <button type="button" data-zone-trigger="true" data-nb-local="true" class="min-h-touch-min px-sm rounded-pill shadow-raised-sm bg-surface inline-flex items-center gap-xs font-label text-label-sm text-on-surface whitespace-nowrap cursor-pointer">
+        <i data-lucide="map-pin" class="w-3.5 h-3.5 text-primary" stroke-width="2" aria-hidden="true"></i>
+        <span data-zone-label>Malur</span>
+      </button>
       <a id="header-cart-btn" href="../nityabloom_home_mobile_cart/code.html" aria-label="Cart" class="min-h-touch-min min-w-touch-min px-sm rounded-pill shadow-raised-sm bg-surface text-on-surface focus-ring inline-flex items-center justify-center gap-xs">
-        <i data-lucide="shopping-bag" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
-        <span id="header-cart-count" aria-live="polite" class="font-tabular text-tabular-md tabular-nums">1</span>
+        <i data-lucide="shopping-bag" class="w-4 h-4 text-primary" stroke-width="2" aria-hidden="true"></i>
+        <span id="header-cart-count" data-header-cart-count="true" aria-live="polite" class="font-tabular text-tabular-md tabular-nums">1</span>
       </a>
+      <button type="button" data-admin-access="true" data-nb-local="true" aria-label="Admin portal" class="min-h-touch-min px-xs rounded-button text-on-surface-variant font-label text-label-sm cursor-pointer">Admin</button>
     </div>
   </header>
 
@@ -161,17 +164,17 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       </div>
       <div class="flex flex-col gap-xs min-w-0">
         <h1 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Today&#39;s fresh picks</h1>
-        <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Morning harvest, delivered in 30–40 min.</p>
+        <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Morning harvest, delivered in 30â€“40 min.</p>
       </div>
     </section>
 
     <!-- Category Pills -->
     <nav aria-label="Categories" class="min-w-0 w-full flex items-center gap-xs overflow-x-auto pb-xs">
-      <button type="button" data-cat="All" class="cat-pill min-h-touch-min px-md py-xs rounded-pill shadow-pressed bg-surface-secondary text-on-surface font-label text-label-sm whitespace-nowrap cursor-pointer focus-ring">All</button>
-      <button type="button" data-cat="Flowers" class="cat-pill min-h-touch-min px-md py-xs rounded-pill shadow-raised-sm bg-surface text-on-surface-variant font-label text-label-sm whitespace-nowrap cursor-pointer focus-ring">Flowers</button>
-      <button type="button" data-cat="Vegetables" class="cat-pill min-h-touch-min px-md py-xs rounded-pill shadow-raised-sm bg-surface text-on-surface-variant font-label text-label-sm whitespace-nowrap cursor-pointer focus-ring">Vegetables</button>
-      <button type="button" data-cat="Fruits" class="cat-pill min-h-touch-min px-md py-xs rounded-pill shadow-raised-sm bg-surface text-on-surface-variant font-label text-label-sm whitespace-nowrap cursor-pointer focus-ring">Fruits</button>
-      <button type="button" data-cat="Pooja essentials" class="cat-pill min-h-touch-min px-md py-xs rounded-pill shadow-raised-sm bg-surface text-on-surface-variant font-label text-label-sm whitespace-nowrap cursor-pointer focus-ring">Pooja</button>
+      <button type="button" data-cat="All" class="cat-pill is-active nb-pill-switch min-h-touch-min px-md py-xs rounded-pill shadow-raised-sm bg-surface text-on-surface font-label text-label-sm whitespace-nowrap cursor-pointer focus-ring">All</button>
+      <button type="button" data-cat="Flowers" class="cat-pill nb-pill-switch min-h-touch-min px-md py-xs rounded-pill shadow-raised-sm bg-surface text-on-surface-variant font-label text-label-sm whitespace-nowrap cursor-pointer focus-ring">Flowers</button>
+      <button type="button" data-cat="Vegetables" class="cat-pill nb-pill-switch min-h-touch-min px-md py-xs rounded-pill shadow-raised-sm bg-surface text-on-surface-variant font-label text-label-sm whitespace-nowrap cursor-pointer focus-ring">Vegetables</button>
+      <button type="button" data-cat="Fruits" class="cat-pill nb-pill-switch min-h-touch-min px-md py-xs rounded-pill shadow-raised-sm bg-surface text-on-surface-variant font-label text-label-sm whitespace-nowrap cursor-pointer focus-ring">Fruits</button>
+      <button type="button" data-cat="Pooja essentials" class="cat-pill nb-pill-switch min-h-touch-min px-md py-xs rounded-pill shadow-raised-sm bg-surface text-on-surface-variant font-label text-label-sm whitespace-nowrap cursor-pointer focus-ring">Pooja</button>
     </nav>
 
     <!-- Mobile Product Cards -->
@@ -186,8 +189,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     <!-- Sticky Cart Bar -->
     <div id="sticky-cart-bar" class="bg-dark-bar text-on-dark-bar rounded-button px-md py-xs flex items-center justify-between gap-sm">
       <div class="flex flex-col">
-        <span id="sticky-cart-summary" class="font-tabular text-tabular-md tabular-nums">2 items · ₹185</span>
-        <span class="font-label text-label-sm text-on-dark-bar">Express 30–40 min available</span>
+        <span id="sticky-cart-summary" class="font-tabular text-tabular-md tabular-nums">2 items Â· â‚¹185</span>
+        <span class="font-label text-label-sm text-on-dark-bar">Express 30â€“40 min available</span>
       </div>
       <a href="../nityabloom_home_mobile_cart/code.html" class="min-h-touch-min px-md py-xs rounded-button bg-primary text-on-primary font-tabular text-tabular-md inline-flex items-center gap-xs whitespace-nowrap focus-ring">
         <span>View cart</span>
@@ -195,19 +198,23 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       </a>
     </div>
 
-    <!-- Bottom Navigation Bar (Home Portal Own Items) -->
-    <nav aria-label="Home mobile navigation" class="grid grid-cols-3 gap-xs pt-xs">
-      <a href="../nityabloom_home_mobile_shop/code.html" aria-current="page" class="min-h-touch-min rounded-button shadow-pressed bg-surface-secondary text-on-surface flex flex-col items-center justify-center gap-xs py-xs focus-ring">
+    <!-- Bottom Navigation Bar (Home Portal Only: Shop, Orders, Cart, Account) -->
+    <nav aria-label="Home mobile navigation" class="nb-bottom-nav rounded-card px-xs py-xs grid grid-cols-4 gap-xs pt-xs">
+      <a href="../nityabloom_home_mobile_shop/code.html" aria-current="page" class="nb-bottom-nav-item is-active min-h-[48px] flex flex-col items-center justify-center gap-xs py-xs focus-ring">
         <i data-lucide="store" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
         <span class="font-label text-label-sm">Shop</span>
       </a>
-      <a href="../nityabloom_home_mobile_order_tracking_nb_10482/code.html" class="min-h-touch-min rounded-button bg-surface text-on-surface-variant flex flex-col items-center justify-center gap-xs py-xs focus-ring">
+      <a href="../nityabloom_home_orders/code.html" class="nb-bottom-nav-item min-h-[48px] flex flex-col items-center justify-center gap-xs py-xs focus-ring">
         <i data-lucide="package" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
         <span class="font-label text-label-sm">Orders</span>
       </a>
-      <a href="../nityabloom_home_mobile_cart/code.html" class="min-h-touch-min rounded-button bg-surface text-on-surface-variant flex flex-col items-center justify-center gap-xs py-xs focus-ring">
-        <i data-lucide="shopping-bag" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
+      <a href="../nityabloom_home_mobile_cart/code.html" class="nb-bottom-nav-item min-h-[48px] flex flex-col items-center justify-center gap-xs py-xs focus-ring">
+        <i data-lucide="shopping-basket" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
         <span class="font-label text-label-sm">Cart</span>
+      </a>
+      <a href="../nityabloom_home_account/code.html" class="nb-bottom-nav-item min-h-[48px] flex flex-col items-center justify-center gap-xs py-xs focus-ring">
+        <i data-lucide="user" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
+        <span class="font-label text-label-sm">Account</span>
       </a>
     </nav>
   </div>
@@ -260,7 +267,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       function updateCartSummary() {
         const summary = window.NityaBloomState.getPortalSummary('home');
         document.getElementById('header-cart-count').textContent = summary.count;
-        document.getElementById('sticky-cart-summary').textContent = summary.count + (summary.count === 1 ? ' item' : ' items') + ' · ' + window.NityaBloomState.formatINR(summary.total);
+        document.getElementById('sticky-cart-summary').textContent = summary.count + (summary.count === 1 ? ' item' : ' items') + ' Â· ' + window.NityaBloomState.formatINR(summary.total);
       }
 
       function goToMobileCart(e) {
@@ -300,7 +307,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               <div class="flex-1 min-w-0 flex flex-col gap-xs">
                 <h2 class="font-title text-body-lg text-on-surface">${p.name}</h2>
                 <div class="flex items-center justify-between gap-xs">
-                  <span class="font-price text-title-lg text-on-surface tabular-nums">₹${pack.price}</span>
+                  <span class="font-price text-title-lg text-on-surface tabular-nums">â‚¹${pack.price}</span>
                   <button type="button" data-nb-local="true" data-open-pack="${p.id}" class="min-h-touch-min px-sm py-xs rounded-pill shadow-pressed bg-surface-secondary text-on-surface font-label text-label-sm inline-flex items-center gap-xs cursor-pointer focus-ring whitespace-nowrap">
                     <span>${pack.label}</span>
                     <i data-lucide="chevron-down" class="w-3.5 h-3.5" stroke-width="2" aria-hidden="true"></i>
@@ -339,12 +346,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           activeCat = pill.dataset.cat;
           document.querySelectorAll('.cat-pill').forEach(b => {
             const active = b.dataset.cat === activeCat;
-            b.classList.toggle('shadow-pressed', active);
-            b.classList.toggle('bg-surface-secondary', active);
-            b.classList.toggle('text-on-surface', active);
-            b.classList.toggle('shadow-raised-sm', !active);
-            b.classList.toggle('bg-surface', !active);
-            b.classList.toggle('text-on-surface-variant', !active);
+            b.classList.toggle('is-active', active);
           });
           renderProducts();
         });
@@ -360,7 +362,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             document.getElementById('pack-sheet-options').innerHTML = p.packs.map((pk, idx) => `
               <button type="button" data-nb-local="true" data-pick-pack="${idx}" class="min-h-touch-min px-md py-sm rounded-button flex items-center justify-between gap-sm cursor-pointer focus-ring ${idx === p.selectedPack ? 'shadow-pressed bg-surface-secondary text-on-surface' : 'shadow-raised-sm bg-surface text-on-surface'}">
                 <span class="font-body text-body-md">${pk.label}</span>
-                <span class="font-tabular text-tabular-md tabular-nums">₹${pk.price}</span>
+                <span class="font-tabular text-tabular-md tabular-nums">â‚¹${pk.price}</span>
               </button>
             `).join('');
             document.getElementById('pack-sheet-backdrop').classList.remove('hidden');

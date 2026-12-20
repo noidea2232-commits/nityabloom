@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="en"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>NityaBloom Custom — My Quotations</title>
+  <title>NityaBloom Custom â€” My Quotations</title>
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
   <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
 globalThis.tailwind = globalThis.tailwind || {};
@@ -91,50 +91,46 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     .tabular-nums { font-variant-numeric: tabular-nums; }
   </style>
 </head>
-<body class="bg-surface text-on-surface font-body min-h-screen flex flex-col" data-stitch-vh="min-h-screen===min-h-screen">
+<body class="bg-surface text-on-surface font-body min-h-screen flex flex-col pb-20 md:pb-0" data-stitch-vh="min-h-screen===min-h-screen">
 
-  <div class="w-full max-w-[1200px] mx-auto px-md md:px-xl py-lg flex-1 flex flex-col gap-xl">
-
-    <!-- Custom Portal Header -->
-    <header class="bg-surface rounded-card shadow-raised px-lg py-md flex flex-wrap items-center justify-between gap-md">
-      <div class="flex flex-wrap items-center gap-md">
-        <a href="../nityabloom_custom_new_request/code.html" class="focus-ring rounded-well inline-flex items-center shrink-0">
-          <img src="../../images/logo.svg" alt="NityaBloom" class="h-10 w-auto object-contain">
+  <!-- Sticky Top Header -->
+  <header class="nb-sticky-header w-full">
+    <div class="w-full max-w-[1200px] mx-auto px-md md:px-xl h-[60px] md:h-[72px] flex items-center justify-between gap-sm md:gap-md">
+      <div class="flex items-center gap-md min-w-0">
+        <a href="../nityabloom_custom_new_request/code.html" class="focus-ring rounded-well inline-flex items-center gap-sm shrink-0" aria-label="NityaBloom Custom Orders">
+          <img src="../../images/logo-brand.png" alt="NityaBloom" class="nb-logo-img h-8 md:h-10 w-auto" onerror="this.style.display='none';this.nextElementSibling.classList.remove('hidden');">
+          <span class="hidden font-display text-[20px] font-semibold text-on-surface">Nitya<span class="text-primary">Bloom</span></span>
         </a>
-        <span class="px-md py-xs rounded-pill bg-sand-tint text-on-sand-tint inline-flex items-center gap-xs shrink-0">
-          <i data-lucide="clipboard-list" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
-          <span data-design-text-token="label-sm" class="font-label text-label-sm">Custom</span>
+        <span class="hidden sm:inline-flex items-center px-sm py-xs rounded-full bg-sand-tint text-on-sand-tint font-label text-label-sm">
+          Custom &amp; Event
         </span>
-        <nav aria-label="Custom portal" class="flex items-center gap-sm pl-sm">
-          <a href="../nityabloom_custom_new_request/code.html" class="min-h-touch-min px-md py-xs rounded-pill shadow-raised-sm bg-surface text-on-surface btn-tactile focus-ring inline-flex items-center">
-            <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">New request</span>
-          </a>
-          <a href="../nityabloom_custom_my_quotations/code.html" aria-current="page" class="min-h-touch-min px-md py-xs rounded-pill shadow-pressed bg-sand-tint text-on-sand-tint focus-ring inline-flex items-center">
-            <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">My quotations</span>
-          </a>
+        <nav aria-label="Custom portal" class="hidden md:flex items-center gap-xs">
+          <a href="../nityabloom_custom_new_request/code.html" class="nb-pill-switch min-h-[36px] px-md py-xs rounded-full bg-surface-secondary text-on-surface font-label text-label-sm inline-flex items-center">New request</a>
+          <a href="../nityabloom_custom_my_quotations/code.html" aria-current="page" class="nb-pill-switch is-active min-h-[36px] px-md py-xs rounded-full font-label text-label-sm inline-flex items-center">My quotations</a>
         </nav>
       </div>
-
-      <div class="flex items-center gap-md">
-        <details class="relative">
-          <summary class="min-h-touch-min px-md py-xs rounded-button shadow-raised-sm bg-surface text-on-surface btn-tactile focus-ring inline-flex items-center gap-xs cursor-pointer list-none">
-            <i data-lucide="user" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
-            <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Ramesh Nair</span>
-            <i data-lucide="chevron-down" class="w-4 h-4 text-on-surface-variant" stroke-width="2" aria-hidden="true"></i>
-          </summary>
-          <div class="absolute right-0 mt-sm w-48 bg-surface rounded-card shadow-floating p-sm flex flex-col gap-xs z-20">
-            <a href="#addresses" class="min-h-touch-min px-md py-xs rounded-well hover:bg-surface-secondary focus-ring flex items-center gap-sm">
-              <i data-lucide="map-pin" class="w-4 h-4 text-on-surface-variant" stroke-width="2" aria-hidden="true"></i>
-              <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Saved addresses</span>
-            </a>
-            <a href="../nityabloom_login/code.html" class="min-h-touch-min px-md py-xs rounded-well hover:bg-surface-secondary focus-ring flex items-center gap-sm">
-              <i data-lucide="log-out" class="w-4 h-4 text-on-surface-variant" stroke-width="2" aria-hidden="true"></i>
-              <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Log out</span>
-            </a>
-          </div>
-        </details>
+      <div class="flex items-center gap-sm shrink-0">
+        <button type="button" data-zone-trigger="true" data-nb-local="true" class="hidden md:inline-flex min-h-touch-min px-md py-xs rounded-full bg-surface-card border border-border-hairline items-center gap-xs cursor-pointer focus-ring">
+          <i data-lucide="map-pin" class="w-4 h-4 text-primary" stroke-width="2" aria-hidden="true"></i>
+          <span data-zone-label class="font-label text-label-sm text-on-surface whitespace-nowrap">Malur, 563130</span>
+        </button>
+        <a href="../nityabloom_login/code.html" data-header-login-btn="true" data-nb-local="true" class="min-h-touch-min px-sm md:px-md py-xs rounded-button bg-surface-card border border-border-hairline text-on-surface focus-ring inline-flex items-center gap-xs">
+          <i data-lucide="user" class="w-4 h-4 text-on-surface-variant" stroke-width="2" aria-hidden="true"></i>
+          <span class="hidden sm:inline font-tabular text-tabular-md">Login</span>
+        </a>
+        <button type="button" data-portal-logout="true" data-nb-local="true" onclick="if(window.NityaBloomState&&window.NityaBloomState.logoutAll){window.NityaBloomState.logoutAll();}" class="min-h-touch-min px-sm py-xs rounded-button text-on-surface-variant hover:text-primary hover:bg-surface-secondary focus-ring inline-flex items-center gap-xs cursor-pointer" title="Log out to switch portal">
+          <i data-lucide="log-out" class="w-3.5 h-3.5" stroke-width="2" aria-hidden="true"></i>
+          <span class="hidden sm:inline font-label text-label-sm">Log out</span>
+        </button>
+        <button type="button" data-admin-access="true" data-nb-local="true" aria-label="Admin portal" class="min-h-touch-min px-sm py-xs rounded-button text-on-surface-variant hover:text-on-surface focus-ring inline-flex items-center gap-xs cursor-pointer">
+          <i data-lucide="shield" class="w-3.5 h-3.5" stroke-width="2" aria-hidden="true"></i>
+          <span class="font-label text-label-sm">Admin</span>
+        </button>
       </div>
-    </header>
+    </div>
+  </header>
+
+  <div class="w-full max-w-[1200px] mx-auto px-md md:px-xl py-lg flex-1 flex flex-col gap-xl">
 
     <main class="max-w-3xl w-full mx-auto flex flex-col gap-xl">
       <div class="flex flex-col gap-xs">
@@ -176,14 +172,16 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         return '<span class="px-md py-xs rounded-pill bg-sand-tint text-on-sand-tint font-label text-label-sm">Pending</span>';
       }
 
-      container.innerHTML = quotes.map((q) => `
+      function renderQuotes() {
+        const quotes = window.NityaBloomState.getQuotes();
+        container.innerHTML = quotes.map((q) => `
         <article class="relative">
           ${dotHTML(q.status)}
           <a href="../nityabloom_custom_quote_detail/code.html" data-quote-id="${q.id}" data-portal-vibe="sand" class="card-wake block bg-surface rounded-card shadow-raised p-lg focus-ring">
             <div class="flex flex-wrap items-center justify-between gap-md">
               <div class="flex flex-col gap-xs">
                 <span class="font-tabular text-tabular-md text-on-surface tabular-nums">#${q.id}</span>
-                <p class="font-body text-body-md text-on-surface-variant">${q.date} · ${q.items.length} items · ${q.title}</p>
+                <p class="font-body text-body-md text-on-surface-variant">${q.date} Â· ${q.items.length} items Â· ${q.title}</p>
               </div>
               <div class="flex items-center gap-md">
                 ${badgeHTML(q.status)}
@@ -194,14 +192,36 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         </article>
       `).join('');
 
-      container.querySelectorAll('a[data-quote-id]').forEach((a) => {
-        a.addEventListener('click', () => {
-          window.NityaBloomState.setSelectedQuoteId(a.getAttribute('data-quote-id'));
+        container.querySelectorAll('a[data-quote-id]').forEach((a) => {
+          a.addEventListener('click', () => {
+            window.NityaBloomState.setSelectedQuoteId(a.getAttribute('data-quote-id'));
+          });
         });
-      });
 
-      if (window.lucide) lucide.createIcons();
+        if (window.lucide) lucide.createIcons();
+      }
+
+      renderQuotes();
+      window.addEventListener('nb:state-hydrated', renderQuotes);
     })();
   </script>
+
+  <!-- Mobile Bottom Navigation (Custom Portal Only: New Quote, My Quotes, Log out) -->
+  <div class="md:hidden fixed bottom-0 inset-x-0 z-30 px-sm pb-sm pointer-events-none">
+    <nav aria-label="Primary mobile navigation" class="nb-bottom-nav pointer-events-auto rounded-card px-xs py-xs grid grid-cols-3 gap-xs">
+      <a href="../nityabloom_custom_new_request/code.html" class="nb-bottom-nav-item min-h-[48px] flex flex-col items-center justify-center gap-xs py-xs focus-ring">
+        <i data-lucide="file-plus" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
+        <span class="font-label text-label-sm">New Quote</span>
+      </a>
+      <a href="../nityabloom_custom_my_quotations/code.html" aria-current="page" class="nb-bottom-nav-item is-active min-h-[48px] flex flex-col items-center justify-center gap-xs py-xs focus-ring">
+        <i data-lucide="file-text" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
+        <span class="font-label text-label-sm">My Quotes</span>
+      </a>
+      <button type="button" data-portal-logout="true" data-nb-local="true" onclick="if(window.NityaBloomState&&window.NityaBloomState.logoutAll){window.NityaBloomState.logoutAll();}" class="nb-bottom-nav-item min-h-[48px] flex flex-col items-center justify-center gap-xs py-xs focus-ring cursor-pointer">
+        <i data-lucide="log-out" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
+        <span class="font-label text-label-sm">Log out</span>
+      </button>
+    </nav>
+  </div>
 
 </body></html>

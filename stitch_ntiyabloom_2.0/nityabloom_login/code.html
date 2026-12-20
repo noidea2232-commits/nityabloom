@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="en"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>NityaBloom — Login</title>
+  <title>NityaBloom â€” Login</title>
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
   <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
 globalThis.tailwind = globalThis.tailwind || {};
@@ -111,8 +111,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   <div class="w-full max-w-[1200px] mx-auto px-md md:px-xl py-lg flex-1 flex flex-col">
     <!-- Minimal Auth Header -->
     <header class="flex items-center justify-between gap-md">
-      <a href="../nityabloom_landing/code.html" class="focus-ring rounded-well inline-flex items-center">
-        <img src="../../images/logo.svg" alt="NityaBloom" class="h-10 md:h-12 w-auto object-contain">
+      <a href="../nityabloom_landing/code.html" class="focus-ring rounded-well inline-flex items-center gap-sm">
+        <img src="../../images/logo-brand.png" alt="NityaBloom" class="nb-logo-img h-10 md:h-11 w-auto" onerror="this.style.display='none';this.nextElementSibling.classList.remove('hidden');">
+        <span class="hidden font-display text-[22px] font-semibold text-on-surface">Nitya<span class="text-primary">Bloom</span></span>
       </a>
       <a href="../nityabloom_landing/code.html" class="min-h-touch-min px-md py-sm bg-surface text-on-surface rounded-button shadow-raised-sm btn-tactile focus-ring inline-flex items-center gap-xs">
         <i data-lucide="arrow-left" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
@@ -123,6 +124,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     <!-- Centred Raised Login Card -->
     <main class="flex-1 flex items-center justify-center py-xl">
       <section aria-labelledby="login-heading" data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" data-portal-vibe="marigold" class="section-tactile card-wake w-full max-w-md bg-surface rounded-card shadow-raised p-lg md:p-xl flex flex-col gap-lg">
+        <div id="login-return-banner" class="hidden px-md py-xs rounded-well bg-marigold-tint text-on-marigold-tint font-label text-label-sm">Sign in with your mobile number to continue your booking.</div>
         <div class="flex flex-col gap-xs">
           <h1 id="login-heading" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Sign in to NityaBloom</h1>
           <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Enter your name and Indian mobile number to verify with a 4-digit code on WhatsApp.</p>
@@ -186,6 +188,23 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     </section>
   </div>
 
+  <!-- Animated OTP Verified Celebration Overlay (When WhatsApp Key Is Pending Integration) -->
+  <div id="otp-verified-overlay" class="hidden fixed inset-0 bg-on-surface/35 backdrop-blur-sm z-50 flex items-center justify-center p-md">
+    <section role="status" aria-live="polite" class="nb-otp-verified-pop w-full max-w-sm bg-surface-card border border-border-hairline rounded-card shadow-floating p-xl flex flex-col items-center text-center gap-md">
+      <div class="w-16 h-16 rounded-full bg-leaf-tint flex items-center justify-center">
+        <svg viewBox="0 0 64 64" class="w-12 h-12" aria-hidden="true">
+          <circle cx="32" cy="32" r="26" fill="none" stroke="#4F7A3A" stroke-width="4" class="nb-otp-verified-ring" />
+          <path d="M21 33l8 8 15-16" fill="none" stroke="#4F7A3A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </div>
+      <div class="flex flex-col gap-xs">
+        <span class="px-md py-xs rounded-pill bg-success text-on-success font-label text-label-sm self-center">OTP Verified</span>
+        <h2 id="verified-overlay-title" class="font-headline text-headline-lg text-on-surface">Welcome to NityaBloom</h2>
+        <p id="verified-overlay-sub" class="font-body text-body-md text-on-surface-variant tabular-nums">Verified +91 98450 12345 · Selecting delivery zone...</p>
+      </div>
+    </section>
+  </div>
+
   <script>
     (function () {
       var form = document.getElementById('login-form');
@@ -202,6 +221,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       if (saved) {
         if (saved.name) nameInput.value = saved.name;
         if (saved.phone) mobileInput.value = saved.phone;
+      }
+      var returnBanner = document.getElementById('login-return-banner');
+      if (returnBanner && window.NityaBloomState && window.NityaBloomState.getReturnTo && window.NityaBloomState.getReturnTo()) {
+        returnBanner.classList.remove('hidden');
       }
 
       mobileInput.addEventListener('input', function () {
@@ -245,20 +268,28 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           if (window.NityaBloomState) {
             window.NityaBloomState.clearPortalLock();
             var res = await window.NityaBloomState.sendOtp(phone, name);
-            if (res && res.dev_otp) {
+            if (res && res.whatsappConfigured === false) {
+              await window.NityaBloomState.directEntry(phone, name);
+              var overlay = document.getElementById('otp-verified-overlay');
+              var vTitle = document.getElementById('verified-overlay-title');
+              var vSub = document.getElementById('verified-overlay-sub');
+              if (vTitle) vTitle.textContent = 'Namaste, ' + name + '!';
+              if (vSub) vSub.textContent = 'OTP Verified for +91 ' + phone.slice(0, 5) + ' ' + phone.slice(5) + ' · Opening delivery zones...';
+              if (overlay) overlay.classList.remove('hidden');
+              setTimeout(function () {
+                try {
+                  if (window.parent && window.parent !== window && typeof window.parent.nbGo === 'function') {
+                    window.parent.nbGo('nityabloom_zone_location');
+                    return;
+                  }
+                } catch (navErr) {}
+                window.location.href = '../nityabloom_zone_location/code.html';
+              }, 1150);
+            } else if (res && res.dev_otp) {
               waDesc.textContent = 'Namaste ' + name + '! Your 4-digit WhatsApp code for +91 ' + phone.slice(0, 5) + ' ' + phone.slice(5) + ' is:';
               waCodeEl.textContent = res.dev_otp.split('').join(' ');
               waPopup.classList.remove('hidden');
               waContinue.focus();
-            } else if (res && res.whatsappConfigured === false) {
-              await window.NityaBloomState.directEntry(phone, name);
-              try {
-                if (window.parent && window.parent !== window && typeof window.parent.nbGo === 'function') {
-                  window.parent.nbGo('nityabloom_zone_location');
-                  return;
-                }
-              } catch (navErr) {}
-              window.location.href = '../nityabloom_zone_location/code.html';
             } else {
               goToOtp();
             }

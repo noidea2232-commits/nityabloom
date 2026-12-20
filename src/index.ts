@@ -91,6 +91,17 @@ app.all('/api/*', (c) => {
   return c.json({ error: 'API route not found' }, 404);
 });
 
+// Clean SPA/shell routes for /admin and /track/:orderId
+app.get('/admin', async (c) => {
+  return c.env.ASSETS.fetch(new Request(new URL('/index.html', c.req.url), c.req.raw));
+});
+app.get('/admin/*', async (c) => {
+  return c.env.ASSETS.fetch(new Request(new URL('/index.html', c.req.url), c.req.raw));
+});
+app.get('/track/:orderId', async (c) => {
+  return c.env.ASSETS.fetch(new Request(new URL('/index.html', c.req.url), c.req.raw));
+});
+
 app.all('*', async (c) => {
   return c.env.ASSETS.fetch(c.req.raw);
 });

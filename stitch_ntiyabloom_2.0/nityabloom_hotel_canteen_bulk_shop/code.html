@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="en"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>NityaBloom Hotel &amp; Canteen — Bulk Shop</title>
+  <title>NityaBloom Hotel &amp; Canteen â€” Bulk Shop</title>
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
   <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
 globalThis.tailwind = globalThis.tailwind || {};
@@ -125,84 +125,71 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     }
   </style>
 </head>
-<body class="bg-surface text-on-surface font-body min-h-screen flex flex-col" data-stitch-vh="min-h-screen===min-h-screen">
+<body class="bg-surface text-on-surface font-body min-h-screen flex flex-col pb-20 md:pb-0" data-stitch-vh="min-h-screen===min-h-screen">
 
-  <div class="w-full max-w-[1200px] mx-auto px-md md:px-xl py-lg flex-1 flex flex-col gap-xl">
-
-    <!-- Hotel & Canteen Header -->
-    <header class="bg-surface rounded-card shadow-raised px-lg py-md flex flex-wrap items-center justify-between gap-md">
-      <div class="flex flex-wrap items-center gap-md">
-        <a href="../nityabloom_hotel_canteen_bulk_shop/code.html" class="focus-ring rounded-well inline-flex items-center shrink-0">
-          <img src="../../images/logo.svg" alt="NityaBloom" class="h-10 w-auto object-contain">
+  <!-- Sticky Top Header -->
+  <header class="nb-sticky-header w-full">
+    <div class="w-full max-w-[1200px] mx-auto px-md md:px-xl h-[60px] md:h-[72px] flex items-center justify-between gap-sm md:gap-md">
+      <div class="flex items-center gap-md min-w-0">
+        <a href="../nityabloom_hotel_canteen_bulk_shop/code.html" class="focus-ring rounded-well inline-flex items-center gap-sm shrink-0" aria-label="NityaBloom Hotel &amp; Canteen">
+          <img src="../../images/logo-brand.png" alt="NityaBloom" class="nb-logo-img h-8 md:h-10 w-auto" onerror="this.style.display='none';this.nextElementSibling.classList.remove('hidden');">
+          <span class="hidden font-display text-[20px] font-semibold text-on-surface">Nitya<span class="text-primary">Bloom</span></span>
         </a>
-        <!-- Non-clickable leaf-green Hotel & Canteen badge -->
-        <span class="px-md py-xs rounded-pill bg-leaf-tint text-on-leaf-tint inline-flex items-center gap-xs shrink-0">
-          <i data-lucide="building-2" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
-          <span data-design-text-token="label-sm" class="font-label text-label-sm">Hotel &amp; Canteen</span>
+
+        <span class="hidden sm:inline-flex items-center px-sm py-xs rounded-full bg-leaf-tint text-on-leaf-tint font-label text-label-sm">
+          Hotel &amp; Canteen
         </span>
-        <!-- Primary Navigation: Bulk shop, Repeat order, Orders -->
-        <nav aria-label="Hotel and Canteen portal" class="flex items-center gap-sm pl-sm">
-          <a href="../nityabloom_hotel_canteen_bulk_shop/code.html" aria-current="page" class="min-h-touch-min px-md py-xs rounded-pill shadow-pressed bg-leaf-tint text-on-leaf-tint focus-ring inline-flex items-center">
-            <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Bulk shop</span>
-          </a>
-          <a href="../nityabloom_hotel_canteen_repeat_order/code.html" class="min-h-touch-min px-md py-xs rounded-pill shadow-raised-sm bg-surface text-on-surface btn-tactile focus-ring inline-flex items-center">
-            <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Repeat order</span>
-          </a>
-          <a href="../nityabloom_hotel_canteen_orders/code.html" class="min-h-touch-min px-md py-xs rounded-pill shadow-raised-sm bg-surface text-on-surface btn-tactile focus-ring inline-flex items-center">
-            <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Orders</span>
-          </a>
+
+        <nav aria-label="Hotel and Canteen portal" class="hidden md:flex items-center gap-xs pl-xs">
+          <a href="../nityabloom_hotel_canteen_bulk_shop/code.html" aria-current="page" class="nb-pill-switch is-active min-h-[34px] px-sm py-xs rounded-full font-label text-label-sm inline-flex items-center">Bulk shop</a>
+          <a href="../nityabloom_hotel_canteen_repeat_order/code.html" class="min-h-[34px] px-sm py-xs rounded-full text-on-surface-variant hover:text-on-surface font-label text-label-sm inline-flex items-center">Repeat order</a>
+          <a href="../nityabloom_hotel_canteen_orders/code.html" class="min-h-[34px] px-sm py-xs rounded-full text-on-surface-variant hover:text-on-surface font-label text-label-sm inline-flex items-center">Orders</a>
         </nav>
       </div>
 
-      <div class="flex flex-wrap items-center gap-md flex-1 justify-end">
-        <label class="min-h-touch-min px-md bg-surface rounded-well shadow-pressed flex items-center gap-sm w-full sm:w-52 focus-within:outline focus-within:outline-2 focus-within:outline-primary focus-within:outline-offset-2">
+      <div class="hidden lg:flex items-center gap-sm flex-1 max-w-md mx-auto justify-center">
+        <button type="button" data-zone-trigger="true" data-nb-local="true" class="min-h-touch-min px-md py-xs rounded-full bg-surface-card border border-border-hairline hover:border-primary inline-flex items-center gap-xs shrink-0 cursor-pointer focus-ring">
+          <i data-lucide="map-pin" class="w-4 h-4 text-success" stroke-width="2" aria-hidden="true"></i>
+          <span data-zone-label class="font-label text-label-sm text-on-surface whitespace-nowrap">Malur, 563130</span>
+        </button>
+        <label class="min-h-touch-min px-md bg-white rounded-full border border-border-hairline focus-within:border-primary flex items-center gap-sm flex-1">
           <i data-lucide="search" class="w-4 h-4 text-on-surface-variant shrink-0" stroke-width="2" aria-hidden="true"></i>
           <input id="bulk-search" type="search" placeholder="Search bulk bags, crates" aria-label="Search bulk bags or crates" class="w-full bg-transparent text-on-surface placeholder:text-on-surface-variant border-0 focus:ring-0 p-0 font-body text-body-md">
         </label>
-
-        <div class="min-h-touch-min px-md py-xs rounded-pill shadow-pressed bg-surface-secondary inline-flex items-center gap-xs shrink-0">
-          <i data-lucide="map-pin" class="w-4 h-4 text-on-surface-variant" stroke-width="2" aria-hidden="true"></i>
-          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">Koramangala, 560034</span>
-        </div>
-
-        <a id="header-cart-btn" href="#order-summary" class="min-h-touch-min px-md py-xs rounded-button shadow-raised-sm bg-surface text-on-surface btn-tactile focus-ring inline-flex items-center gap-sm shrink-0">
-          <i data-lucide="shopping-basket" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
-          <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Cart</span>
-          <span id="header-cart-count" aria-live="polite" data-design-text-token="label-sm" class="px-sm py-xs rounded-pill bg-leaf-tint text-on-leaf-tint font-label text-label-sm tabular-nums">4</span>
-        </a>
-
-        <details class="relative">
-          <summary class="min-h-touch-min px-md py-xs rounded-button shadow-raised-sm bg-surface text-on-surface btn-tactile focus-ring inline-flex items-center gap-xs cursor-pointer list-none">
-            <i data-lucide="user" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
-            <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Udupi Grand</span>
-            <i data-lucide="chevron-down" class="w-4 h-4 text-on-surface-variant" stroke-width="2" aria-hidden="true"></i>
-          </summary>
-          <div class="absolute right-0 mt-sm w-48 bg-surface rounded-card shadow-floating p-sm flex flex-col gap-xs z-20">
-            <a href="../nityabloom_hotel_canteen_orders/code.html" class="min-h-touch-min px-md py-xs rounded-well hover:bg-surface-secondary focus-ring flex items-center gap-sm">
-              <i data-lucide="package" class="w-4 h-4 text-on-surface-variant" stroke-width="2" aria-hidden="true"></i>
-              <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Orders</span>
-            </a>
-            <a href="#addresses" class="min-h-touch-min px-md py-xs rounded-well hover:bg-surface-secondary focus-ring flex items-center gap-sm">
-              <i data-lucide="map-pin" class="w-4 h-4 text-on-surface-variant" stroke-width="2" aria-hidden="true"></i>
-              <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Saved addresses</span>
-            </a>
-            <a href="../nityabloom_login/code.html" class="min-h-touch-min px-md py-xs rounded-well hover:bg-surface-secondary focus-ring flex items-center gap-sm">
-              <i data-lucide="log-out" class="w-4 h-4 text-on-surface-variant" stroke-width="2" aria-hidden="true"></i>
-              <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Log out</span>
-            </a>
-          </div>
-        </details>
       </div>
-    </header>
+
+      <div class="flex items-center gap-sm shrink-0">
+        <a href="../nityabloom_login/code.html" data-header-login-btn="true" data-nb-local="true" class="min-h-touch-min px-sm md:px-md py-xs rounded-button bg-surface-card border border-border-hairline text-on-surface focus-ring inline-flex items-center gap-xs">
+          <i data-lucide="user" class="w-4 h-4 text-on-surface-variant" stroke-width="2" aria-hidden="true"></i>
+          <span class="hidden sm:inline font-tabular text-tabular-md">Login</span>
+        </a>
+        <a id="header-cart-btn" href="#order-summary" class="min-h-touch-min px-md py-xs rounded-button bg-surface-card border border-border-hairline text-on-surface focus-ring inline-flex items-center gap-xs shrink-0">
+          <i data-lucide="shopping-basket" class="w-4 h-4 text-primary" stroke-width="2" aria-hidden="true"></i>
+          <span class="hidden sm:inline font-tabular text-tabular-md">Cart</span>
+          <span id="header-cart-count" data-header-cart-count="true" aria-live="polite" class="px-sm py-xs rounded-full bg-primary text-on-primary font-label text-label-sm tabular-nums leading-none">4</span>
+        </a>
+        <button type="button" data-portal-logout="true" data-nb-local="true" onclick="if(window.NityaBloomState&&window.NityaBloomState.logoutAll){window.NityaBloomState.logoutAll();}" class="min-h-touch-min px-sm py-xs rounded-button text-on-surface-variant hover:text-primary hover:bg-surface-secondary focus-ring inline-flex items-center gap-xs cursor-pointer" title="Log out to switch portal">
+          <i data-lucide="log-out" class="w-3.5 h-3.5" stroke-width="2" aria-hidden="true"></i>
+          <span class="hidden sm:inline font-label text-label-sm">Log out</span>
+        </button>
+        <button type="button" data-admin-access="true" data-nb-local="true" aria-label="Admin portal" class="min-h-touch-min px-sm py-xs rounded-button text-on-surface-variant hover:text-on-surface focus-ring inline-flex items-center gap-xs cursor-pointer">
+          <i data-lucide="shield" class="w-3.5 h-3.5" stroke-width="2" aria-hidden="true"></i>
+          <span class="font-label text-label-sm">Admin</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="w-full max-w-[1200px] mx-auto px-md md:px-xl py-lg flex-1 flex flex-col gap-xl">
 
     <!-- Category Tabs -->
     <div class="flex flex-wrap items-center justify-between gap-md">
       <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Daily Wholesale Supply</h1>
       <div class="flex flex-wrap items-center gap-sm" role="tablist" aria-label="Bulk categories">
-        <button type="button" data-nb-local="true" data-cat="All" role="tab" aria-selected="true" class="bulk-cat-tab min-h-touch-min px-lg py-xs rounded-pill shadow-pressed bg-leaf-tint text-on-leaf-tint font-tabular text-tabular-md focus-ring cursor-pointer">All bulk</button>
-        <button type="button" data-nb-local="true" data-cat="Vegetables" role="tab" aria-selected="false" class="bulk-cat-tab min-h-touch-min px-lg py-xs rounded-pill shadow-raised-sm bg-surface text-on-surface font-tabular text-tabular-md btn-tactile focus-ring cursor-pointer">Vegetables</button>
-        <button type="button" data-nb-local="true" data-cat="Fruits" role="tab" aria-selected="false" class="bulk-cat-tab min-h-touch-min px-lg py-xs rounded-pill shadow-raised-sm bg-surface text-on-surface font-tabular text-tabular-md btn-tactile focus-ring cursor-pointer">Fruits</button>
-        <button type="button" data-nb-local="true" data-cat="Flowers" role="tab" aria-selected="false" class="bulk-cat-tab min-h-touch-min px-lg py-xs rounded-pill shadow-raised-sm bg-surface text-on-surface font-tabular text-tabular-md btn-tactile focus-ring cursor-pointer">Flowers</button>
+        <button type="button" data-nb-local="true" data-cat="All" role="tab" aria-selected="true" class="bulk-cat-tab is-active nb-pill-switch min-h-touch-min px-lg py-xs rounded-pill shadow-raised-sm bg-surface text-on-surface font-tabular text-tabular-md focus-ring cursor-pointer">All bulk</button>
+        <button type="button" data-nb-local="true" data-cat="Vegetables" role="tab" aria-selected="false" class="bulk-cat-tab nb-pill-switch min-h-touch-min px-lg py-xs rounded-pill shadow-raised-sm bg-surface text-on-surface font-tabular text-tabular-md btn-tactile focus-ring cursor-pointer">Vegetables</button>
+        <button type="button" data-nb-local="true" data-cat="Fruits" role="tab" aria-selected="false" class="bulk-cat-tab nb-pill-switch min-h-touch-min px-lg py-xs rounded-pill shadow-raised-sm bg-surface text-on-surface font-tabular text-tabular-md btn-tactile focus-ring cursor-pointer">Fruits</button>
+        <button type="button" data-nb-local="true" data-cat="Flowers" role="tab" aria-selected="false" class="bulk-cat-tab nb-pill-switch min-h-touch-min px-lg py-xs rounded-pill shadow-raised-sm bg-surface text-on-surface font-tabular text-tabular-md btn-tactile focus-ring cursor-pointer">Flowers</button>
       </div>
     </div>
 
@@ -252,16 +239,16 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                 </select>
               </td>
               <td class="py-md px-sm text-right">
-                <span class="pack-price font-tabular text-tabular-md text-on-surface tabular-nums">₹750</span>
+                <span class="pack-price font-tabular text-tabular-md text-on-surface tabular-nums">â‚¹750</span>
               </td>
               <td class="py-md px-sm text-right">
-                <span class="per-kg font-label text-label-sm text-on-surface-variant tabular-nums">₹30/kg</span>
+                <span class="per-kg font-label text-label-sm text-on-surface-variant tabular-nums">â‚¹30/kg</span>
               </td>
               <td class="py-md px-sm">
                 <div class="hotel-atc-mount flex justify-center"></div>
               </td>
               <td class="py-md px-md text-right">
-                <span class="line-total font-tabular text-tabular-md text-on-surface tabular-nums">₹1,500</span>
+                <span class="line-total font-tabular text-tabular-md text-on-surface tabular-nums">â‚¹1,500</span>
               </td>
             </tr>
 
@@ -283,16 +270,16 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                 </select>
               </td>
               <td class="py-md px-sm text-right">
-                <span class="pack-price font-tabular text-tabular-md text-on-surface tabular-nums">₹660</span>
+                <span class="pack-price font-tabular text-tabular-md text-on-surface tabular-nums">â‚¹660</span>
               </td>
               <td class="py-md px-sm text-right">
-                <span class="per-kg font-label text-label-sm text-on-surface-variant tabular-nums">₹22/kg</span>
+                <span class="per-kg font-label text-label-sm text-on-surface-variant tabular-nums">â‚¹22/kg</span>
               </td>
               <td class="py-md px-sm">
                 <div class="hotel-atc-mount flex justify-center"></div>
               </td>
               <td class="py-md px-md text-right">
-                <span class="line-total font-tabular text-tabular-md text-on-surface tabular-nums">₹660</span>
+                <span class="line-total font-tabular text-tabular-md text-on-surface tabular-nums">â‚¹660</span>
               </td>
             </tr>
 
@@ -314,16 +301,16 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                 </select>
               </td>
               <td class="py-md px-sm text-right">
-                <span class="pack-price font-tabular text-tabular-md text-on-surface tabular-nums">₹740</span>
+                <span class="pack-price font-tabular text-tabular-md text-on-surface tabular-nums">â‚¹740</span>
               </td>
               <td class="py-md px-sm text-right">
-                <span class="per-kg font-label text-label-sm text-on-surface-variant tabular-nums">₹37/kg</span>
+                <span class="per-kg font-label text-label-sm text-on-surface-variant tabular-nums">â‚¹37/kg</span>
               </td>
               <td class="py-md px-sm">
                 <div class="hotel-atc-mount flex justify-center"></div>
               </td>
               <td class="py-md px-md text-right">
-                <span class="line-total font-tabular text-tabular-md text-on-surface tabular-nums">₹740</span>
+                <span class="line-total font-tabular text-tabular-md text-on-surface tabular-nums">â‚¹740</span>
               </td>
             </tr>
 
@@ -345,16 +332,16 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                 </select>
               </td>
               <td class="py-md px-sm text-right">
-                <span class="pack-price font-tabular text-tabular-md text-on-surface tabular-nums">₹900</span>
+                <span class="pack-price font-tabular text-tabular-md text-on-surface tabular-nums">â‚¹900</span>
               </td>
               <td class="py-md px-sm text-right">
-                <span class="per-kg font-label text-label-sm text-on-surface-variant tabular-nums">₹60/kg</span>
+                <span class="per-kg font-label text-label-sm text-on-surface-variant tabular-nums">â‚¹60/kg</span>
               </td>
               <td class="py-md px-sm">
                 <div class="hotel-atc-mount flex justify-center"></div>
               </td>
               <td class="py-md px-md text-right">
-                <span class="line-total font-tabular text-tabular-md text-on-surface tabular-nums">₹0</span>
+                <span class="line-total font-tabular text-tabular-md text-on-surface tabular-nums">â‚¹0</span>
               </td>
             </tr>
 
@@ -376,16 +363,16 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                 </select>
               </td>
               <td class="py-md px-sm text-right">
-                <span class="pack-price font-tabular text-tabular-md text-on-surface tabular-nums">₹1,100</span>
+                <span class="pack-price font-tabular text-tabular-md text-on-surface tabular-nums">â‚¹1,100</span>
               </td>
               <td class="py-md px-sm text-right">
-                <span class="per-kg font-label text-label-sm text-on-surface-variant tabular-nums">₹110/kg</span>
+                <span class="per-kg font-label text-label-sm text-on-surface-variant tabular-nums">â‚¹110/kg</span>
               </td>
               <td class="py-md px-sm">
                 <div class="hotel-atc-mount flex justify-center"></div>
               </td>
               <td class="py-md px-md text-right">
-                <span class="line-total font-tabular text-tabular-md text-on-surface tabular-nums">₹0</span>
+                <span class="line-total font-tabular text-tabular-md text-on-surface tabular-nums">â‚¹0</span>
               </td>
             </tr>
           </tbody>
@@ -414,11 +401,11 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
         <div class="flex items-baseline justify-between pt-sm">
           <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Total payable</span>
-          <span id="bulk-grand-total" data-design-text-token="price-lg" class="font-price text-price-lg text-on-surface tabular-nums">₹2,900</span>
+          <span id="bulk-grand-total" data-design-text-token="price-lg" class="font-price text-price-lg text-on-surface tabular-nums">â‚¹2,900</span>
         </div>
 
         <a href="../nityabloom_hotel_canteen_checkout/code.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="min-h-touch-min w-full px-lg py-md bg-primary text-on-primary rounded-button btn-primary-shadow btn-tactile btn-primary-tactile focus-ring inline-flex items-center justify-center gap-sm">
-          <span id="bulk-cta-label" data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Approve Order · ₹2,900</span>
+          <span id="bulk-cta-label" data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Approve Order Â· â‚¹2,900</span>
         </a>
       </aside>
     </main>
@@ -481,7 +468,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         }
         panelCountEl.textContent = totalQty === 1 ? '1 pack' : totalQty + ' packs';
         grandTotalEl.textContent = formatINR(totalAmt);
-        ctaLabelEl.textContent = 'Approve Order · ' + formatINR(totalAmt);
+        ctaLabelEl.textContent = 'Approve Order Â· ' + formatINR(totalAmt);
       }
 
       document.querySelectorAll('.bulk-row').forEach((row) => {
@@ -520,7 +507,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           const newPrice = Number(opt.value);
           row.setAttribute('data-pack-price', String(newPrice));
           packPriceEl.textContent = formatINR(newPrice);
-          perKgEl.textContent = '₹' + opt.getAttribute('data-perkg') + '/kg';
+          perKgEl.textContent = 'â‚¹' + opt.getAttribute('data-perkg') + '/kg';
           const existing = window.NityaBloomState.getItem(pid);
           if (existing && existing.qty > 0) {
             window.NityaBloomState.updateCartQty(pid, existing.qty, {
@@ -570,9 +557,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           document.querySelectorAll('.bulk-cat-tab').forEach((t) => {
             const active = t === tab;
             t.setAttribute('aria-selected', active ? 'true' : 'false');
-            t.className = active
-              ? 'bulk-cat-tab min-h-touch-min px-lg py-xs rounded-pill shadow-pressed bg-leaf-tint text-on-leaf-tint font-tabular text-tabular-md focus-ring cursor-pointer'
-              : 'bulk-cat-tab min-h-touch-min px-lg py-xs rounded-pill shadow-raised-sm bg-surface text-on-surface font-tabular text-tabular-md btn-tactile focus-ring cursor-pointer';
+            t.classList.toggle('is-active', active);
           });
           filterBulkRows();
         });
@@ -593,6 +578,26 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     })();
   </script>
 
-
+  <!-- Mobile Bottom Navigation (Hotel & Canteen Portal Only: Bulk, Repeat, Orders, Checkout) -->
+  <div class="md:hidden fixed bottom-0 inset-x-0 z-30 px-sm pb-sm pointer-events-none">
+    <nav aria-label="Primary mobile navigation" class="nb-bottom-nav pointer-events-auto rounded-card px-xs py-xs grid grid-cols-4 gap-xs">
+      <a href="../nityabloom_hotel_canteen_bulk_shop/code.html" aria-current="page" class="nb-bottom-nav-item is-active min-h-[48px] flex flex-col items-center justify-center gap-xs py-xs focus-ring">
+        <i data-lucide="warehouse" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
+        <span class="font-label text-label-sm">Bulk</span>
+      </a>
+      <a href="../nityabloom_hotel_canteen_repeat_order/code.html" class="nb-bottom-nav-item min-h-[48px] flex flex-col items-center justify-center gap-xs py-xs focus-ring">
+        <i data-lucide="repeat" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
+        <span class="font-label text-label-sm">Repeat</span>
+      </a>
+      <a href="../nityabloom_hotel_canteen_orders/code.html" class="nb-bottom-nav-item min-h-[48px] flex flex-col items-center justify-center gap-xs py-xs focus-ring">
+        <i data-lucide="package" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
+        <span class="font-label text-label-sm">Orders</span>
+      </a>
+      <a href="../nityabloom_hotel_canteen_checkout/code.html" class="nb-bottom-nav-item min-h-[48px] flex flex-col items-center justify-center gap-xs py-xs focus-ring">
+        <i data-lucide="receipt" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
+        <span class="font-label text-label-sm">Checkout</span>
+      </a>
+    </nav>
+  </div>
 
 </body></html>

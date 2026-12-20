@@ -100,7 +100,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     <header class="bg-surface rounded-card shadow-raised px-lg py-md flex flex-wrap items-center justify-between gap-md">
       <div class="flex flex-wrap items-center gap-md">
         <a href="../nityabloom_home_shop/code.html" class="focus-ring rounded-well inline-flex items-center shrink-0">
-          <img src="../../images/logo.svg" alt="NityaBloom" class="h-10 w-auto object-contain">
+          <img src="../../images/logo-brand.png" alt="NityaBloom" class="nb-logo-img h-8 md:h-10 w-auto">
         </a>
         <span class="px-md py-xs rounded-pill bg-marigold-tint text-on-marigold-tint inline-flex items-center gap-xs shrink-0">
           <i data-lucide="home" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
@@ -137,6 +137,19 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               <i data-lucide="plus" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
               <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Add address</span>
             </button>
+          </div>
+
+          <div id="home-location-confirm" class="rounded-well bg-surface-secondary border border-border-hairline p-md flex flex-wrap items-center justify-between gap-sm">
+            <div class="flex items-start gap-sm min-w-0">
+              <i data-lucide="map-pin" class="w-4 h-4 text-success shrink-0 mt-0.5" stroke-width="2" aria-hidden="true"></i>
+              <div class="flex flex-col gap-0.5 min-w-0">
+                <span id="home-confirm-location-pill" class="font-label text-label-sm text-success">Delivery location confirmed · Zone 1</span>
+                <span id="home-confirm-location-addr" class="font-body text-body-md text-on-surface truncate">12th Main, HAL 2nd Stage, Indiranagar, Bengaluru 560038</span>
+              </div>
+            </div>
+            <a href="../nityabloom_zone_location/code.html" class="min-h-touch-min px-sm py-xs rounded-button bg-surface border border-border-hairline text-on-surface font-label text-label-sm inline-flex items-center gap-xs shrink-0 focus-ring">
+              <span>Update GPS / Zone</span>
+            </a>
           </div>
 
           <div id="home-addr-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-md"></div>
@@ -218,8 +231,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <div id="home-state-banner" class="hidden px-md py-sm rounded-well flex items-center gap-sm"></div>
 
         <button id="home-pay-btn" type="button" data-nb-local="true" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="min-h-touch-min w-full px-lg py-md bg-primary text-on-primary rounded-button btn-primary-shadow btn-tactile btn-primary-tactile focus-ring inline-flex items-center justify-center gap-sm cursor-pointer">
-          <span id="home-pay-label" data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Pay ₹149 with PhonePe</span>
+          <span id="home-pay-label" data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Pay ₹149 · Confirm Order</span>
         </button>
+        <p class="font-label text-label-sm text-on-surface-variant text-center">Payment gateway placeholder active — confirms order &amp; syncs to Admin immediately.</p>
       </aside>
     </main>
 
@@ -279,6 +293,15 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       function renderAddresses() {
         const list = window.NityaBloomState.getAddresses('home');
         if (selectedAddrIdx >= list.length) selectedAddrIdx = 0;
+        const zoneObj = window.NityaBloomState.getZone ? window.NityaBloomState.getZone() : null;
+        const confirmPill = document.getElementById('home-confirm-location-pill');
+        const confirmAddr = document.getElementById('home-confirm-location-addr');
+        if (confirmPill) {
+          confirmPill.textContent = 'Delivery location confirmed · Zone ' + ((zoneObj && zoneObj.zoneId) || '1') + ((zoneObj && zoneObj.shortArea) ? ' (' + zoneObj.shortArea + ')' : '');
+        }
+        if (confirmAddr) {
+          confirmAddr.textContent = (list[selectedAddrIdx] && list[selectedAddrIdx].address) || (zoneObj && zoneObj.address) || 'Indiranagar, Bengaluru';
+        }
         addrGrid.innerHTML = list.map((a, idx) => {
           const active = idx === selectedAddrIdx;
           return `
@@ -334,7 +357,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         stateBanner.classList.add('hidden');
         payBtn.disabled = false;
         payBtn.className = 'min-h-touch-min w-full px-lg py-md bg-primary text-on-primary rounded-button btn-primary-shadow btn-tactile btn-primary-tactile focus-ring inline-flex items-center justify-center gap-sm cursor-pointer';
-        payLabel.textContent = 'Pay ' + window.NityaBloomState.formatINR(currentTotal) + ' with PhonePe';
+        payLabel.textContent = 'Pay ' + window.NityaBloomState.formatINR(currentTotal) + ' · Confirm Order';
 
         if (state === 'processing') {
           payBtn.disabled = true;
@@ -385,30 +408,57 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         });
       });
 
-      payBtn.addEventListener('click', () => {
+      payBtn.addEventListener('click', async () => {
         if (payBtn.disabled) return;
         applyState('processing');
+        const auth = await window.NityaBloomState.ensureAuthenticatedSession('nityabloom_home_checkout');
+        if (!auth.authenticated) {
+          window.NityaBloomState.navigate('nityabloom_login', '../nityabloom_login/code.html');
+          return;
+        }
         const list = window.NityaBloomState.getAddresses('home');
         const chosenAddr = list[selectedAddrIdx] ? list[selectedAddrIdx].address : '12th Main, Indiranagar, Bengaluru 560038';
-        const orderId = 'NB-' + Math.floor(10500 + Math.random() * 400);
-        const names = summary.items.map((i) => i.name).join(', ') || 'Jasmine string';
-        window.NityaBloomState.addOrder('home', {
-          id: orderId,
-          status: 'active',
-          badge: 'Out for delivery',
-          slot: selectedSlot,
-          itemsText: names,
-          meta: 'Just now · ' + selectedSlot + ' · ' + names,
-          total: currentTotal,
-          address: chosenAddr
-        });
-        window.NityaBloomState.clearPortalCart('home');
-        setTimeout(() => {
-          window.NityaBloomState.navigate('nityabloom_home_order_tracking_nb_10482', '../nityabloom_home_order_tracking_nb_10482/code.html');
-        }, 450);
+        const zoneCfg = pricingCfg && pricingCfg.home && pricingCfg.home.zones && pricingCfg.home.zones[zoneSelect.selectedIndex];
+        const zoneId = (zoneCfg && zoneCfg.id) || 'z1';
+        const slotCfg = pricingCfg && pricingCfg.home && pricingCfg.home.slots && pricingCfg.home.slots.find((s) => s.name === selectedSlot);
+        const slotId = (slotCfg && slotCfg.id) || 's1';
+        const zoneState = window.NityaBloomState.getZone();
+        const reqItems = summary.items.length
+          ? summary.items.map((i) => ({ id: i.id, packKey: i.pack, qty: i.qty }))
+          : [{ id: 'home:jasmine', packKey: '1m String', qty: 1 }];
+        try {
+          const res = await window.NityaBloomState.initiatePhonePeCheckout({
+            portal: 'home',
+            zoneId: zoneId,
+            slotId: slotId,
+            addressText: chosenAddr,
+            customerLat: zoneState && zoneState.lat ? zoneState.lat : 12.9718,
+            customerLng: zoneState && zoneState.lng ? zoneState.lng : 77.6412,
+            items: reqItems
+          });
+          window.NityaBloomState.clearPortalCart('home');
+          if (res && res.orderId) window.NityaBloomState.setSelectedOrder(res.orderId);
+          if (res && res.redirectUrl) {
+            if (res.mock) {
+              await fetch(res.redirectUrl, { credentials: 'include' });
+              window.NityaBloomState.navigateToTrack(res.orderId);
+            } else {
+              window.top.location.href = res.redirectUrl;
+            }
+            return;
+          }
+          window.NityaBloomState.navigateToTrack(res.orderId);
+        } catch (err) {
+          applyState('failed');
+          if (stateBanner) {
+            stateBanner.className = 'px-md py-sm rounded-well bg-error text-on-error flex items-center gap-sm';
+            stateBanner.innerHTML = '<span class="font-body text-body-md">' + ((err && err.message) || 'Checkout failed. Please try again.') + '</span>';
+          }
+        }
       });
 
       renderAddresses();
+      window.addEventListener('nb:state-hydrated', renderAddresses);
       totalEl.textContent = window.NityaBloomState.formatINR(currentTotal);
       applyState('ready');
     })();

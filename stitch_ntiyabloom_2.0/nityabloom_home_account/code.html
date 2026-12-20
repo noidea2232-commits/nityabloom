@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="en"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>NityaBloom Home — Account</title>
+  <title>NityaBloom Home â€” Account</title>
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
   <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
 globalThis.tailwind = globalThis.tailwind || {};
@@ -92,37 +92,40 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     .tabular-nums { font-variant-numeric: tabular-nums; }
   </style>
 </head>
-<body class="bg-surface text-on-surface font-body min-h-screen flex flex-col" data-stitch-vh="min-h-screen===min-h-screen">
+<body class="bg-surface text-on-surface font-body min-h-screen flex flex-col pb-20 md:pb-0" data-stitch-vh="min-h-screen===min-h-screen">
 
-  <div class="w-full max-w-[1200px] mx-auto px-md md:px-xl py-lg flex-1 flex flex-col gap-xl">
-
-    <!-- Home Portal Header -->
-    <header class="bg-surface rounded-card shadow-raised px-lg py-md flex flex-wrap items-center justify-between gap-md">
-      <div class="flex flex-wrap items-center gap-md">
-        <a href="../nityabloom_home_shop/code.html" class="focus-ring rounded-well inline-flex items-center shrink-0">
-          <img src="../../images/logo.svg" alt="NityaBloom" class="h-10 w-auto object-contain">
+  <!-- Sticky Top Header -->
+  <header class="nb-sticky-header w-full">
+    <div class="w-full max-w-[1200px] mx-auto px-md md:px-xl h-[60px] md:h-[72px] flex items-center justify-between gap-sm md:gap-md">
+      <div class="flex items-center gap-md">
+        <a href="../nityabloom_home_shop/code.html" class="focus-ring rounded-well inline-flex items-center shrink-0" aria-label="NityaBloom Home Shop">
+          <img src="../../images/logo-brand.png" alt="NityaBloom" class="nb-logo-img h-8 md:h-10 w-auto" onerror="this.style.display='none';this.nextElementSibling.classList.remove('hidden');">
+          <span class="hidden font-display text-[20px] font-semibold text-on-surface">Nitya<span class="text-primary">Bloom</span></span>
         </a>
-        <span class="px-md py-xs rounded-pill bg-marigold-tint text-on-marigold-tint inline-flex items-center gap-xs shrink-0">
-          <i data-lucide="home" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
-          <span data-design-text-token="label-sm" class="font-label text-label-sm">Home</span>
-        </span>
-        <nav aria-label="Home portal" class="flex items-center gap-sm pl-sm">
-          <a href="../nityabloom_home_shop/code.html" class="min-h-touch-min px-md py-xs rounded-pill shadow-raised-sm bg-surface text-on-surface btn-tactile focus-ring inline-flex items-center">
-            <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Shop</span>
-          </a>
-          <a href="../nityabloom_home_orders/code.html" class="min-h-touch-min px-md py-xs rounded-pill shadow-raised-sm bg-surface text-on-surface btn-tactile focus-ring inline-flex items-center">
-            <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Orders</span>
-          </a>
+        <nav aria-label="Home portal" class="hidden sm:flex items-center gap-xs">
+          <a href="../nityabloom_home_shop/code.html" class="nb-pill-switch min-h-[36px] px-md py-xs rounded-full bg-surface-secondary text-on-surface font-label text-label-sm inline-flex items-center">Shop</a>
+          <a href="../nityabloom_home_orders/code.html" class="nb-pill-switch min-h-[36px] px-md py-xs rounded-full bg-surface-secondary text-on-surface font-label text-label-sm inline-flex items-center">Orders</a>
+          <a href="../nityabloom_home_account/code.html" aria-current="page" class="nb-pill-switch is-active min-h-[36px] px-md py-xs rounded-full font-label text-label-sm inline-flex items-center">Account</a>
         </nav>
       </div>
-
-      <div class="flex items-center gap-md">
-        <a href="../nityabloom_home_shop/code.html" class="min-h-touch-min px-md py-sm bg-surface text-on-surface rounded-button shadow-raised-sm btn-tactile focus-ring inline-flex items-center gap-xs">
-          <i data-lucide="arrow-left" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
-          <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Back to shop</span>
+      <div class="flex items-center gap-sm shrink-0">
+        <button type="button" data-zone-trigger="true" data-nb-local="true" class="hidden md:inline-flex min-h-touch-min px-md py-xs rounded-full bg-surface-card border border-border-hairline items-center gap-xs cursor-pointer focus-ring">
+          <i data-lucide="map-pin" class="w-4 h-4 text-primary" stroke-width="2" aria-hidden="true"></i>
+          <span data-zone-label class="font-label text-label-sm text-on-surface whitespace-nowrap">Malur, 563130</span>
+        </button>
+        <a id="header-cart-btn" href="../nityabloom_home_cart_drawer/code.html" class="min-h-touch-min px-md py-xs rounded-button bg-surface-card border border-border-hairline text-on-surface focus-ring inline-flex items-center gap-xs">
+          <i data-lucide="shopping-basket" class="w-4 h-4 text-primary" stroke-width="2" aria-hidden="true"></i>
+          <span id="header-cart-count" data-header-cart-count="true" class="px-sm py-xs rounded-full bg-primary text-on-primary font-label text-label-sm tabular-nums leading-none">1</span>
         </a>
+        <button type="button" data-admin-access="true" data-nb-local="true" aria-label="Admin portal" class="min-h-touch-min px-sm py-xs rounded-button text-on-surface-variant hover:text-on-surface focus-ring inline-flex items-center gap-xs cursor-pointer">
+          <i data-lucide="shield" class="w-3.5 h-3.5" stroke-width="2" aria-hidden="true"></i>
+          <span class="font-label text-label-sm">Admin</span>
+        </button>
       </div>
-    </header>
+    </div>
+  </header>
+
+  <div class="w-full max-w-[1200px] mx-auto px-md md:px-xl py-lg flex-1 flex flex-col gap-xl">
 
     <main class="max-w-3xl w-full mx-auto flex flex-col gap-xl">
       <h1 data-design-text-token="display-lg" class="font-display text-display-lg-mobile md:text-display-lg text-on-surface">Account</h1>
@@ -173,7 +176,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       <!-- Order Type Switch Note & Log Out -->
       <section aria-label="Session" class="section-tactile bg-surface rounded-card shadow-raised p-lg flex flex-wrap items-center justify-between gap-md">
         <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">To switch order type, log out and log in again</p>
-        <a href="../nityabloom_login/code.html" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="min-h-touch-min px-xl py-sm bg-surface text-on-surface rounded-button shadow-raised-sm btn-tactile focus-ring inline-flex items-center gap-sm">
+        <a href="../nityabloom_login/code.html" data-portal-logout="true" onclick="event.preventDefault(); if(window.NityaBloomState&&window.NityaBloomState.logoutAll){window.NityaBloomState.logoutAll();}" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="min-h-touch-min px-xl py-sm bg-surface text-on-surface rounded-button shadow-raised-sm btn-tactile focus-ring inline-flex items-center gap-sm">
           <i data-lucide="log-out" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
           <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Log out</span>
         </a>
@@ -237,5 +240,27 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       renderAddresses();
     })();
   </script>
+
+  <!-- Mobile Bottom Navigation (Home Portal Only: Shop, Orders, Cart, Account) -->
+  <div class="md:hidden fixed bottom-0 inset-x-0 z-30 px-sm pb-sm pointer-events-none">
+    <nav aria-label="Primary mobile navigation" class="nb-bottom-nav pointer-events-auto rounded-card px-xs py-xs grid grid-cols-4 gap-xs">
+      <a href="../nityabloom_home_shop/code.html" class="nb-bottom-nav-item min-h-[48px] flex flex-col items-center justify-center gap-xs py-xs focus-ring">
+        <i data-lucide="store" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
+        <span class="font-label text-label-sm">Shop</span>
+      </a>
+      <a href="../nityabloom_home_orders/code.html" class="nb-bottom-nav-item min-h-[48px] flex flex-col items-center justify-center gap-xs py-xs focus-ring">
+        <i data-lucide="package" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
+        <span class="font-label text-label-sm">Orders</span>
+      </a>
+      <a href="../nityabloom_home_cart_drawer/code.html" class="nb-bottom-nav-item min-h-[48px] flex flex-col items-center justify-center gap-xs py-xs focus-ring">
+        <i data-lucide="shopping-basket" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
+        <span class="font-label text-label-sm">Cart</span>
+      </a>
+      <a href="../nityabloom_home_account/code.html" aria-current="page" class="nb-bottom-nav-item is-active min-h-[48px] flex flex-col items-center justify-center gap-xs py-xs focus-ring">
+        <i data-lucide="user" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
+        <span class="font-label text-label-sm">Account</span>
+      </a>
+    </nav>
+  </div>
 
 </body></html>

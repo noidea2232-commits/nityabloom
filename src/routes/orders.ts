@@ -295,7 +295,7 @@ checkoutRoutes.get('/phonepe-return', async (c) => {
   if (portal === 'custom') {
     return c.redirect(`${origin}/stitch_ntiyabloom_2.0/nityabloom_custom_my_quotations/code.html?orderId=${encodeURIComponent(orderId)}`);
   }
-  return c.redirect(`${origin}/stitch_ntiyabloom_2.0/nityabloom_home_order_tracking_nb_10482/code.html?orderId=${encodeURIComponent(orderId)}`);
+  return c.redirect(`${origin}/track/${encodeURIComponent(orderId)}`);
 });
 
 webhookRoutes.post('/phonepe', async (c) => {

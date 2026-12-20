@@ -1,67 +1,276 @@
-/* NityaBloom Soft 3D Tactile Section & Wake-Up Card Interactions */
+/* NityaBloom Design System — Crisp 1px #E2DDD3 Borders, Warm Surface & Modern Elevation */
 :root {
   --nb-surface: #E8E4DD;
+  --nb-surface-card: #F7F4EE;
   --nb-surface-secondary: #EFEBE4;
+  --nb-border: #E2DDD3;
+  --nb-border-strong: #D4CEC2;
+  --nb-ink: #2B2622;
+  --nb-ink-muted: #5C554D;
+  --nb-primary: #C74A17;
+  --nb-success: #4F7A3A;
   --nb-shadow-dark: #CBC5BA;
   --nb-shadow-light: #FFFFFF;
-  --nb-shade-ambient: rgba(43, 38, 34, 0.16);
-  --nb-shade-deep: rgba(43, 38, 34, 0.22);
-  --nb-vibe-marigold: rgba(239, 199, 164, 0.42);
-  --nb-vibe-leaf: rgba(220, 232, 204, 0.48);
-  --nb-vibe-sand: rgba(234, 223, 200, 0.5);
+  --nb-elev-sm: 0 1px 3px rgba(43, 38, 34, 0.06), 0 1px 2px rgba(43, 38, 34, 0.04);
+  --nb-elev-md: 0 6px 18px rgba(43, 38, 34, 0.07), 0 2px 6px rgba(43, 38, 34, 0.04);
+  --nb-elev-lg: 0 14px 34px rgba(43, 38, 34, 0.12), 0 4px 10px rgba(43, 38, 34, 0.05);
 }
 
-/* Interactive sections: break flat plane with 3D hover readiness & tactile dark-shade click */
+/* Override heavy neumorphic utility classes globally with crisp 1px #E2DDD3 borders & modern elevation */
+.shadow-raised {
+  background-color: var(--nb-surface-card) !important;
+  border: 1px solid var(--nb-border) !important;
+  box-shadow: var(--nb-elev-md) !important;
+}
+
+.shadow-raised-sm {
+  border: 1px solid var(--nb-border) !important;
+  box-shadow: var(--nb-elev-sm) !important;
+}
+
+.shadow-pressed {
+  background-color: var(--nb-surface-secondary) !important;
+  border: 1px solid var(--nb-border) !important;
+  box-shadow: inset 0 1px 2px rgba(43, 38, 34, 0.05) !important;
+}
+
+.shadow-floating {
+  background-color: var(--nb-surface-card) !important;
+  border: 1px solid var(--nb-border) !important;
+  box-shadow: var(--nb-elev-lg) !important;
+}
+
+.btn-primary-shadow {
+  box-shadow: 0 4px 12px rgba(199, 74, 23, 0.24), 0 1px 3px rgba(43, 38, 34, 0.08) !important;
+}
+
+/* Interactive sections & wake-up cards */
 .section-tactile {
-  transition: transform 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
+  border: 1px solid var(--nb-border);
+  transition: transform 150ms ease, box-shadow 180ms ease, border-color 180ms ease, background-color 180ms ease;
 }
 
 .section-tactile:hover,
 .section-tactile:focus-within {
-  box-shadow:
-    10px 12px 24px var(--nb-shade-ambient),
-    8px 8px 18px var(--nb-shadow-dark),
-    -8px -8px 18px var(--nb-shadow-light);
+  border-color: var(--nb-border-strong);
+  box-shadow: var(--nb-elev-md);
 }
 
 .section-tactile:active,
 .section-tactile.is-section-pressed {
   transform: translateY(1px);
-  box-shadow:
-    inset 4px 4px 10px var(--nb-shadow-dark),
-    inset -4px -4px 10px var(--nb-shadow-light),
-    4px 6px 14px var(--nb-shade-ambient);
 }
 
-/* Wake-up cards: lift with surrounding dark shade + portal-vibe tint gradient */
 .card-wake {
-  --card-vibe: var(--nb-vibe-marigold);
-  transition: transform 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
+  border: 1px solid var(--nb-border);
+  transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease, background-color 180ms ease;
   will-change: transform, box-shadow;
 }
 
-.card-wake[data-portal-vibe="marigold"] { --card-vibe: var(--nb-vibe-marigold); }
-.card-wake[data-portal-vibe="leaf"] { --card-vibe: var(--nb-vibe-leaf); }
-.card-wake[data-portal-vibe="sand"] { --card-vibe: var(--nb-vibe-sand); }
-
 .card-wake:hover,
 .card-wake:focus-within {
-  transform: translateY(-3px);
-  background-image: linear-gradient(135deg, #EFEBE4 0%, var(--card-vibe) 100%);
-  box-shadow:
-    12px 16px 28px var(--nb-shade-deep),
-    8px 8px 18px var(--nb-shadow-dark),
-    -8px -8px 18px var(--nb-shadow-light);
+  transform: translateY(-2px);
+  border-color: var(--nb-border-strong);
+  box-shadow: var(--nb-elev-lg);
 }
 
 .card-wake:active,
 .card-wake.is-card-pressed {
-  transform: translateY(1px);
-  background-image: linear-gradient(135deg, #E8E4DD 0%, var(--card-vibe) 100%);
-  box-shadow:
-    inset 4px 4px 10px var(--nb-shadow-dark),
-    inset -4px -4px 10px var(--nb-shadow-light),
-    6px 8px 16px var(--nb-shade-ambient);
+  transform: translateY(0);
+  box-shadow: var(--nb-elev-sm);
+}
+
+/* Crisp Transparent Logo Display (Zero Distracting Animation) */
+img[alt="NityaBloom"],
+.nb-logo-img {
+  object-fit: contain;
+  background: transparent;
+  animation: none !important;
+  transition: none !important;
+}
+
+/* Smooth OTP Verified Checkmark Animation */
+@keyframes nbVerifyPop {
+  0% { transform: scale(0.7); opacity: 0; }
+  60% { transform: scale(1.08); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+@keyframes nbVerifyRing {
+  0% { stroke-dashoffset: 160; }
+  100% { stroke-dashoffset: 0; }
+}
+.nb-otp-verified-pop {
+  animation: nbVerifyPop 420ms cubic-bezier(0.2, 0.9, 0.3, 1.1) forwards;
+}
+.nb-otp-verified-ring {
+  stroke-dasharray: 160;
+  stroke-dashoffset: 160;
+  animation: nbVerifyRing 550ms ease-out 120ms forwards;
+}
+
+/* Sticky Top Header Across Landing & Storefront */
+.nb-sticky-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background-color: rgba(247, 244, 238, 0.96);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--nb-border);
+  box-shadow: 0 2px 10px rgba(43, 38, 34, 0.05);
+}
+
+/* Dynamic Active-State Highlights: Mode Switcher, Category Chips, Bottom Nav */
+.nb-pill-switch {
+  transition: background-color 200ms cubic-bezier(0.2, 0, 0, 1),
+              color 200ms cubic-bezier(0.2, 0, 0, 1),
+              border-color 200ms cubic-bezier(0.2, 0, 0, 1),
+              box-shadow 200ms cubic-bezier(0.2, 0, 0, 1),
+              transform 150ms ease;
+}
+
+.nb-pill-switch[aria-pressed="true"],
+.nb-pill-switch[aria-selected="true"],
+.nb-pill-switch[aria-current="page"],
+.nb-pill-switch.is-active {
+  background-color: #2B2622 !important;
+  color: #FFFFFF !important;
+  border: 1px solid #2B2622 !important;
+  box-shadow: 0 4px 12px rgba(43, 38, 34, 0.18) !important;
+}
+
+.nb-cat-active,
+.home-cat-pill.is-active,
+.cat-pill.is-active,
+.bulk-cat-tab.is-active {
+  background-color: #C74A17 !important;
+  color: #FFFFFF !important;
+  border: 1px solid #C74A17 !important;
+  box-shadow: 0 4px 12px rgba(199, 74, 23, 0.22) !important;
+}
+
+.nb-cat-active svg,
+.home-cat-pill.is-active svg,
+.cat-pill.is-active svg,
+.bulk-cat-tab.is-active svg {
+  color: #FFFFFF !important;
+}
+
+/* Responsive Bottom Nav (Home, Orders, Quotes, Account) */
+.nb-bottom-nav {
+  background-color: #F7F4EE;
+  border: 1px solid #E2DDD3;
+  box-shadow: 0 -4px 20px rgba(43, 38, 34, 0.08);
+}
+
+.nb-bottom-nav-item {
+  position: relative;
+  border-radius: 16px;
+  color: #5C554D;
+  background-color: transparent;
+  border: 1px solid transparent;
+  transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease, transform 150ms ease;
+}
+
+.nb-bottom-nav-item:hover {
+  background-color: #EFEBE4;
+  color: #2B2622;
+}
+
+.nb-bottom-nav-item[aria-current="page"],
+.nb-bottom-nav-item.is-active {
+  background-color: #C74A17 !important;
+  color: #FFFFFF !important;
+  border-color: #C74A17 !important;
+  box-shadow: 0 3px 10px rgba(199, 74, 23, 0.24) !important;
+}
+
+.nb-bottom-nav-item[aria-current="page"] svg,
+.nb-bottom-nav-item.is-active svg {
+  color: #FFFFFF !important;
+}
+
+/* Fixed Floating Contact CTA (all pages) */
+.nb-contact-cta-wrap {
+  position: fixed;
+  right: 16px;
+  bottom: 18px;
+  z-index: 55;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.nb-contact-cta-wrap.has-bottom-dock {
+  bottom: 88px;
+}
+
+@media (min-width: 640px) {
+  .nb-contact-cta-wrap {
+    right: 24px;
+    bottom: 24px;
+  }
+  .nb-contact-cta-wrap.has-bottom-dock {
+    bottom: 92px;
+  }
+}
+
+.nb-contact-cta {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 9999px;
+  background-color: #2B2622;
+  color: #FFFFFF;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: 0 8px 24px rgba(43, 38, 34, 0.22);
+  font-family: "Nunito", sans-serif;
+  font-weight: 800;
+  font-size: 13px;
+  line-height: 18px;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 150ms ease, background-color 150ms ease, box-shadow 150ms ease;
+}
+
+.nb-contact-cta:hover {
+  background-color: #C74A17;
+  transform: translateY(-2px);
+  box-shadow: 0 12px 28px rgba(199, 74, 23, 0.28);
+}
+
+.nb-contact-cta:focus-visible {
+  outline: 2px solid #C74A17;
+  outline-offset: 2px;
+}
+
+/* Pinned Active Order Pill */
+.nb-pinned-order-bar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 14px;
+  border-radius: 9999px;
+  background-color: #F7F4EE;
+  border: 1px solid #E2DDD3;
+  box-shadow: var(--nb-elev-sm);
+  color: #2B2622;
+  font-family: "Nunito", sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: border-color 150ms ease, box-shadow 150ms ease, transform 150ms ease;
+}
+
+.nb-pinned-order-bar:hover {
+  border-color: #C74A17;
+  box-shadow: var(--nb-elev-md);
+  transform: translateY(-1px);
 }
 
 /* Global Responsive Fit Across All Web & Mobile Aspect Ratios */
@@ -97,16 +306,21 @@ img {
 
 @media (prefers-reduced-motion: reduce) {
   .section-tactile,
-  .card-wake {
-    transition: box-shadow 150ms ease, background-color 150ms ease !important;
+  .card-wake,
+  .nb-pill-switch,
+  .nb-bottom-nav-item,
+  .nb-contact-cta,
+  .nb-pinned-order-bar {
+    transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease !important;
   }
   .section-tactile:active,
   .section-tactile.is-section-pressed,
   .card-wake:hover,
   .card-wake:focus-within,
   .card-wake:active,
-  .card-wake.is-card-pressed {
+  .card-wake.is-card-pressed,
+  .nb-contact-cta:hover,
+  .nb-pinned-order-bar:hover {
     transform: none !important;
   }
 }
-

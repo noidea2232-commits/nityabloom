@@ -98,7 +98,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       <a href="../nityabloom_home_mobile_cart/code.html" aria-label="Back to cart" class="min-h-touch-min min-w-touch-min rounded-button shadow-raised-sm bg-surface text-on-surface inline-flex items-center justify-center focus-ring">
         <i data-lucide="arrow-left" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
       </a>
-      <img src="../../images/logo.svg" alt="NityaBloom" class="h-8 w-auto object-contain">
+      <img src="../../images/logo-brand.png" alt="NityaBloom" class="nb-logo-img h-8 w-auto">
     </div>
     <span class="inline-flex items-center gap-xs px-sm py-xs rounded-pill bg-marigold-tint text-on-marigold-tint font-label text-label-sm whitespace-nowrap">
       <i data-lucide="home" class="w-3.5 h-3.5" stroke-width="2" aria-hidden="true"></i>
@@ -113,12 +113,13 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     <!-- Delivery Address -->
     <section aria-label="Delivery address" data-portal-vibe="marigold" class="section-tactile bg-surface rounded-card shadow-raised p-md flex flex-col gap-sm">
       <div class="flex items-center justify-between gap-sm">
-        <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Delivery address</h2>
+        <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Confirm delivery location</h2>
         <span id="mob-zone-badge" class="px-sm py-xs rounded-pill bg-marigold-tint text-on-marigold-tint font-label text-label-sm whitespace-nowrap">Zone 1 · ₹29</span>
       </div>
       <div class="p-md rounded-button shadow-pressed bg-surface-secondary flex flex-col gap-xs">
         <span id="mob-addr-name" class="font-tabular text-tabular-md text-on-surface">Home · Ramesh Nair</span>
         <span id="mob-addr-line" class="font-body text-body-md text-on-surface-variant">12th Main, HAL 2nd Stage, Indiranagar, Bengaluru 560038</span>
+        <a href="../nityabloom_zone_location/code.html" class="self-start font-label text-label-sm text-primary pt-xs focus-ring">Change GPS / delivery zone</a>
       </div>
     </section>
 
@@ -165,21 +166,26 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   <!-- Sticky Pay CTA + Bottom Nav -->
   <div class="sticky bottom-0 z-20 bg-surface px-md pt-sm pb-sm flex flex-col gap-xs shadow-floating rounded-t-card">
     <button id="mob-pay-btn" type="button" data-nb-local="true" class="min-h-touch-min w-full px-lg py-sm rounded-button btn-primary-shadow bg-primary text-on-primary font-tabular text-tabular-md inline-flex items-center justify-center gap-sm focus-ring cursor-pointer">
-      <span id="mob-pay-label">Pay ₹149 with PhonePe</span>
+      <span id="mob-pay-label">Pay ₹149 · Confirm Order</span>
     </button>
+    <p class="font-label text-label-sm text-on-surface-variant text-center">Payment gateway placeholder — confirms order immediately.</p>
 
-    <nav aria-label="Home mobile navigation" class="grid grid-cols-3 gap-xs pt-xs">
-      <a href="../nityabloom_home_mobile_shop/code.html" class="min-h-touch-min rounded-button bg-surface text-on-surface-variant flex flex-col items-center justify-center gap-xs py-xs focus-ring">
+    <nav aria-label="Home mobile navigation" class="nb-bottom-nav rounded-card px-xs py-xs grid grid-cols-4 gap-xs pt-xs">
+      <a href="../nityabloom_home_mobile_shop/code.html" class="nb-bottom-nav-item min-h-[48px] flex flex-col items-center justify-center gap-xs py-xs focus-ring">
         <i data-lucide="store" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
         <span class="font-label text-label-sm">Shop</span>
       </a>
-      <a href="../nityabloom_home_mobile_order_tracking_nb_10482/code.html" class="min-h-touch-min rounded-button bg-surface text-on-surface-variant flex flex-col items-center justify-center gap-xs py-xs focus-ring">
+      <a href="../nityabloom_home_orders/code.html" class="nb-bottom-nav-item min-h-[48px] flex flex-col items-center justify-center gap-xs py-xs focus-ring">
         <i data-lucide="package" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
         <span class="font-label text-label-sm">Orders</span>
       </a>
-      <a href="../nityabloom_home_mobile_cart/code.html" class="min-h-touch-min rounded-button bg-surface text-on-surface-variant flex flex-col items-center justify-center gap-xs py-xs focus-ring">
-        <i data-lucide="shopping-bag" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
+      <a href="../nityabloom_home_mobile_cart/code.html" class="nb-bottom-nav-item min-h-[48px] flex flex-col items-center justify-center gap-xs py-xs focus-ring">
+        <i data-lucide="shopping-basket" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
         <span class="font-label text-label-sm">Cart</span>
+      </a>
+      <a href="../nityabloom_home_account/code.html" class="nb-bottom-nav-item min-h-[48px] flex flex-col items-center justify-center gap-xs py-xs focus-ring">
+        <i data-lucide="user" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
+        <span class="font-label text-label-sm">Account</span>
       </a>
     </nav>
   </div>
@@ -233,7 +239,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         feeLabelEl.textContent = slotName + ' fee';
         feeEl.textContent = slotFee === 0 ? 'Free' : '₹' + slotFee;
         grandEl.textContent = window.NityaBloomState.formatINR(total);
-        payLabel.textContent = 'Pay ' + window.NityaBloomState.formatINR(total) + ' with PhonePe';
+        payLabel.textContent = 'Pay ' + window.NityaBloomState.formatINR(total) + ' · Confirm Order';
         zoneBadge.textContent = (zone ? 'Zone ' + zone.zoneId : 'Zone 1') + ' · ' + (slotFee === 0 ? 'Free' : '₹' + slotFee);
       }
 
@@ -249,26 +255,47 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         });
       });
 
-      payBtn.addEventListener('click', () => {
+      payBtn.addEventListener('click', async () => {
         payBtn.disabled = true;
         payLabel.textContent = 'Processing PhonePe...';
-        const total = itemsSub + slotFee;
-        const orderId = 'NB-' + Math.floor(10500 + Math.random() * 400);
-        const names = summary.items.map((i) => i.name).join(', ') || 'Jasmine string';
-        window.NityaBloomState.addOrder('home', {
-          id: orderId,
-          status: 'active',
-          badge: 'Out for delivery',
-          slot: slotName,
-          itemsText: names,
-          meta: 'Just now · ' + slotName + ' · ' + names,
-          total: total,
-          address: (zone && zone.address) ? zone.address : '12th Main, HAL 2nd Stage, Indiranagar, Bengaluru 560038'
-        });
-        window.NityaBloomState.clearPortalCart('home');
-        setTimeout(() => {
-          window.NityaBloomState.navigate('nityabloom_home_mobile_order_tracking_nb_10482', '../nityabloom_home_mobile_order_tracking_nb_10482/code.html');
-        }, 400);
+        const auth = await window.NityaBloomState.ensureAuthenticatedSession('nityabloom_home_mobile_checkout');
+        if (!auth.authenticated) {
+          window.NityaBloomState.navigate('nityabloom_login', '../nityabloom_login/code.html');
+          return;
+        }
+        const slotIdx = Math.max(0, slotBtns.findIndex((b) => b.getAttribute('data-slot-name') === slotName));
+        const slotCfg = pricingCfg && pricingCfg.home && pricingCfg.home.slots && pricingCfg.home.slots[slotIdx];
+        const slotId = (slotCfg && slotCfg.id) || ('s' + (slotIdx + 1));
+        const zoneId = zone && zone.zoneId ? ('z' + zone.zoneId) : 'z1';
+        const reqItems = summary.items.length
+          ? summary.items.map((i) => ({ id: i.id, packKey: i.pack, qty: i.qty }))
+          : [{ id: 'home:jasmine', packKey: '1m String', qty: 1 }];
+        try {
+          const res = await window.NityaBloomState.initiatePhonePeCheckout({
+            portal: 'home',
+            zoneId: zoneId,
+            slotId: slotId,
+            addressText: (zone && zone.address) ? zone.address : '12th Main, HAL 2nd Stage, Indiranagar, Bengaluru 560038',
+            customerLat: zone && zone.lat ? zone.lat : 12.9718,
+            customerLng: zone && zone.lng ? zone.lng : 77.6412,
+            items: reqItems
+          });
+          window.NityaBloomState.clearPortalCart('home');
+          if (res && res.orderId) window.NityaBloomState.setSelectedOrder(res.orderId);
+          if (res && res.redirectUrl) {
+            if (res.mock) {
+              await fetch(res.redirectUrl, { credentials: 'include' });
+              window.NityaBloomState.navigateToTrack(res.orderId);
+            } else {
+              window.top.location.href = res.redirectUrl;
+            }
+            return;
+          }
+          window.NityaBloomState.navigateToTrack(res.orderId);
+        } catch (err) {
+          payBtn.disabled = false;
+          payLabel.textContent = (err && err.message) || 'Retry PhonePe payment';
+        }
       });
 
       updateTotals();

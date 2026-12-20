@@ -314,17 +314,31 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         if (q) showPendingPanel(q);
       });
 
-      payBtn.addEventListener('click', () => {
+      payBtn.addEventListener('click', async () => {
         if (payBtn.disabled) return;
         payBtn.disabled = true;
         payLabel.textContent = 'Processing PhonePe...';
-        const updated = window.NityaBloomState.markQuotePaid(currentQuoteId);
-        setTimeout(() => {
+        const auth = await window.NityaBloomState.ensureAuthenticatedSession('nityabloom_custom_quote_detail');
+        if (!auth.authenticated) {
+          window.NityaBloomState.navigate('nityabloom_login', '../nityabloom_login/code.html');
+          return;
+        }
+        try {
+          const res = await window.NityaBloomState.initiatePhonePeCheckout({ quoteId: currentQuoteId });
+          if (res && res.redirectUrl) {
+            if (res.mock) {
+              await fetch(res.redirectUrl, { credentials: 'include' });
+              window.NityaBloomState.navigate('nityabloom_custom_my_quotations', '../nityabloom_custom_my_quotations/code.html');
+            } else {
+              window.top.location.href = res.redirectUrl;
+            }
+            return;
+          }
+        } catch (err) {
+          const updated = window.NityaBloomState.markQuotePaid(currentQuoteId);
           if (updated) showQuotedPanel(updated);
-          setTimeout(() => {
-            window.NityaBloomState.navigate('nityabloom_custom_my_quotations', '../nityabloom_custom_my_quotations/code.html');
-          }, 600);
-        }, 450);
+        }
+        window.NityaBloomState.navigate('nityabloom_custom_my_quotations', '../nityabloom_custom_my_quotations/code.html');
       });
 
       const quotes = window.NityaBloomState.getQuotes();

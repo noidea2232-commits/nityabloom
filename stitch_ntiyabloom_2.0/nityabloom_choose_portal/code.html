@@ -109,7 +109,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     <!-- Header -->
     <header class="flex flex-wrap items-center justify-between gap-md">
       <div class="inline-flex items-center gap-md">
-        <img src="../../images/logo.svg" alt="NityaBloom" class="h-10 md:h-12 w-auto object-contain">
+        <img src="../../images/logo-brand.png" alt="NityaBloom" class="nb-logo-img h-9 md:h-11 w-auto">
         <span id="chosen-zone-chip" class="hidden sm:inline-flex items-center gap-xs px-md py-xs rounded-pill shadow-pressed bg-surface-secondary font-label text-label-sm text-on-surface">
           <i data-lucide="map-pin" class="w-3.5 h-3.5 text-on-surface-variant" stroke-width="2" aria-hidden="true"></i>
           <span id="chosen-zone-text">Zone 1 · Indiranagar</span>
@@ -120,10 +120,14 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <i data-lucide="map-pin" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
           <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Change zone</span>
         </a>
-        <a href="../nityabloom_login/code.html" class="min-h-touch-min px-lg py-sm bg-surface text-on-surface rounded-button shadow-raised-sm btn-tactile focus-ring inline-flex items-center gap-xs">
+        <a href="../nityabloom_login/code.html" data-portal-logout="true" onclick="event.preventDefault(); if(window.NityaBloomState&&window.NityaBloomState.logoutAll){window.NityaBloomState.logoutAll();}" class="min-h-touch-min px-lg py-sm bg-surface text-on-surface rounded-button shadow-raised-sm btn-tactile focus-ring inline-flex items-center gap-xs">
           <i data-lucide="log-out" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
           <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Log out</span>
         </a>
+        <button type="button" data-admin-access="true" data-nb-local="true" aria-label="Admin portal" class="min-h-touch-min px-sm py-xs rounded-button text-on-surface-variant hover:text-on-surface focus-ring inline-flex items-center gap-xs cursor-pointer">
+          <i data-lucide="shield" class="w-3.5 h-3.5" stroke-width="2" aria-hidden="true"></i>
+          <span class="font-label text-label-sm">Admin</span>
+        </button>
       </div>
     </header>
 
@@ -200,7 +204,6 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
       <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant text-center">
         To switch portals later, come back to Choose Portal or log out and sign in again.
-        <a href="../nityabloom_admin_orders/code.html" data-admin-portal-link="true" data-nb-local="true" class="ml-sm underline text-on-surface-variant hover:text-on-surface">Staff / Admin Portal</a>
       </p>
     </main>
 
@@ -210,10 +213,6 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     (function () {
       function syncAdminLinkVisibility() {
         var user = window.NityaBloomState ? window.NityaBloomState.getUser() : null;
-        var adminEntry = document.getElementById('admin-portal-entry');
-        if (adminEntry) {
-          adminEntry.classList.toggle('hidden', !(user && user.role === 'admin'));
-        }
         if (user && user.name) {
           document.getElementById('portal-heading').textContent = 'How are you ordering today, ' + user.name + '?';
         }

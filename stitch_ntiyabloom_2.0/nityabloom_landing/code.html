@@ -13,10 +13,12 @@ globalThis.tailwind.config = {
         'primary': '#C74A17',
         'on-primary': '#FFFFFF',
         'surface': '#E8E4DD',
+        'surface-card': '#F7F4EE',
         'on-surface': '#2B2622',
         'surface-secondary': '#EFEBE4',
         'on-surface-secondary': '#2B2622',
         'on-surface-variant': '#5C554D',
+        'border-hairline': '#E2DDD3',
         'dark-bar': '#2B2622',
         'on-dark-bar': '#FFFFFF',
         'success': '#4F7A3A',
@@ -35,10 +37,10 @@ globalThis.tailwind.config = {
         'shadow-light': '#FFFFFF',
       },
       borderRadius: {
-        'well': '20px',
+        'well': '16px',
         'button': '22px',
         'pill': '22px',
-        'card': '28px',
+        'card': '24px',
         'full': '9999px',
       },
       spacing: {
@@ -63,30 +65,12 @@ globalThis.tailwind.config = {
         'display-lg': ['40px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '600' }],
         'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '600' }],
         'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '600' }],
-        'price-lg': ['28px', { lineHeight: '34px', fontWeight: '600' }],
+        'price-lg': ['24px', { lineHeight: '30px', fontWeight: '600' }],
         'title-lg': ['20px', { lineHeight: '28px', fontWeight: '800' }],
         'body-lg': ['16px', { lineHeight: '24px', fontWeight: '600' }],
         'body-md': ['14px', { lineHeight: '22px', fontWeight: '600' }],
         'tabular-md': ['14px', { lineHeight: '20px', fontWeight: '700' }],
         'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '700' }],
-      },
-      transitionDuration: {
-        'hover-lift': '150ms',
-        'press-in': '150ms',
-        'drawer-enter': '250ms',
-        'drawer-exit': '150ms',
-      },
-      transitionDelay: {
-        'hover-lift': '0ms',
-        'press-in': '0ms',
-        'drawer-enter': '0ms',
-        'drawer-exit': '0ms',
-      },
-      transitionTimingFunction: {
-        'hover-lift': 'ease',
-        'press-in': 'ease',
-        'drawer-enter': 'cubic-bezier(0.2, 0, 0, 1)',
-        'drawer-exit': 'cubic-bezier(0.3, 0, 1, 1)',
       },
     },
   },
@@ -95,138 +79,502 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 </script>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&amp;family=Nunito:wght@600;700;800&amp;display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../../shared/tactile-interactions.css">
+  <link rel="stylesheet" href="../../shared/AddToCart.css">
   <script src="https://cdn.jsdelivr.net/npm/lucide@latest/dist/umd/lucide.min.js"></script>
-  <script>document.addEventListener('DOMContentLoaded', () => lucide.createIcons());</script>
+  <script>document.addEventListener('DOMContentLoaded', () => { if (window.lucide) lucide.createIcons(); });</script>
   <script src="../../shared/nityabloom-state.js"></script>
+  <script src="../../shared/AddToCartButton.js"></script>
   <style>
-    .shadow-raised { box-shadow: 8px 8px 18px #CBC5BA, -8px -8px 18px #FFFFFF; }
-    .shadow-raised-sm { box-shadow: 4px 4px 9px #CBC5BA, -4px -4px 9px #FFFFFF; }
-    .shadow-pressed { box-shadow: inset 4px 4px 9px #CBC5BA, inset -4px -4px 9px #FFFFFF; }
-    .btn-primary-shadow { box-shadow: 6px 6px 14px #CBC5BA, -6px -6px 14px #FFFFFF; }
-    .btn-tactile { transition: transform 150ms ease, box-shadow 150ms ease; }
+    .btn-tactile { transition: transform 150ms ease, box-shadow 150ms ease, background-color 150ms ease, border-color 150ms ease; }
     .btn-tactile:hover { transform: translateY(-1px); }
-    .btn-tactile:active { transform: translateY(1px); box-shadow: inset 4px 4px 9px #CBC5BA, inset -4px -4px 9px #FFFFFF; }
-    .btn-primary-tactile:active { transform: translateY(1px); box-shadow: inset 3px 3px 8px rgba(43, 38, 34, 0.35); }
+    .btn-tactile:active { transform: translateY(1px); }
     .focus-ring:focus-visible { outline: 2px solid #C74A17; outline-offset: 2px; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
   </style>
 </head>
-<body class="bg-surface text-on-surface font-body min-h-screen flex flex-col" data-stitch-vh="min-h-screen===min-h-screen">
+<body id="top" class="bg-surface text-on-surface font-body min-h-screen flex flex-col pb-20 md:pb-0" data-stitch-vh="min-h-screen===min-h-screen">
 
-  <div class="w-full max-w-[1200px] mx-auto px-md md:px-xl py-lg flex-1 flex flex-col gap-2xl">
-
-    <!-- Header (hidden for clean direct hero entry) -->
-    <header class="hidden bg-surface rounded-card shadow-raised px-md md:px-lg py-md flex items-center justify-between gap-sm md:gap-md">
-      <a href="#top" class="focus-ring rounded-well inline-flex items-center shrink-0">
-        <img src="../../images/logo.svg" alt="NityaBloom" class="h-9 md:h-12 w-auto object-contain">
+  <!-- Sticky Top Header -->
+  <header class="nb-sticky-header w-full">
+    <div class="w-full max-w-[1200px] mx-auto px-md md:px-xl h-[60px] md:h-[72px] flex items-center justify-between gap-sm md:gap-md">
+      <!-- Left: Transparent Logo Slot + Clean Text Fallback -->
+      <a href="#top" class="focus-ring rounded-well inline-flex items-center gap-sm shrink-0" aria-label="NityaBloom Home">
+        <img src="../../images/logo-brand.png" alt="NityaBloom" class="nb-logo-img h-8 sm:h-10 md:h-11 w-auto" onerror="this.style.display='none';this.nextElementSibling.classList.remove('hidden');">
+        <span class="hidden font-display text-[20px] md:text-[22px] font-semibold tracking-tight text-on-surface">Nitya<span class="text-primary">Bloom</span></span>
       </a>
-      <nav aria-label="Primary" class="flex items-center gap-sm md:gap-md">
-        <a href="../nityabloom_login/code.html" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="min-h-touch-min px-md md:px-lg py-sm bg-surface text-on-surface rounded-button shadow-raised-sm btn-tactile focus-ring inline-flex items-center justify-center shrink-0">
-          <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Login</span>
-        </a>
-        <a href="../nityabloom_login/code.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="min-h-touch-min px-md md:px-lg py-sm bg-primary text-on-primary rounded-button btn-primary-shadow btn-tactile btn-primary-tactile focus-ring inline-flex items-center justify-center shrink-0">
-          <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Get started</span>
-        </a>
-      </nav>
-    </header>
 
-    <!-- Split Hero -->
-    <main class="flex flex-col gap-2xl">
+      <!-- Center (Desktop): Zone Pill + Search -->
+      <div class="hidden lg:flex items-center gap-sm flex-1 max-w-xl mx-auto justify-center">
+        <button type="button" data-zone-trigger="true" data-nb-local="true" class="min-h-touch-min px-md py-xs rounded-full bg-surface-card border border-border-hairline hover:border-primary text-on-surface focus-ring inline-flex items-center gap-xs shrink-0 cursor-pointer btn-tactile">
+          <i data-lucide="map-pin" class="w-4 h-4 text-primary shrink-0" stroke-width="2" aria-hidden="true"></i>
+          <span data-zone-label class="font-label text-label-sm whitespace-nowrap">Select Zone</span>
+          <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-on-surface-variant" stroke-width="2" aria-hidden="true"></i>
+        </button>
+
+        <form id="landing-search-form" data-nb-local="true" class="flex-1 min-w-[220px]">
+          <label class="min-h-touch-min px-md bg-white rounded-full border border-border-hairline focus-within:border-primary flex items-center gap-sm w-full">
+            <i data-lucide="search" class="w-4 h-4 text-on-surface-variant shrink-0" stroke-width="2" aria-hidden="true"></i>
+            <input id="landing-search-input" type="search" placeholder="Login to search &amp; order..." aria-label="Search flowers or produce" class="w-full bg-transparent text-on-surface placeholder:text-on-surface-variant border-0 focus:ring-0 p-0 font-body text-body-md">
+          </label>
+        </form>
+      </div>
+
+      <!-- Right: Login, Cart, Discreet Admin -->
+      <nav aria-label="Primary header actions" class="flex items-center gap-xs sm:gap-sm shrink-0">
+        <a href="../nityabloom_login/code.html" data-header-login-btn="true" data-nb-local="true" class="min-h-[40px] md:min-h-touch-min px-sm sm:px-md py-xs rounded-button bg-primary text-on-primary hover:bg-[#B44113] btn-tactile focus-ring inline-flex items-center gap-xs">
+          <i data-lucide="user" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
+          <span class="font-tabular text-tabular-md">Login</span>
+        </a>
+
+        <a id="header-cart-btn" href="../nityabloom_login/code.html" data-requires-login="true" class="min-h-[40px] md:min-h-touch-min px-sm sm:px-md py-xs rounded-button bg-surface-card border border-border-hairline hover:border-primary text-on-surface btn-tactile focus-ring inline-flex items-center gap-xs">
+          <i data-lucide="shopping-basket" class="w-4 h-4 text-primary" stroke-width="2" aria-hidden="true"></i>
+          <span class="hidden sm:inline font-tabular text-tabular-md">Cart</span>
+          <span id="header-cart-count" data-header-cart-count="true" class="px-sm py-xs rounded-full bg-surface-secondary text-on-surface border border-border-hairline font-label text-label-sm tabular-nums leading-none">0</span>
+        </a>
+
+        <button type="button" data-admin-access="true" data-nb-local="true" aria-label="Admin portal" class="min-h-[40px] md:min-h-touch-min px-xs sm:px-sm py-xs rounded-button bg-transparent hover:bg-surface-secondary border border-transparent hover:border-border-hairline text-on-surface-variant hover:text-on-surface focus-ring inline-flex items-center gap-xs cursor-pointer">
+          <i data-lucide="shield" class="w-3.5 h-3.5" stroke-width="2" aria-hidden="true"></i>
+          <span class="font-label text-label-sm">Admin</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <div class="w-full max-w-[1200px] mx-auto px-md md:px-xl py-lg flex-1 flex flex-col gap-xl">
+
+    <main class="flex flex-col gap-xl">
+      <!-- Split Hero -->
       <section class="grid grid-cols-1 lg:grid-cols-12 gap-xl items-center">
         <div class="lg:col-span-6 flex flex-col items-start gap-lg">
-          <h1 data-design-text-token="display-lg" class="font-display text-display-lg-mobile md:text-display-lg text-on-surface text-balance">Fresh flowers and produce, delivered</h1>
-          <p data-design-text-token="body-lg" class="font-body text-body-lg text-on-surface-variant max-w-prose text-pretty">Morning-harvested garlands, seasonal vegetables, fruits, and pooja essentials dispatched daily from KR Market and Koyambedu.</p>
-          <div class="flex flex-wrap items-center gap-md pt-sm">
-            <a href="../nityabloom_login/code.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="min-h-touch-min px-lg py-sm bg-primary text-on-primary rounded-button btn-primary-shadow btn-tactile btn-primary-tactile focus-ring inline-flex items-center justify-center gap-sm shrink-0">
-              <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Get started</span>
+          <span class="px-md py-xs rounded-full bg-surface-card border border-border-hairline text-success font-label text-label-sm inline-flex items-center gap-xs">
+            <span class="w-2 h-2 rounded-full bg-success" aria-hidden="true"></span>
+            Morning-harvested · KR Market &amp; Kolar farms
+          </span>
+          <h1 data-design-text-token="display-lg" class="font-display text-display-lg-mobile md:text-display-lg text-on-surface text-balance">Fresh Indian flowers and farm produce, delivered</h1>
+          <p data-design-text-token="body-lg" class="font-body text-body-lg text-on-surface-variant max-w-prose text-pretty">Hand-strung Madurai jasmine, Gendu marigold garlands, Nati vegetables, and pooja essentials packed at dawn for households, kitchens, and temple events.</p>
+          <div class="flex flex-wrap items-center gap-md pt-xs">
+            <a id="hero-primary-cta" href="../nityabloom_login/code.html" data-nb-local="true" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="min-h-touch-min px-lg py-sm bg-primary hover:bg-[#B44113] text-on-primary rounded-button btn-primary-shadow btn-tactile focus-ring inline-flex items-center justify-center gap-sm shrink-0">
+              <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Login &amp; Start Ordering</span>
               <i data-lucide="arrow-right" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
             </a>
-            <a href="../nityabloom_login/code.html" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="min-h-touch-min px-lg py-sm bg-surface text-on-surface rounded-button shadow-raised-sm btn-tactile focus-ring inline-flex items-center justify-center shrink-0">
-              <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Login</span>
+            <a href="#landing-picks-heading" class="min-h-touch-min px-lg py-sm bg-surface-card text-on-surface rounded-button shadow-raised-sm btn-tactile focus-ring inline-flex items-center justify-center shrink-0">
+              <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Explore Harvest</span>
             </a>
           </div>
         </div>
 
         <div class="lg:col-span-6">
-          <div class="rounded-card shadow-raised bg-surface p-md">
-            <div class="rounded-well shadow-pressed bg-surface-secondary p-sm overflow-hidden">
-              <img src="../../images/landing_hero.jpg" alt="Fresh marigold garlands, ripe red tomatoes, curry leaves, and bananas in a bamboo basket" class="w-full h-72 md:h-96 object-cover rounded-well">
+          <div class="rounded-card bg-surface-card border border-border-hairline shadow-raised p-sm md:p-md">
+            <div class="rounded-well bg-surface-secondary border border-border-hairline overflow-hidden">
+              <img src="../../images/landing_hero.jpg" alt="Fresh Indian marigold garlands, Madurai jasmine strings, Nati tomatoes, curry leaves, and Yelakki bananas in a bamboo basket" class="w-full h-64 sm:h-72 md:h-96 object-cover">
             </div>
           </div>
         </div>
       </section>
 
-      <!-- Three Portal Overview Cards -->
-      <section aria-label="Ordering portals" class="grid grid-cols-1 md:grid-cols-3 gap-lg items-stretch">
-        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" data-portal-vibe="marigold" class="card-wake bg-surface rounded-card shadow-raised p-lg flex flex-col gap-md h-full">
-          <div class="flex items-center justify-between gap-sm">
-            <span class="min-h-touch-min min-w-touch-min rounded-well shadow-pressed bg-surface-secondary inline-flex items-center justify-center text-on-surface">
-              <i data-lucide="home" class="w-5 h-5" stroke-width="2" aria-hidden="true"></i>
-            </span>
-            <span data-design-text-token="label-sm" class="px-md py-xs rounded-pill bg-marigold-tint text-on-marigold-tint font-label text-label-sm">Home</span>
+      <!-- Single Fulfillment / Trust Strip -->
+      <section aria-label="Fulfillment and payment assurances" class="bg-surface-card rounded-card border border-border-hairline shadow-raised-sm px-lg py-md grid grid-cols-1 md:grid-cols-3 gap-md">
+        <div class="flex items-center gap-md">
+          <span class="w-10 h-10 rounded-well bg-surface-secondary border border-border-hairline inline-flex items-center justify-center text-primary shrink-0">
+            <i data-lucide="sunrise" class="w-5 h-5" stroke-width="2" aria-hidden="true"></i>
+          </span>
+          <div class="flex flex-col">
+            <span class="font-tabular text-tabular-md text-on-surface">5:30 AM Morning Dispatch</span>
+            <span class="font-label text-label-sm text-on-surface-variant">Cut pre-dawn, packed in banana leaves</span>
           </div>
-          <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Home &amp; daily needs</h2>
-          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant text-pretty">Photo-led storefront for daily pooja flowers, fresh greens, fruits, and camphor.</p>
-        </article>
+        </div>
+        <div class="flex items-center gap-md">
+          <span class="w-10 h-10 rounded-well bg-surface-secondary border border-border-hairline inline-flex items-center justify-center text-success shrink-0">
+            <i data-lucide="truck" class="w-5 h-5" stroke-width="2" aria-hidden="true"></i>
+          </span>
+          <div class="flex flex-col">
+            <span class="font-tabular text-tabular-md text-on-surface">30–40 min Express &amp; Bulk Slots</span>
+            <span class="font-label text-label-sm text-on-surface-variant">Home delivery or 24h kitchen receiving bay</span>
+          </div>
+        </div>
+        <div class="flex items-center gap-md">
+          <span class="w-10 h-10 rounded-well bg-surface-secondary border border-border-hairline inline-flex items-center justify-center text-on-surface shrink-0">
+            <i data-lucide="shield-check" class="w-5 h-5" stroke-width="2" aria-hidden="true"></i>
+          </span>
+          <div class="flex flex-col">
+            <span class="font-tabular text-tabular-md text-on-surface">PhonePe / UPI Verified</span>
+            <span class="font-label text-label-sm text-on-surface-variant">4-digit doorstep OTP &amp; live route tracking</span>
+          </div>
+        </div>
+      </section>
 
-        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" data-portal-vibe="leaf" class="card-wake bg-surface rounded-card shadow-raised p-lg flex flex-col gap-md h-full">
-          <div class="flex items-center justify-between gap-sm">
-            <span class="min-h-touch-min min-w-touch-min rounded-well shadow-pressed bg-surface-secondary inline-flex items-center justify-center text-on-surface">
-              <i data-lucide="building-2" class="w-5 h-5" stroke-width="2" aria-hidden="true"></i>
-            </span>
-            <span data-design-text-token="label-sm" class="px-md py-xs rounded-pill bg-leaf-tint text-on-leaf-tint font-label text-label-sm">Commercial</span>
+      <!-- Compact Today's Fresh Picks Row (Rates & ordering unlock after Login) -->
+      <section aria-labelledby="landing-picks-heading" class="flex flex-col gap-md">
+        <div class="flex flex-wrap items-center justify-between gap-md">
+          <div class="flex flex-col gap-xs">
+            <h2 id="landing-picks-heading" class="font-headline text-headline-lg text-on-surface">Today&#39;s Fresh Picks</h2>
+            <p id="landing-picks-sub" class="font-body text-body-md text-on-surface-variant">Sign in with your name &amp; mobile number to view today&#39;s live zone rates and place an order.</p>
           </div>
-          <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Hotel &amp; canteen bulk</h2>
-          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant text-pretty">Dense table ordering with crate weights, quantity-first controls, and sticky order totals.</p>
-        </article>
+          <div class="flex flex-wrap items-center gap-xs" role="tablist" aria-label="Fresh picks categories">
+            <button type="button" data-nb-local="true" data-cat="All" class="home-cat-pill is-active min-h-[38px] px-md py-xs rounded-full border border-border-hairline bg-surface-card text-on-surface font-label text-label-sm cursor-pointer focus-ring">All</button>
+            <button type="button" data-nb-local="true" data-cat="Flowers" class="home-cat-pill min-h-[38px] px-md py-xs rounded-full border border-border-hairline bg-surface-card text-on-surface font-label text-label-sm cursor-pointer focus-ring">Flowers</button>
+            <button type="button" data-nb-local="true" data-cat="Vegetables" class="home-cat-pill min-h-[38px] px-md py-xs rounded-full border border-border-hairline bg-surface-card text-on-surface font-label text-label-sm cursor-pointer focus-ring">Vegetables</button>
+            <button type="button" data-nb-local="true" data-cat="Fruits" class="home-cat-pill min-h-[38px] px-md py-xs rounded-full border border-border-hairline bg-surface-card text-on-surface font-label text-label-sm cursor-pointer focus-ring">Fruits</button>
+            <button type="button" data-nb-local="true" data-cat="Pooja" class="home-cat-pill min-h-[38px] px-md py-xs rounded-full border border-border-hairline bg-surface-card text-on-surface font-label text-label-sm cursor-pointer focus-ring">Pooja</button>
+          </div>
+        </div>
 
-        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" data-portal-vibe="sand" class="card-wake bg-surface rounded-card shadow-raised p-lg flex flex-col gap-md h-full">
-          <div class="flex items-center justify-between gap-sm">
-            <span class="min-h-touch-min min-w-touch-min rounded-well shadow-pressed bg-surface-secondary inline-flex items-center justify-center text-on-surface">
-              <i data-lucide="file-text" class="w-5 h-5" stroke-width="2" aria-hidden="true"></i>
-            </span>
-            <span data-design-text-token="label-sm" class="px-md py-xs rounded-pill bg-sand-tint text-on-sand-tint font-label text-label-sm">Bespoke</span>
-          </div>
-          <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Custom order &amp; quotation</h2>
-          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant text-pretty">Calm single-column request form for weddings, temple festivals, and bulk quotes.</p>
-        </article>
+        <div id="landing-fresh-picks-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-md"></div>
+      </section>
+
+      <!-- Three Mode Cards (Sign in to enter one portal) -->
+      <section aria-label="Ordering modes" class="flex flex-col gap-md">
+        <div class="flex flex-col gap-xs">
+          <h2 class="font-headline text-headline-lg text-on-surface">Three dedicated ordering portals</h2>
+          <p class="font-body text-body-md text-on-surface-variant">Sign in with your mobile number, set your delivery zone via live GPS, and pick your portal.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-lg items-stretch">
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" data-portal-vibe="marigold" class="card-wake bg-surface-card rounded-card border border-border-hairline shadow-raised p-lg flex flex-col justify-between gap-lg h-full">
+            <div class="flex flex-col gap-md">
+              <div class="flex items-center justify-between gap-sm">
+                <span class="min-h-touch-min min-w-touch-min rounded-well bg-surface-secondary border border-border-hairline inline-flex items-center justify-center text-primary">
+                  <i data-lucide="home" class="w-5 h-5" stroke-width="2" aria-hidden="true"></i>
+                </span>
+                <span data-design-text-token="label-sm" class="px-md py-xs rounded-pill bg-marigold-tint text-on-marigold-tint font-label text-label-sm">Daily Retail</span>
+              </div>
+              <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Home &amp; daily needs</h3>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant text-pretty">Fresh pooja flowers, jasmine strings, kitchen vegetables, and Yelakki bananas in 250 g–2 kg packs with 30–40 min Express delivery.</p>
+            </div>
+            <a href="../nityabloom_login/code.html" data-enter-mode="home" data-nb-local="true" class="min-h-touch-min px-md py-sm rounded-button bg-primary text-on-primary font-tabular text-tabular-md btn-tactile focus-ring inline-flex items-center justify-between gap-sm">
+              <span>Login for Home Retail</span>
+              <i data-lucide="arrow-right" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
+            </a>
+          </article>
+
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" data-portal-vibe="leaf" class="card-wake bg-surface-card rounded-card border border-border-hairline shadow-raised p-lg flex flex-col justify-between gap-lg h-full">
+            <div class="flex flex-col gap-md">
+              <div class="flex items-center justify-between gap-sm">
+                <span class="min-h-touch-min min-w-touch-min rounded-well bg-surface-secondary border border-border-hairline inline-flex items-center justify-center text-success">
+                  <i data-lucide="building-2" class="w-5 h-5" stroke-width="2" aria-hidden="true"></i>
+                </span>
+                <span data-design-text-token="label-sm" class="px-md py-xs rounded-pill bg-leaf-tint text-on-leaf-tint font-label text-label-sm">Commercial</span>
+              </div>
+              <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Hotel &amp; canteen bulk</h3>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant text-pretty">25–30 kg sacks, vented crates, per-kg wholesale visibility, 1-click repeat orders, and reliable 5:00 AM receiving-bay dispatch.</p>
+            </div>
+            <a href="../nityabloom_login/code.html" data-enter-mode="hotel" data-nb-local="true" class="min-h-touch-min px-md py-sm rounded-button bg-dark-bar text-on-dark-bar font-tabular text-tabular-md btn-tactile focus-ring inline-flex items-center justify-between gap-sm">
+              <span>Login for Bulk Crates</span>
+              <i data-lucide="arrow-right" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
+            </a>
+          </article>
+
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" data-portal-vibe="sand" class="card-wake bg-surface-card rounded-card border border-border-hairline shadow-raised p-lg flex flex-col justify-between gap-lg h-full">
+            <div class="flex flex-col gap-md">
+              <div class="flex items-center justify-between gap-sm">
+                <span class="min-h-touch-min min-w-touch-min rounded-well bg-surface-secondary border border-border-hairline inline-flex items-center justify-center text-on-surface">
+                  <i data-lucide="file-text" class="w-5 h-5" stroke-width="2" aria-hidden="true"></i>
+                </span>
+                <span data-design-text-token="label-sm" class="px-md py-xs rounded-pill bg-sand-tint text-on-sand-tint font-label text-label-sm">Bespoke</span>
+              </div>
+              <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Custom order &amp; quotation</h3>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant text-pretty">Weddings, temple poojas, and catering events—submit item quantities, get a formal rate quote within 2 hours, and approve via PhonePe.</p>
+            </div>
+            <a href="../nityabloom_login/code.html" data-enter-mode="custom" data-nb-local="true" class="min-h-touch-min px-md py-sm rounded-button bg-surface-secondary border border-border-hairline hover:border-primary text-on-surface font-tabular text-tabular-md btn-tactile focus-ring inline-flex items-center justify-between gap-sm">
+              <span>Login for Event Quote</span>
+              <i data-lucide="arrow-right" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
+            </a>
+          </article>
+        </div>
       </section>
     </main>
 
-    <!-- Simple Footer -->
-    <footer class="pt-lg pb-md flex flex-col sm:flex-row items-center justify-between gap-sm text-on-surface-variant">
-      <p data-design-text-token="body-md" class="font-body text-body-md">© 2026 NityaBloom Agro &amp; Florals Pvt. Ltd.</p>
-      <p data-design-text-token="label-sm" class="font-label text-label-sm">Serving Bengaluru, Chennai &amp; Hyderabad · 5:30 AM morning dispatch</p>
+    <!-- Full Footer with Policy Links & Contact Placeholder Slot -->
+    <footer class="mt-md pt-xl pb-lg border-t border-border-hairline flex flex-col gap-lg">
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-lg">
+        <div class="md:col-span-5 flex flex-col gap-sm">
+          <div class="inline-flex items-center gap-sm">
+            <img src="../../images/logo-brand.png" alt="NityaBloom" class="nb-logo-img h-8 w-auto" onerror="this.style.display='none';">
+          </div>
+          <p class="font-body text-body-md text-on-surface-variant max-w-sm">Morning-harvested flowers, pooja essentials, and farm produce delivered across Bengaluru zones (Malur, Chikka Tirupathi, Varthur, Yeshwanthpur, Jayanagar &amp; JP Nagar).</p>
+        </div>
+
+        <div class="md:col-span-4 flex flex-col gap-sm">
+          <h3 class="font-label text-label-sm uppercase tracking-wider text-on-surface">Policies</h3>
+          <ul class="grid grid-cols-2 gap-sm font-body text-body-md">
+            <li><button type="button" data-policy="privacy" data-nb-local="true" class="text-on-surface-variant hover:text-primary underline cursor-pointer focus-ring">Privacy Policy</button></li>
+            <li><button type="button" data-policy="terms" data-nb-local="true" class="text-on-surface-variant hover:text-primary underline cursor-pointer focus-ring">Terms of Service</button></li>
+            <li><button type="button" data-policy="refund" data-nb-local="true" class="text-on-surface-variant hover:text-primary underline cursor-pointer focus-ring">Refund &amp; Cancellation</button></li>
+            <li><button type="button" data-policy="shipping" data-nb-local="true" class="text-on-surface-variant hover:text-primary underline cursor-pointer focus-ring">Shipping &amp; Delivery</button></li>
+          </ul>
+        </div>
+
+        <div class="md:col-span-3 flex flex-col gap-sm" data-contact-slot="true">
+          <h3 class="font-label text-label-sm uppercase tracking-wider text-on-surface">Support &amp; Dispatch</h3>
+          <div class="p-md rounded-well bg-surface-card border border-border-hairline flex flex-col gap-xs">
+            <span class="font-tabular text-tabular-md text-on-surface">Contact Slot (Placeholder)</span>
+            <span class="font-label text-label-sm text-on-surface-variant">Phone / WhatsApp: +91 00000 00000</span>
+            <span class="font-label text-label-sm text-on-surface-variant">support@nityabloom.in · 5:00 AM – 9:00 PM</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="pt-md border-t border-border-hairline flex flex-col sm:flex-row items-center justify-between gap-sm text-on-surface-variant">
+        <p data-design-text-token="body-md" class="font-body text-body-md">© 2026 NityaBloom Agro &amp; Florals Pvt. Ltd.</p>
+        <p data-design-text-token="label-sm" class="font-label text-label-sm">Serving Bengaluru · 5:30 AM morning dispatch</p>
+      </div>
     </footer>
 
   </div>
 
+  <!-- Mobile Bottom Navigation (Login-first: Home, Harvest, Login) -->
+  <div class="md:hidden fixed bottom-0 inset-x-0 z-30 px-sm pb-sm pointer-events-none">
+    <nav aria-label="Primary mobile navigation" class="nb-bottom-nav pointer-events-auto rounded-card px-xs py-xs grid grid-cols-3 gap-xs">
+      <a href="#top" aria-current="page" class="nb-bottom-nav-item is-active min-h-[48px] flex flex-col items-center justify-center gap-xs py-xs focus-ring">
+        <i data-lucide="home" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
+        <span class="font-label text-label-sm">Home</span>
+      </a>
+      <a href="#landing-picks-heading" class="nb-bottom-nav-item min-h-[48px] flex flex-col items-center justify-center gap-xs py-xs focus-ring">
+        <i data-lucide="flower-2" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
+        <span class="font-label text-label-sm">Harvest</span>
+      </a>
+      <a href="../nityabloom_login/code.html" data-header-login-btn="true" data-nb-local="true" class="nb-bottom-nav-item min-h-[48px] flex flex-col items-center justify-center gap-xs py-xs focus-ring">
+        <i data-lucide="user" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
+        <span class="font-label text-label-sm">Login</span>
+      </a>
+    </nav>
+  </div>
 
+  <!-- Policy Modal -->
+  <div id="policy-modal-backdrop" class="hidden fixed inset-0 z-50 bg-on-surface/40 flex items-center justify-center p-md">
+    <section role="dialog" aria-modal="true" aria-labelledby="policy-modal-title" class="w-full max-w-lg bg-surface-card border border-border-hairline rounded-card shadow-floating p-lg md:p-xl flex flex-col gap-md">
+      <div class="flex items-center justify-between gap-sm">
+        <h2 id="policy-modal-title" class="font-headline text-headline-lg text-on-surface">Policy</h2>
+        <button id="policy-modal-close" type="button" data-nb-local="true" aria-label="Close policy dialog" class="min-h-touch-min min-w-touch-min rounded-full bg-surface-secondary border border-border-hairline text-on-surface font-bold cursor-pointer focus-ring">✕</button>
+      </div>
+      <p id="policy-modal-body" class="font-body text-body-md text-on-surface-variant leading-relaxed"></p>
+    </section>
+  </div>
 
-<script src="../../shared/nityabloom-state.js"></script>
-<script>
-(function(){
-  if (document.body && !document.body.id) document.body.id = 'top';
-  document.querySelectorAll('article[data-portal-vibe]').forEach(function(card){
-    card.style.cursor = 'pointer';
-    card.setAttribute('tabindex', '0');
-    card.setAttribute('role', 'link');
-    function goPortal() {
-      var portal = card.getAttribute('data-portal-vibe');
-      var portalMap = { marigold: 'home', leaf: 'hotel', sand: 'custom' };
-      try {
-        if (portalMap[portal]) sessionStorage.setItem('nityabloom_intended_portal', portalMap[portal]);
-      } catch(e) {}
-      if (window.NityaBloomState) NityaBloomState.navigate('nityabloom_login', '../nityabloom_login/code.html');
-      else window.location.href = '../nityabloom_login/code.html';
-    }
-    card.addEventListener('click', function(e) {
-      if (e.target && e.target.closest('a, button')) return;
-      goPortal();
-    });
-    card.addEventListener('keydown', function(e) {
-      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); goPortal(); }
-    });
-  });
-})();
-</script>
+  <script>
+    (function () {
+      var S = window.NityaBloomState;
+      var picksGrid = document.getElementById('landing-fresh-picks-grid');
+      var catPills = Array.from(document.querySelectorAll('.home-cat-pill'));
+      var heroCta = document.getElementById('hero-primary-cta');
+      var activeCat = 'All';
+
+      var PICKS = [
+        { id: 'home:marigold', name: 'Gendu Marigold', cat: 'Flowers', pack: '500 g', price: 65, img: '../../images/home_shop_marigold.jpg', inStock: true },
+        { id: 'home:jasmine', name: 'Madurai Malli Jasmine', cat: 'Flowers', pack: '1 m String', price: 120, img: '../../images/home_shop_jasmine.jpg', inStock: true },
+        { id: 'home:tomato', name: 'Nati Tomato', cat: 'Vegetables', pack: '1 kg', price: 42, img: '../../images/home_shop_tomato.jpg', inStock: true },
+        { id: 'home:banana', name: 'Yelakki Banana', cat: 'Fruits', pack: 'Bunch', price: 88, img: '../../images/home_shop_banana.jpg', inStock: true },
+        { id: 'home:camphor', name: 'Bhimseni Camphor', cat: 'Pooja', pack: '250 g', price: 145, img: '../../images/home_shop_camphor.jpg', inStock: true }
+      ];
+
+      function isUserVerified() {
+        var u = S && S.getUser ? S.getUser() : null;
+        return Boolean(u && u.verified);
+      }
+
+      function renderPicks() {
+        var loggedIn = isUserVerified();
+        var subEl = document.getElementById('landing-picks-sub');
+        if (subEl) {
+          subEl.textContent = loggedIn
+            ? 'Morning rates updated daily — add straight to your basket.'
+            : 'Sign in with your name & mobile number to view today\'s live zone rates and place an order.';
+        }
+
+        var list = PICKS.filter(function (p) {
+          return activeCat === 'All' || p.cat === activeCat;
+        }).slice(0, 4);
+
+        picksGrid.innerHTML = list.map(function (p) {
+          var priceBlock = loggedIn
+            ? '<span class="font-price text-price-lg text-on-surface tabular-nums">₹' + p.price + '</span>'
+            : '<span class="px-sm py-xs rounded-pill bg-surface-secondary border border-border-hairline font-label text-label-sm text-on-surface-variant">Login for rate</span>';
+          var actionBlock = loggedIn
+            ? '<div class="landing-atc-mount" data-pid="' + p.id + '"></div>'
+            : '<a href="../nityabloom_login/code.html" data-login-gate="true" data-nb-local="true" class="min-h-touch-min w-full px-md py-xs rounded-button bg-primary text-on-primary font-tabular text-tabular-md inline-flex items-center justify-center gap-xs btn-tactile focus-ring"><span>Login to order</span></a>';
+          return (
+            '<article class="card-wake bg-surface-card rounded-card border border-border-hairline shadow-raised-sm p-md flex flex-col justify-between gap-md">' +
+              '<div class="flex flex-col gap-sm">' +
+                '<a href="../nityabloom_login/code.html" data-pick-link="' + p.id + '" class="block rounded-well bg-surface-secondary border border-border-hairline overflow-hidden focus-ring">' +
+                  '<img src="' + p.img + '" alt="' + p.name + '" class="w-full h-40 object-cover">' +
+                '</a>' +
+                '<div class="flex items-start justify-between gap-sm">' +
+                  '<div>' +
+                    '<span class="font-label text-label-sm text-on-surface-variant">' + p.cat + ' · ' + p.pack + '</span>' +
+                    '<h3 class="font-title text-body-lg text-on-surface font-extrabold">' + p.name + '</h3>' +
+                  '</div>' +
+                  priceBlock +
+                '</div>' +
+              '</div>' +
+              actionBlock +
+            '</article>'
+          );
+        }).join('');
+
+        if (loggedIn) {
+          list.forEach(function (p) {
+            var mountEl = picksGrid.querySelector('.landing-atc-mount[data-pid="' + p.id + '"]');
+            if (mountEl && window.AddToCartButton) {
+              window.AddToCartButton.mount(mountEl, {
+                productId: p.id,
+                portal: 'home',
+                name: p.name,
+                pack: p.pack,
+                price: p.price,
+                img: p.img,
+                buttonLabel: '+ Add',
+                viewCartUrl: '../nityabloom_home_cart_drawer/code.html',
+                onViewCart: function (e) {
+                  if (S) {
+                    e.preventDefault();
+                    S.navigate('nityabloom_home_cart_drawer', '../nityabloom_home_cart_drawer/code.html');
+                  }
+                }
+              });
+            }
+          });
+        }
+
+        picksGrid.querySelectorAll('[data-pick-link], [data-login-gate]').forEach(function (a) {
+          a.addEventListener('click', function (e) {
+            e.preventDefault();
+            if (!isUserVerified()) {
+              if (S) S.navigate('nityabloom_login', '../nityabloom_login/code.html');
+              return;
+            }
+            var pid = a.getAttribute('data-pick-link');
+            if (pid && S) {
+              S.setSelectedProduct(pid);
+              S.navigate('nityabloom_home_product_detail', '../nityabloom_home_product_detail/code.html');
+            }
+          });
+        });
+      }
+
+      window.addEventListener('nb:state-hydrated', renderPicks);
+
+      catPills.forEach(function (pill) {
+        pill.addEventListener('click', function () {
+          var chosen = pill.getAttribute('data-cat');
+          activeCat = (activeCat === chosen && chosen !== 'All') ? 'All' : chosen;
+          catPills.forEach(function (p) {
+            p.classList.toggle('is-active', p.getAttribute('data-cat') === activeCat);
+          });
+          renderPicks();
+        });
+      });
+
+      var modeTargets = {
+        home: { screen: 'nityabloom_home_shop', href: '../nityabloom_home_shop/code.html' },
+        hotel: { screen: 'nityabloom_hotel_canteen_bulk_shop', href: '../nityabloom_hotel_canteen_bulk_shop/code.html' },
+        custom: { screen: 'nityabloom_custom_new_request', href: '../nityabloom_custom_new_request/code.html' }
+      };
+
+      if (heroCta) {
+        heroCta.addEventListener('click', function (e) {
+          e.preventDefault();
+          if (!isUserVerified()) {
+            if (S) S.navigate('nityabloom_login', '../nityabloom_login/code.html');
+            return;
+          }
+          var locked = S && S.getActivePortal ? S.getActivePortal() : null;
+          if (locked && modeTargets[locked]) {
+            S.navigate(modeTargets[locked].screen, modeTargets[locked].href);
+          } else if (S) {
+            S.navigate('nityabloom_choose_portal', '../nityabloom_choose_portal/code.html');
+          }
+        });
+      }
+
+      document.querySelectorAll('[data-enter-mode]').forEach(function (link) {
+        link.addEventListener('click', function (e) {
+          e.preventDefault();
+          var m = link.getAttribute('data-enter-mode');
+          if (!isUserVerified()) {
+            try { sessionStorage.setItem('nityabloom_intended_portal', m); } catch (err) {}
+            if (S) S.navigate('nityabloom_login', '../nityabloom_login/code.html');
+            return;
+          }
+          var locked = S && S.getActivePortal ? S.getActivePortal() : null;
+          var targetMode = locked || m;
+          if (S && modeTargets[targetMode]) {
+            if (!locked) S.setActivePortal(targetMode);
+            S.navigate(modeTargets[targetMode].screen, modeTargets[targetMode].href);
+          } else {
+            window.location.href = link.getAttribute('href');
+          }
+        });
+      });
+
+      var headerCartBtn = document.getElementById('header-cart-btn');
+      if (headerCartBtn) {
+        headerCartBtn.addEventListener('click', function (e) {
+          if (!isUserVerified()) {
+            e.preventDefault();
+            if (S) S.navigate('nityabloom_login', '../nityabloom_login/code.html');
+          }
+        });
+      }
+
+      var searchForm = document.getElementById('landing-search-form');
+      var searchInput = document.getElementById('landing-search-input');
+      if (searchForm && searchInput) {
+        searchForm.addEventListener('submit', function (e) {
+          e.preventDefault();
+          var q = searchInput.value.trim();
+          if (S) {
+            if (q) S.setSearchQuery(q);
+            if (!isUserVerified()) {
+              S.navigate('nityabloom_login', '../nityabloom_login/code.html');
+              return;
+            }
+            var locked = S.getActivePortal() || 'home';
+            S.navigate(modeTargets[locked].screen, modeTargets[locked].href);
+          }
+        });
+      }
+
+      var POLICIES = {
+        privacy: {
+          title: 'Privacy Policy',
+          body: 'NityaBloom Agro & Florals Pvt. Ltd. collects only the phone number, delivery address, and order preferences required to dispatch your morning flowers and produce. Doorstep GPS coordinates are cleared automatically after delivery verification.'
+        },
+        terms: {
+          title: 'Terms of Service',
+          body: 'Retail, Hotel & Canteen bulk, and Custom event quotations are fulfilled across designated Bengaluru zones. Daily market rates reflect 5:00 AM KR Market and farm-gate sourcing.'
+        },
+        refund: {
+          title: 'Refund & Cancellation Policy',
+          body: 'Orders may be cancelled before hub dispatch for a full PhonePe / UPI refund within 3–5 business days. For damaged or missing perishable items, contact support within 4 hours of delivery for an instant replacement or refund.'
+        },
+        shipping: {
+          title: 'Shipping & Delivery Policy',
+          body: 'Express retail slots deliver within 30–40 minutes in active zones; morning dispatch begins at 5:30 AM. Bulk kitchen orders follow 24h, 48h, or 3-day receiving-bay schedules.'
+        }
+      };
+
+      var policyBackdrop = document.getElementById('policy-modal-backdrop');
+      var policyTitle = document.getElementById('policy-modal-title');
+      var policyBody = document.getElementById('policy-modal-body');
+      var policyClose = document.getElementById('policy-modal-close');
+
+      document.querySelectorAll('[data-policy]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var p = POLICIES[btn.getAttribute('data-policy')];
+          if (!p) return;
+          policyTitle.textContent = p.title;
+          policyBody.textContent = p.body;
+          policyBackdrop.classList.remove('hidden');
+        });
+      });
+      if (policyClose) policyClose.addEventListener('click', function () { policyBackdrop.classList.add('hidden'); });
+      if (policyBackdrop) {
+        policyBackdrop.addEventListener('click', function (e) {
+          if (e.target === policyBackdrop) policyBackdrop.classList.add('hidden');
+        });
+      }
+
+      renderPicks();
+    })();
+  </script>
 </body></html>

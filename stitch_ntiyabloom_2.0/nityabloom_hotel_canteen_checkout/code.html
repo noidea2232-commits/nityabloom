@@ -100,7 +100,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     <header class="bg-surface rounded-card shadow-raised px-lg py-md flex flex-wrap items-center justify-between gap-md">
       <div class="flex flex-wrap items-center gap-md">
         <a href="../nityabloom_hotel_canteen_bulk_shop/code.html" class="focus-ring rounded-well inline-flex items-center shrink-0">
-          <img src="../../images/logo.svg" alt="NityaBloom" class="h-10 w-auto object-contain">
+          <img src="../../images/logo-brand.png" alt="NityaBloom" class="nb-logo-img h-8 md:h-10 w-auto">
         </a>
         <span class="px-md py-xs rounded-pill bg-leaf-tint text-on-leaf-tint inline-flex items-center gap-xs shrink-0">
           <i data-lucide="building-2" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
@@ -131,11 +131,19 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <!-- Kitchen Receiving Addresses -->
         <section aria-labelledby="hotel-addr-heading" data-portal-vibe="leaf" class="section-tactile bg-surface rounded-card shadow-raised p-lg flex flex-col gap-lg">
           <div class="flex items-center justify-between gap-sm">
-            <h2 id="hotel-addr-heading" data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Kitchen receiving addresses</h2>
+            <h2 id="hotel-addr-heading" data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Confirm kitchen delivery location</h2>
             <button id="hotel-toggle-addr" type="button" data-nb-local="true" class="min-h-touch-min px-md py-xs bg-surface text-on-surface rounded-button shadow-raised-sm btn-tactile focus-ring inline-flex items-center gap-xs cursor-pointer">
               <i data-lucide="plus" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
               <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Add address</span>
             </button>
+          </div>
+
+          <div class="rounded-well bg-surface-secondary border border-border-hairline p-md flex flex-wrap items-center justify-between gap-sm">
+            <div class="flex items-center gap-sm min-w-0">
+              <i data-lucide="map-pin" class="w-4 h-4 text-success shrink-0" stroke-width="2" aria-hidden="true"></i>
+              <span class="font-label text-label-sm text-success">Commercial zone confirmed — update via Zone selector if needed.</span>
+            </div>
+            <a href="../nityabloom_zone_location/code.html" class="font-label text-label-sm text-primary focus-ring">Change GPS / Zone</a>
           </div>
 
           <div id="hotel-addr-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-md"></div>
@@ -206,8 +214,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <div id="hotel-state-banner" class="hidden px-md py-sm rounded-well flex items-center gap-sm"></div>
 
         <button id="hotel-pay-btn" type="button" data-nb-local="true" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="min-h-touch-min w-full px-lg py-md bg-primary text-on-primary rounded-button btn-primary-shadow btn-tactile btn-primary-tactile focus-ring inline-flex items-center justify-center gap-sm cursor-pointer">
-          <span id="hotel-pay-label" data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Pay ₹2,992 with PhonePe</span>
+          <span id="hotel-pay-label" data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Pay ₹2,992 · Confirm Bulk Order</span>
         </button>
+        <p class="font-label text-label-sm text-on-surface-variant text-center">Payment gateway placeholder active — confirms bulk order &amp; syncs to Admin immediately.</p>
       </aside>
     </main>
 
@@ -299,7 +308,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         stateBanner.classList.add('hidden');
         payBtn.disabled = false;
         payBtn.className = 'min-h-touch-min w-full px-lg py-md bg-primary text-on-primary rounded-button btn-primary-shadow btn-tactile btn-primary-tactile focus-ring inline-flex items-center justify-center gap-sm cursor-pointer';
-        payLabel.textContent = 'Pay ' + window.NityaBloomState.formatINR(currentTotal) + ' with PhonePe';
+        payLabel.textContent = 'Pay ' + window.NityaBloomState.formatINR(currentTotal) + ' · Confirm Bulk Order';
 
         if (state === 'processing') {
           payBtn.disabled = true;
@@ -350,24 +359,48 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         });
       });
 
-      payBtn.addEventListener('click', () => {
+      payBtn.addEventListener('click', async () => {
         if (payBtn.disabled) return;
         applyState('processing');
-        const itemsText = summary.items.map((i) => i.qty + ' ' + i.name).join(', ') || '2 Onion bags, 1 Potato bag, 1 Tomato crate';
-        window.NityaBloomState.addOrder('hotel', {
-          id: '#NB-HC-' + Math.floor(4140 + Math.random() * 80),
-          window: 'Today · ' + selectedSchedule,
-          slot: selectedSchedule,
-          itemsText: itemsText,
-          summary: itemsText,
-          total: currentTotal,
-          status: 'Scheduled',
-          badge: 'Scheduled'
-        });
-        window.NityaBloomState.clearPortalCart('hotel');
-        setTimeout(() => {
+        const auth = await window.NityaBloomState.ensureAuthenticatedSession('nityabloom_hotel_canteen_checkout');
+        if (!auth.authenticated) {
+          window.NityaBloomState.navigate('nityabloom_login', '../nityabloom_login/code.html');
+          return;
+        }
+        const list = window.NityaBloomState.getAddresses('hotel');
+        const chosenAddr = list[selectedAddrIdx] ? list[selectedAddrIdx].address : '80 Feet Road, Koramangala Receiving Bay 2, Bengaluru 560034';
+        const zoneId = zoneSelect.selectedIndex === 1 ? 'hz2' : 'hz1';
+        const slotMap = { 'Within 24 hours': 'hs1', 'Within 48 hours': 'hs2', 'Scheduled 3-day window': 'hs3' };
+        const slotId = slotMap[selectedSchedule] || 'hs1';
+        const reqItems = summary.items.length
+          ? summary.items.map((i) => ({ id: i.id, packKey: i.pack, qty: i.qty }))
+          : [{ id: 'hotel:onion', packKey: '25 kg bag', qty: 2 }];
+        try {
+          const res = await window.NityaBloomState.initiatePhonePeCheckout({
+            portal: 'hotel',
+            zoneId: zoneId,
+            slotId: slotId,
+            addressText: chosenAddr,
+            items: reqItems
+          });
+          window.NityaBloomState.clearPortalCart('hotel');
+          if (res && res.redirectUrl) {
+            if (res.mock) {
+              await fetch(res.redirectUrl, { credentials: 'include' });
+              window.NityaBloomState.navigate('nityabloom_hotel_canteen_orders', '../nityabloom_hotel_canteen_orders/code.html');
+            } else {
+              window.top.location.href = res.redirectUrl;
+            }
+            return;
+          }
           window.NityaBloomState.navigate('nityabloom_hotel_canteen_orders', '../nityabloom_hotel_canteen_orders/code.html');
-        }, 450);
+        } catch (err) {
+          applyState('failed');
+          if (stateBanner) {
+            stateBanner.className = 'px-md py-sm rounded-well bg-error text-on-error flex items-center gap-sm';
+            stateBanner.innerHTML = '<span class="font-body text-body-md">' + ((err && err.message) || 'Bulk checkout failed. Please try again.') + '</span>';
+          }
+        }
       });
 
       renderAddresses();

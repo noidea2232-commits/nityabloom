@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="en"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>NityaBloom Custom — New Request</title>
+  <title>NityaBloom Custom â€” New Request</title>
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
   <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
 globalThis.tailwind = globalThis.tailwind || {};
@@ -113,52 +113,46 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     .tabular-nums { font-variant-numeric: tabular-nums; }
   </style>
 </head>
-<body class="bg-surface text-on-surface font-body min-h-screen flex flex-col" data-stitch-vh="min-h-screen===min-h-screen">
+<body class="bg-surface text-on-surface font-body min-h-screen flex flex-col pb-20 md:pb-0" data-stitch-vh="min-h-screen===min-h-screen">
 
-  <div class="w-full max-w-[1200px] mx-auto px-md md:px-xl py-lg flex-1 flex flex-col gap-xl">
-
-    <!-- Custom Portal Header -->
-    <header class="bg-surface rounded-card shadow-raised px-lg py-md flex flex-wrap items-center justify-between gap-md">
-      <div class="flex flex-wrap items-center gap-md">
-        <a href="../nityabloom_custom_new_request/code.html" class="focus-ring rounded-well inline-flex items-center shrink-0">
-          <img src="../../images/logo.svg" alt="NityaBloom" class="h-10 w-auto object-contain">
+  <!-- Sticky Top Header -->
+  <header class="nb-sticky-header w-full">
+    <div class="w-full max-w-[1200px] mx-auto px-md md:px-xl h-[60px] md:h-[72px] flex items-center justify-between gap-sm md:gap-md">
+      <div class="flex items-center gap-md min-w-0">
+        <a href="../nityabloom_custom_new_request/code.html" class="focus-ring rounded-well inline-flex items-center gap-sm shrink-0" aria-label="NityaBloom Custom Orders">
+          <img src="../../images/logo-brand.png" alt="NityaBloom" class="nb-logo-img h-8 md:h-10 w-auto" onerror="this.style.display='none';this.nextElementSibling.classList.remove('hidden');">
+          <span class="hidden font-display text-[20px] font-semibold text-on-surface">Nitya<span class="text-primary">Bloom</span></span>
         </a>
-        <!-- Non-clickable sand Custom badge -->
-        <span class="px-md py-xs rounded-pill bg-sand-tint text-on-sand-tint inline-flex items-center gap-xs shrink-0">
-          <i data-lucide="clipboard-list" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
-          <span data-design-text-token="label-sm" class="font-label text-label-sm">Custom</span>
+        <span class="hidden sm:inline-flex items-center px-sm py-xs rounded-full bg-sand-tint text-on-sand-tint font-label text-label-sm">
+          Custom &amp; Event
         </span>
-        <!-- Primary Navigation: New request, My quotations -->
-        <nav aria-label="Custom portal" class="flex items-center gap-sm pl-sm">
-          <a href="../nityabloom_custom_new_request/code.html" aria-current="page" class="min-h-touch-min px-md py-xs rounded-pill shadow-pressed bg-sand-tint text-on-sand-tint focus-ring inline-flex items-center">
-            <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">New request</span>
-          </a>
-          <a href="../nityabloom_custom_my_quotations/code.html" class="min-h-touch-min px-md py-xs rounded-pill shadow-raised-sm bg-surface text-on-surface btn-tactile focus-ring inline-flex items-center">
-            <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">My quotations</span>
-          </a>
+        <nav aria-label="Custom portal" class="hidden md:flex items-center gap-xs pl-xs">
+          <a href="../nityabloom_custom_new_request/code.html" aria-current="page" class="nb-pill-switch is-active min-h-[34px] px-sm py-xs rounded-full font-label text-label-sm inline-flex items-center">New request</a>
+          <a href="../nityabloom_custom_my_quotations/code.html" class="min-h-[34px] px-sm py-xs rounded-full text-on-surface-variant hover:text-on-surface font-label text-label-sm inline-flex items-center">My quotations</a>
         </nav>
       </div>
-
-      <div class="flex items-center gap-md">
-        <details class="relative">
-          <summary class="min-h-touch-min px-md py-xs rounded-button shadow-raised-sm bg-surface text-on-surface btn-tactile focus-ring inline-flex items-center gap-xs cursor-pointer list-none">
-            <i data-lucide="user" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
-            <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Ramesh Nair</span>
-            <i data-lucide="chevron-down" class="w-4 h-4 text-on-surface-variant" stroke-width="2" aria-hidden="true"></i>
-          </summary>
-          <div class="absolute right-0 mt-sm w-48 bg-surface rounded-card shadow-floating p-sm flex flex-col gap-xs z-20">
-            <a href="#addresses" class="min-h-touch-min px-md py-xs rounded-well hover:bg-surface-secondary focus-ring flex items-center gap-sm">
-              <i data-lucide="map-pin" class="w-4 h-4 text-on-surface-variant" stroke-width="2" aria-hidden="true"></i>
-              <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Saved addresses</span>
-            </a>
-            <a href="../nityabloom_login/code.html" class="min-h-touch-min px-md py-xs rounded-well hover:bg-surface-secondary focus-ring flex items-center gap-sm">
-              <i data-lucide="log-out" class="w-4 h-4 text-on-surface-variant" stroke-width="2" aria-hidden="true"></i>
-              <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Log out</span>
-            </a>
-          </div>
-        </details>
+      <div class="flex items-center gap-sm shrink-0">
+        <button type="button" data-zone-trigger="true" data-nb-local="true" class="hidden md:inline-flex min-h-touch-min px-md py-xs rounded-full bg-surface-card border border-border-hairline items-center gap-xs cursor-pointer focus-ring">
+          <i data-lucide="map-pin" class="w-4 h-4 text-primary" stroke-width="2" aria-hidden="true"></i>
+          <span data-zone-label class="font-label text-label-sm text-on-surface whitespace-nowrap">Malur, 563130</span>
+        </button>
+        <a href="../nityabloom_login/code.html" data-header-login-btn="true" data-nb-local="true" class="min-h-touch-min px-sm md:px-md py-xs rounded-button bg-surface-card border border-border-hairline text-on-surface focus-ring inline-flex items-center gap-xs">
+          <i data-lucide="user" class="w-4 h-4 text-on-surface-variant" stroke-width="2" aria-hidden="true"></i>
+          <span class="hidden sm:inline font-tabular text-tabular-md">Login</span>
+        </a>
+        <button type="button" data-portal-logout="true" data-nb-local="true" onclick="if(window.NityaBloomState&&window.NityaBloomState.logoutAll){window.NityaBloomState.logoutAll();}" class="min-h-touch-min px-sm py-xs rounded-button text-on-surface-variant hover:text-primary hover:bg-surface-secondary focus-ring inline-flex items-center gap-xs cursor-pointer" title="Log out to switch portal">
+          <i data-lucide="log-out" class="w-3.5 h-3.5" stroke-width="2" aria-hidden="true"></i>
+          <span class="hidden sm:inline font-label text-label-sm">Log out</span>
+        </button>
+        <button type="button" data-admin-access="true" data-nb-local="true" aria-label="Admin portal" class="min-h-touch-min px-sm py-xs rounded-button text-on-surface-variant hover:text-on-surface focus-ring inline-flex items-center gap-xs cursor-pointer">
+          <i data-lucide="shield" class="w-3.5 h-3.5" stroke-width="2" aria-hidden="true"></i>
+          <span class="font-label text-label-sm">Admin</span>
+        </button>
       </div>
-    </header>
+    </div>
+  </header>
+
+  <div class="w-full max-w-[1200px] mx-auto px-md md:px-xl py-lg flex-1 flex flex-col gap-xl">
 
     <div class="flex flex-col gap-xs">
       <h1 data-design-text-token="display-lg" class="font-display text-display-lg-mobile md:text-display-lg text-on-surface">Request a custom quotation</h1>
@@ -242,10 +236,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <label class="sm:col-span-6 flex flex-col gap-xs">
               <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Quick-add catalog item</span>
               <select id="quick-catalog-select" class="min-h-touch-min px-md py-xs bg-surface text-on-surface rounded-well shadow-pressed border-0 focus:ring-0 focus-ring font-body text-body-md">
-                <option value="Banana Leaves (Whole)" data-unit="bunch" data-price="180">Banana Leaves (Whole) · ₹180/bunch</option>
-                <option value="Paneer Rose Petals" data-unit="kg" data-price="240">Paneer Rose Petals · ₹240/kg</option>
-                <option value="Bhimseni Camphor" data-unit="kg" data-price="650">Bhimseni Camphor · ₹650/kg</option>
-                <option value="Gendu Marigold Garland (2m)" data-unit="garland" data-price="140">Gendu Marigold Garland (2m) · ₹140/garland</option>
+                <option value="Banana Leaves (Whole)" data-unit="bunch" data-price="180">Banana Leaves (Whole) Â· â‚¹180/bunch</option>
+                <option value="Paneer Rose Petals" data-unit="kg" data-price="240">Paneer Rose Petals Â· â‚¹240/kg</option>
+                <option value="Bhimseni Camphor" data-unit="kg" data-price="650">Bhimseni Camphor Â· â‚¹650/kg</option>
+                <option value="Gendu Marigold Garland (2m)" data-unit="garland" data-price="140">Gendu Marigold Garland (2m) Â· â‚¹140/garland</option>
               </select>
             </label>
             <label class="sm:col-span-3 flex flex-col gap-xs">
@@ -278,9 +272,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <label class="flex flex-col gap-xs">
               <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">Preferred arrival window</span>
               <select class="min-h-touch-min px-md py-sm bg-surface text-on-surface rounded-well shadow-pressed border-0 focus:ring-0 focus-ring font-body text-body-md">
-                <option selected>5:30 AM – 6:30 AM</option>
-                <option>7:00 AM – 9:00 AM</option>
-                <option>4:00 PM – 6:00 PM</option>
+                <option selected>5:30 AM â€“ 6:30 AM</option>
+                <option>7:00 AM â€“ 9:00 AM</option>
+                <option>4:00 PM â€“ 6:00 PM</option>
               </select>
             </label>
           </div>
@@ -326,7 +320,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
         <div class="bg-surface-secondary rounded-well shadow-pressed p-md flex flex-col gap-xs">
           <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Delivery target</span>
-          <span id="summary-delivery-target" data-design-text-token="body-md" class="font-body text-body-md text-on-surface">6 Dec 2026 · Malleswaram</span>
+          <span id="summary-delivery-target" data-design-text-token="body-md" class="font-body text-body-md text-on-surface">6 Dec 2026 Â· Malleswaram</span>
         </div>
 
         <button id="submit-quote-btn" type="submit" form="quote-request-form" data-nb-local="true" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="min-h-touch-min w-full px-lg py-md bg-primary text-on-primary rounded-button btn-primary-shadow btn-tactile btn-primary-tactile focus-ring inline-flex items-center justify-center gap-sm cursor-pointer">
@@ -447,7 +441,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           const dt = new Date(dVal + 'T00:00:00');
           formattedDate = dt.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
         }
-        if (targetEl) targetEl.textContent = formattedDate + ' · ' + shortLoc;
+        if (targetEl) targetEl.textContent = formattedDate + ' Â· ' + shortLoc;
       }
 
       if (dateInput) dateInput.addEventListener('input', syncDeliveryTarget);
@@ -460,7 +454,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       });
 
       if (formEl) {
-        formEl.addEventListener('submit', (e) => {
+        formEl.addEventListener('submit', async (e) => {
           e.preventDefault();
           const rows = Array.from(itemsList.querySelectorAll('.item-row'));
           const items = [];
@@ -472,26 +466,63 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           });
           if (items.length === 0) return;
 
+          const auth = await window.NityaBloomState.ensureAuthenticatedSession('nityabloom_custom_new_request');
+          if (!auth.authenticated) {
+            window.NityaBloomState.navigate('nityabloom_login', '../nityabloom_login/code.html');
+            return;
+          }
+
           const aVal = (addrInput && addrInput.value.trim()) || 'Sri Lakshmi Temple Hall, Malleswaram';
           const title = aVal.split(',')[0] || 'Custom Event Request';
-          const quoteId = 'NB-Q-' + Math.floor(2050 + Math.random() * 90);
-          window.NityaBloomState.addQuote({
-            id: quoteId,
-            date: 'Just now',
-            title: title,
-            delivery: (targetEl ? targetEl.textContent : '6 Dec 2026') + ' · ' + aVal,
-            status: 'Pending',
-            items: items,
-            deliveryFee: 0,
-            total: 0
-          });
-          window.NityaBloomState.setSelectedQuoteId(quoteId);
-          window.NityaBloomState.navigate('nityabloom_custom_my_quotations', '../nityabloom_custom_my_quotations/code.html');
+          const notesEl = formEl.querySelector('textarea');
+          const submitBtn = document.getElementById('submit-quote-btn');
+          if (submitBtn) submitBtn.disabled = true;
+          try {
+            const res = await window.NityaBloomState.submitCustomQuote({
+              title: title,
+              delivery_label: targetEl ? targetEl.textContent : 'Scheduled Event Delivery',
+              address_text: aVal,
+              notes: notesEl ? notesEl.value.trim() : '',
+              items: items
+            });
+            const quoteId = (res && res.id) || ('NB-Q-' + Math.floor(2050 + Math.random() * 90));
+            window.NityaBloomState.setSelectedQuoteId(quoteId);
+            window.NityaBloomState.navigate('nityabloom_custom_my_quotations', '../nityabloom_custom_my_quotations/code.html');
+          } catch (err) {
+            if (submitBtn) submitBtn.disabled = false;
+            window.NityaBloomState.addQuote({
+              id: 'NB-Q-' + Math.floor(2050 + Math.random() * 90),
+              date: 'Just now',
+              title: title,
+              delivery: (targetEl ? targetEl.textContent : '6 Dec 2026') + ' Â· ' + aVal,
+              status: 'Pending',
+              items: items,
+              deliveryFee: 0,
+              total: 0
+            });
+            window.NityaBloomState.navigate('nityabloom_custom_my_quotations', '../nityabloom_custom_my_quotations/code.html');
+          }
         });
       }
     })();
   </script>
 
-
+  <!-- Mobile Bottom Navigation (Custom Portal Only: New Quote, My Quotes, Log out) -->
+  <div class="md:hidden fixed bottom-0 inset-x-0 z-30 px-sm pb-sm pointer-events-none">
+    <nav aria-label="Primary mobile navigation" class="nb-bottom-nav pointer-events-auto rounded-card px-xs py-xs grid grid-cols-3 gap-xs">
+      <a href="../nityabloom_custom_new_request/code.html" aria-current="page" class="nb-bottom-nav-item is-active min-h-[48px] flex flex-col items-center justify-center gap-xs py-xs focus-ring">
+        <i data-lucide="file-plus" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
+        <span class="font-label text-label-sm">New Quote</span>
+      </a>
+      <a href="../nityabloom_custom_my_quotations/code.html" class="nb-bottom-nav-item min-h-[48px] flex flex-col items-center justify-center gap-xs py-xs focus-ring">
+        <i data-lucide="file-text" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
+        <span class="font-label text-label-sm">My Quotes</span>
+      </a>
+      <button type="button" data-portal-logout="true" data-nb-local="true" onclick="if(window.NityaBloomState&&window.NityaBloomState.logoutAll){window.NityaBloomState.logoutAll();}" class="nb-bottom-nav-item min-h-[48px] flex flex-col items-center justify-center gap-xs py-xs focus-ring cursor-pointer">
+        <i data-lucide="log-out" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
+        <span class="font-label text-label-sm">Log out</span>
+      </button>
+    </nav>
+  </div>
 
 </body></html>

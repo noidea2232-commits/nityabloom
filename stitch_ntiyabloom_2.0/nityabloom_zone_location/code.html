@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="en"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>NityaBloom — Choose Zone &amp; Location</title>
+  <title>NityaBloom â€” Choose Zone &amp; Location</title>
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
   <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
 globalThis.tailwind = globalThis.tailwind || {};
@@ -98,8 +98,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   <div class="w-full max-w-[1200px] mx-auto px-md md:px-xl py-lg flex-1 flex flex-col gap-xl">
     <!-- Auth Header -->
     <header class="flex items-center justify-between gap-md">
-      <a href="../nityabloom_landing/code.html" class="focus-ring rounded-well inline-flex items-center">
-        <img src="../../images/logo.svg" alt="NityaBloom" class="h-10 md:h-12 w-auto object-contain">
+      <a href="../nityabloom_landing/code.html" class="focus-ring rounded-well inline-flex items-center gap-sm">
+        <img src="../../images/logo-brand.png" alt="NityaBloom" class="nb-logo-img h-10 md:h-11 w-auto" onerror="this.style.display='none';this.nextElementSibling.classList.remove('hidden');">
+        <span class="hidden font-display text-[22px] font-semibold text-on-surface">Nitya<span class="text-primary">Bloom</span></span>
       </a>
       <a href="../nityabloom_otp_verification/code.html" class="min-h-touch-min px-md py-sm bg-surface text-on-surface rounded-button shadow-raised-sm btn-tactile focus-ring inline-flex items-center gap-xs">
         <i data-lucide="arrow-left" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
@@ -110,7 +111,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     <main class="flex-1 flex items-center justify-center py-md">
       <section aria-labelledby="zone-heading" data-portal-vibe="marigold" class="section-tactile w-full max-w-2xl bg-surface rounded-card shadow-raised p-lg md:p-xl flex flex-col gap-lg">
         <div class="flex flex-col gap-xs">
-          <span id="welcome-user-pill" class="self-start px-md py-xs rounded-pill bg-marigold-tint text-on-marigold-tint font-label text-label-sm">Verified · Bengaluru Dispatch</span>
+          <span id="welcome-user-pill" class="self-start px-md py-xs rounded-pill bg-marigold-tint text-on-marigold-tint font-label text-label-sm">Verified Â· Bengaluru Dispatch</span>
           <h1 id="zone-heading" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Choose your delivery zone</h1>
           <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Select Zone 1 to Zone 5 so we can fetch your area or let you enter your delivery address.</p>
         </div>
@@ -151,7 +152,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
           <p id="zone-error" role="alert" class="hidden font-label text-label-sm text-error inline-flex items-center gap-xs">
             <i data-lucide="alert-circle" class="w-4 h-4 shrink-0" stroke-width="2" aria-hidden="true"></i>
-            <span id="zone-error-text">Please select a zone (1–5) and enter your delivery address.</span>
+            <span id="zone-error-text">Please select a zone (1â€“5) and enter your delivery address.</span>
           </p>
 
           <button type="submit" data-nb-local="true" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="min-h-touch-min w-full px-lg py-md bg-primary text-on-primary rounded-button btn-primary-shadow btn-tactile btn-primary-tactile focus-ring inline-flex items-center justify-center gap-sm cursor-pointer">
@@ -163,20 +164,21 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     </main>
   </div>
 
-  <!-- Small Location Access Notification Pop-up -->
-  <div id="location-popup" class="hidden fixed bottom-6 right-4 left-4 sm:left-auto sm:right-6 z-50 flex justify-end pointer-events-none">
-    <section role="dialog" aria-label="Location access prompt" class="pointer-events-auto w-full max-w-sm bg-surface-secondary rounded-card shadow-floating p-lg flex flex-col gap-md">
+  <!-- Bottom Sheet Live Location Access Pop-up -->
+  <div id="location-popup" class="hidden fixed inset-x-0 bottom-0 z-50 bg-on-surface/25 sm:bg-transparent flex items-end justify-center sm:justify-end p-0 sm:p-lg pointer-events-auto sm:pointer-events-none">
+    <section role="dialog" aria-label="Location access prompt" class="pointer-events-auto w-full sm:max-w-md bg-surface-card border border-border-hairline rounded-t-card sm:rounded-card shadow-floating p-lg flex flex-col gap-md">
+      <div class="w-10 h-1 rounded-full bg-border-hairline self-center sm:hidden" aria-hidden="true"></div>
       <div class="flex items-start gap-md">
-        <span class="min-h-touch-min min-w-touch-min rounded-well shadow-pressed bg-surface inline-flex items-center justify-center text-on-surface shrink-0">
-          <i data-lucide="navigation" class="w-5 h-5 text-primary" stroke-width="2" aria-hidden="true"></i>
+        <span class="min-h-touch-min min-w-touch-min rounded-well bg-surface-secondary border border-border-hairline inline-flex items-center justify-center text-primary shrink-0">
+          <i data-lucide="navigation" class="w-5 h-5" stroke-width="2" aria-hidden="true"></i>
         </span>
         <div class="flex flex-col gap-xs">
-          <h2 class="font-title text-body-lg text-on-surface">Allow location access?</h2>
-          <p id="location-popup-sub" class="font-body text-body-md text-on-surface-variant">Auto-fill your Zone 1 street address, or enter it manually below.</p>
+          <h2 class="font-title text-body-lg text-on-surface">Allow live location access?</h2>
+          <p id="location-popup-sub" class="font-body text-body-md text-on-surface-variant">Fetch your live GPS coordinates to auto-fill your delivery address, or enter it manually below.</p>
         </div>
       </div>
       <div class="flex items-center gap-sm">
-        <button id="allow-location-btn" type="button" data-nb-local="true" class="min-h-touch-min flex-1 px-md py-xs bg-primary text-on-primary rounded-button btn-primary-shadow btn-tactile btn-primary-tactile focus-ring font-tabular text-tabular-md cursor-pointer">Allow location</button>
+        <button id="allow-location-btn" type="button" data-nb-local="true" class="min-h-touch-min flex-1 px-md py-xs bg-primary text-on-primary rounded-button btn-primary-shadow btn-tactile btn-primary-tactile focus-ring font-tabular text-tabular-md cursor-pointer">Allow live location</button>
         <button id="manual-location-btn" type="button" data-nb-local="true" class="min-h-touch-min flex-1 px-md py-xs bg-surface text-on-surface rounded-button shadow-raised-sm btn-tactile focus-ring font-tabular text-tabular-md cursor-pointer">Enter manually</button>
       </div>
     </section>
@@ -201,7 +203,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
       var user = window.NityaBloomState.getUser();
       if (user && user.name) {
-        welcomePill.textContent = 'Namaste, ' + user.name + ' · Verified';
+        welcomePill.textContent = 'Namaste, ' + user.name + ' Â· Verified';
       }
 
       var savedZone = window.NityaBloomState.getZone();
@@ -212,7 +214,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         if (savedZone.line1) addr1.value = savedZone.line1;
         if (savedZone.line2) addr2.value = savedZone.line2;
         if (savedZone.lat && savedZone.lng) {
-          statusBadge.textContent = 'Live GPS · ' + Number(savedZone.lat).toFixed(4) + ', ' + Number(savedZone.lng).toFixed(4);
+          statusBadge.textContent = 'Live GPS Â· ' + Number(savedZone.lat).toFixed(4) + ', ' + Number(savedZone.lng).toFixed(4);
           statusBadge.className = 'px-sm py-xs rounded-pill bg-success text-on-success font-label text-label-sm tabular-nums';
         }
       }
@@ -271,9 +273,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         selectedZoneId = z.id;
         addressMode = 'auto';
         capturedCoords = { lat: Number(lat.toFixed(6)), lng: Number(lng.toFixed(6)), accuracy: Math.round(accuracy || 0) };
-        addr1.value = houseLine || ('GPS Pin · ' + z.name);
+        addr1.value = houseLine || ('GPS Pin Â· ' + z.name);
         addr2.value = streetLine || z.defaultAddress;
-        statusBadge.textContent = 'Live GPS · ' + capturedCoords.lat.toFixed(4) + ', ' + capturedCoords.lng.toFixed(4);
+        statusBadge.textContent = 'Live GPS Â· ' + capturedCoords.lat.toFixed(4) + ', ' + capturedCoords.lng.toFixed(4);
         statusBadge.className = 'px-sm py-xs rounded-pill bg-success text-on-success font-label text-label-sm tabular-nums';
         errEl.classList.add('hidden');
         renderZones();
@@ -298,7 +300,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             var lng = pos.coords.longitude;
             var acc = pos.coords.accuracy;
             var z = findNearestZone(lat, lng);
-            applyGeoResult(lat, lng, acc, 'GPS Pin · ' + z.name, z.defaultAddress);
+            applyGeoResult(lat, lng, acc, 'GPS Pin Â· ' + z.name, z.defaultAddress);
 
             // Reverse-geocode live coordinates when network allows
             try {
@@ -318,7 +320,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           },
           function (err) {
             addressMode = 'manual';
-            statusBadge.textContent = 'GPS unavailable — enter address';
+            statusBadge.textContent = 'GPS unavailable â€” enter address';
             statusBadge.className = 'px-sm py-xs rounded-pill bg-warning text-on-warning font-label text-label-sm';
             errText.textContent = (err && err.code === 1)
               ? 'Location access was denied. Please pick your zone and enter your street address manually.'
@@ -348,6 +350,12 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       });
 
       function goToChoosePortal() {
+        var returnTo = window.NityaBloomState && window.NityaBloomState.getReturnTo ? window.NityaBloomState.getReturnTo() : null;
+        if (returnTo && window.NityaBloomState) {
+          window.NityaBloomState.clearReturnTo();
+          window.NityaBloomState.navigate(returnTo, '../' + returnTo + '/code.html');
+          return;
+        }
         try {
           if (window.parent && window.parent !== window && typeof window.parent.nbGo === 'function') {
             window.parent.nbGo('nityabloom_choose_portal');
@@ -375,7 +383,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         var z = zones.find(function (item) { return item.id === selectedZoneId; });
         window.NityaBloomState.setZone({
           zoneId: z.id,
-          zoneLabel: z.name + ' · ' + z.area,
+          zoneLabel: z.name + ' Â· ' + z.area,
           shortArea: z.shortArea,
           line1: l1,
           line2: l2 || z.defaultAddress,

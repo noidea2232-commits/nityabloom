@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="en"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>NityaBloom Home (Mobile) — Cart</title>
+  <title>NityaBloom Home (Mobile) â€” Cart</title>
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
   <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
 globalThis.tailwind = globalThis.tailwind || {};
@@ -111,17 +111,20 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 <body class="bg-surface text-on-surface font-body min-h-screen flex flex-col justify-between" data-stitch-vh="min-h-screen===min-h-screen">
 
   <!-- Mobile Header -->
-  <header class="bg-surface shadow-raised px-md py-sm flex items-center justify-between gap-sm sticky top-0 z-20">
+  <header class="nb-sticky-header px-md py-sm flex items-center justify-between gap-sm sticky top-0 z-20">
     <div class="flex flex-wrap items-center gap-sm">
       <a href="../nityabloom_home_mobile_shop/code.html" aria-label="Back to shop" class="min-h-touch-min min-w-touch-min rounded-button shadow-raised-sm bg-surface text-on-surface inline-flex items-center justify-center focus-ring">
         <i data-lucide="arrow-left" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
       </a>
-      <img src="../../images/logo.svg" alt="NityaBloom" class="h-8 w-auto object-contain">
+      <img src="../../images/logo-brand.png" alt="NityaBloom" class="nb-logo-img h-8 w-auto" onerror="this.style.display='none';">
     </div>
-    <span class="inline-flex items-center gap-xs px-sm py-xs rounded-pill bg-marigold-tint text-on-marigold-tint font-label text-label-sm whitespace-nowrap">
-      <i data-lucide="home" class="w-3.5 h-3.5" stroke-width="2" aria-hidden="true"></i>
-      <span>Home</span>
-    </span>
+    <div class="flex items-center gap-xs">
+      <span class="inline-flex items-center gap-xs px-sm py-xs rounded-pill bg-marigold-tint text-on-marigold-tint font-label text-label-sm whitespace-nowrap">
+        <i data-lucide="home" class="w-3.5 h-3.5" stroke-width="2" aria-hidden="true"></i>
+        <span>Home</span>
+      </span>
+      <button type="button" data-admin-access="true" data-nb-local="true" aria-label="Admin portal" class="min-h-touch-min px-xs rounded-button text-on-surface-variant font-label text-label-sm cursor-pointer">Admin</button>
+    </div>
   </header>
 
   <!-- Main Content -->
@@ -135,15 +138,15 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     <section aria-label="Bill summary" class="section-tactile bg-surface-secondary rounded-card shadow-pressed p-md flex flex-col gap-sm">
       <div class="flex items-center justify-between">
         <span class="font-body text-body-md text-on-surface-variant">Item total</span>
-        <span id="mobile-cart-item-total" class="font-tabular text-tabular-md text-on-surface tabular-nums">₹120</span>
+        <span id="mobile-cart-item-total" class="font-tabular text-tabular-md text-on-surface tabular-nums">â‚¹120</span>
       </div>
       <div class="flex items-center justify-between">
         <span class="font-body text-body-md text-on-surface-variant">Express delivery</span>
-        <span id="mobile-cart-fee" class="font-tabular text-tabular-md text-on-surface tabular-nums">₹29</span>
+        <span id="mobile-cart-fee" class="font-tabular text-tabular-md text-on-surface tabular-nums">â‚¹29</span>
       </div>
       <div class="flex items-center justify-between pt-sm border-t border-shadow-dark">
         <span class="font-title text-title-lg text-on-surface">To pay</span>
-        <span id="mobile-cart-to-pay" class="font-price text-price-lg text-on-surface tabular-nums">₹149</span>
+        <span id="mobile-cart-to-pay" class="font-price text-price-lg text-on-surface tabular-nums">â‚¹149</span>
       </div>
     </section>
   </main>
@@ -151,22 +154,26 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   <!-- Sticky Checkout CTA + Bottom Nav -->
   <div class="sticky bottom-0 z-20 bg-surface px-md pt-sm pb-sm flex flex-col gap-xs shadow-floating rounded-t-card">
     <a href="../nityabloom_home_mobile_checkout/code.html" class="min-h-touch-min w-full px-lg py-sm rounded-button btn-primary-shadow bg-primary text-on-primary font-tabular text-tabular-md inline-flex items-center justify-center gap-sm focus-ring">
-      <span id="mobile-cart-cta">Proceed to checkout · ₹149</span>
+      <span id="mobile-cart-cta">Proceed to checkout Â· â‚¹149</span>
       <i data-lucide="arrow-right" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
     </a>
 
-    <nav aria-label="Home mobile navigation" class="grid grid-cols-3 gap-xs pt-xs">
-      <a href="../nityabloom_home_mobile_shop/code.html" class="min-h-touch-min rounded-button bg-surface text-on-surface-variant flex flex-col items-center justify-center gap-xs py-xs focus-ring">
-        <i data-lucide="store" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
-        <span class="font-label text-label-sm">Shop</span>
+    <nav aria-label="Home mobile navigation" class="nb-bottom-nav rounded-card px-xs py-xs grid grid-cols-4 gap-xs pt-xs">
+      <a href="../nityabloom_home_mobile_shop/code.html" class="nb-bottom-nav-item min-h-[48px] flex flex-col items-center justify-center gap-xs py-xs focus-ring">
+        <i data-lucide="home" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
+        <span class="font-label text-label-sm">Home</span>
       </a>
-      <a href="../nityabloom_home_mobile_order_tracking_nb_10482/code.html" class="min-h-touch-min rounded-button bg-surface text-on-surface-variant flex flex-col items-center justify-center gap-xs py-xs focus-ring">
+      <a href="../nityabloom_home_mobile_order_tracking_nb_10482/code.html" class="nb-bottom-nav-item min-h-[48px] flex flex-col items-center justify-center gap-xs py-xs focus-ring">
         <i data-lucide="package" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
         <span class="font-label text-label-sm">Orders</span>
       </a>
-      <a href="../nityabloom_home_mobile_cart/code.html" aria-current="page" class="min-h-touch-min rounded-button shadow-pressed bg-surface-secondary text-on-surface flex flex-col items-center justify-center gap-xs py-xs focus-ring">
-        <i data-lucide="shopping-bag" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
-        <span class="font-label text-label-sm">Cart</span>
+      <a href="../nityabloom_custom_my_quotations/code.html" class="nb-bottom-nav-item min-h-[48px] flex flex-col items-center justify-center gap-xs py-xs focus-ring">
+        <i data-lucide="file-text" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
+        <span class="font-label text-label-sm">Quotes</span>
+      </a>
+      <a href="../nityabloom_home_account/code.html" class="nb-bottom-nav-item min-h-[48px] flex flex-col items-center justify-center gap-xs py-xs focus-ring">
+        <i data-lucide="user" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
+        <span class="font-label text-label-sm">Account</span>
       </a>
     </nav>
   </div>
@@ -186,7 +193,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         itemTotalEl.textContent = window.NityaBloomState.formatINR(summary.total);
         feeEl.textContent = window.NityaBloomState.formatINR(fee);
         toPayEl.textContent = window.NityaBloomState.formatINR(grand);
-        ctaEl.textContent = 'Proceed to checkout · ' + window.NityaBloomState.formatINR(grand);
+        ctaEl.textContent = 'Proceed to checkout Â· ' + window.NityaBloomState.formatINR(grand);
 
         var mobCheckout = document.querySelector('a[href*="nityabloom_home_mobile_checkout"]');
         if (mobCheckout) {
@@ -213,7 +220,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             '</div>' +
             '<div class="flex-1 min-w-0 flex flex-col gap-xs">' +
               '<span class="font-title text-body-lg text-on-surface">' + item.name + '</span>' +
-              '<span class="font-label text-label-sm text-on-surface-variant tabular-nums">' + item.pack + ' · ' + window.NityaBloomState.formatINR(item.price) + '</span>' +
+              '<span class="font-label text-label-sm text-on-surface-variant tabular-nums">' + item.pack + ' Â· ' + window.NityaBloomState.formatINR(item.price) + '</span>' +
               '<div class="flex items-center justify-between gap-sm">' +
                 '<div class="min-h-touch-min rounded-button shadow-pressed bg-surface inline-flex items-center px-xs gap-sm">' +
                   '<button type="button" data-nb-local="true" data-dec="' + item.id + '" aria-label="Decrease ' + item.name + '" class="min-h-touch-min min-w-touch-min text-on-surface font-title text-title-lg focus-ring cursor-pointer">-</button>' +

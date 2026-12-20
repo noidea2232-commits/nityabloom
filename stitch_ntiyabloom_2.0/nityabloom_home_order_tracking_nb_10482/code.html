@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="en"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>NityaBloom Home — Order Tracking NB-10482</title>
+  <title>NityaBloom Home â€” Order Tracking NB-10482</title>
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
   <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
 globalThis.tailwind = globalThis.tailwind || {};
@@ -110,50 +110,101 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     .tabular-nums { font-variant-numeric: tabular-nums; }
   </style>
 </head>
-<body class="bg-surface text-on-surface font-body min-h-screen flex flex-col" data-stitch-vh="min-h-screen===min-h-screen">
+<body class="bg-surface text-on-surface font-body min-h-screen flex flex-col pb-20 md:pb-0" data-stitch-vh="min-h-screen===min-h-screen">
 
-  <div class="w-full max-w-[1200px] mx-auto px-md md:px-xl py-lg flex-1 flex flex-col gap-xl">
-
-    <!-- Home Portal Header -->
-    <header class="bg-surface rounded-card shadow-raised px-lg py-md flex flex-wrap items-center justify-between gap-md">
-      <div class="flex flex-wrap items-center gap-md">
-        <a href="../nityabloom_home_shop/code.html" class="focus-ring rounded-well inline-flex items-center shrink-0">
-          <img src="../../images/logo.svg" alt="NityaBloom" class="h-10 w-auto object-contain">
+  <!-- Sticky Top Header -->
+  <header class="nb-sticky-header w-full">
+    <div class="w-full max-w-[1200px] mx-auto px-md md:px-xl h-[60px] md:h-[72px] flex items-center justify-between gap-sm md:gap-md">
+      <div class="flex items-center gap-md">
+        <a href="../nityabloom_home_shop/code.html" class="focus-ring rounded-well inline-flex items-center shrink-0" aria-label="NityaBloom Home Shop">
+          <img src="../../images/logo-brand.png" alt="NityaBloom" class="nb-logo-img h-8 md:h-10 w-auto" onerror="this.style.display='none';this.nextElementSibling.classList.remove('hidden');">
+          <span class="hidden font-display text-[20px] font-semibold text-on-surface">Nitya<span class="text-primary">Bloom</span></span>
         </a>
-        <span class="px-md py-xs rounded-pill bg-marigold-tint text-on-marigold-tint inline-flex items-center gap-xs shrink-0">
-          <i data-lucide="home" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
-          <span data-design-text-token="label-sm" class="font-label text-label-sm">Home</span>
-        </span>
-        <nav aria-label="Home portal" class="flex items-center gap-sm pl-sm">
-          <a href="../nityabloom_home_shop/code.html" class="min-h-touch-min px-md py-xs rounded-pill shadow-raised-sm bg-surface text-on-surface btn-tactile focus-ring inline-flex items-center">
-            <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Shop</span>
-          </a>
-          <a href="../nityabloom_home_orders/code.html" aria-current="page" class="min-h-touch-min px-md py-xs rounded-pill shadow-pressed bg-marigold-tint text-on-marigold-tint focus-ring inline-flex items-center">
-            <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">Orders</span>
-          </a>
+        <nav aria-label="Home portal" class="hidden sm:flex items-center gap-xs">
+          <a href="../nityabloom_home_shop/code.html" class="nb-pill-switch min-h-[36px] px-md py-xs rounded-full bg-surface-secondary text-on-surface font-label text-label-sm inline-flex items-center">Shop</a>
+          <a href="../nityabloom_home_orders/code.html" aria-current="page" class="nb-pill-switch is-active min-h-[36px] px-md py-xs rounded-full font-label text-label-sm inline-flex items-center">Orders</a>
+          <a href="../nityabloom_home_account/code.html" class="nb-pill-switch min-h-[36px] px-md py-xs rounded-full bg-surface-secondary text-on-surface font-label text-label-sm inline-flex items-center">Account</a>
         </nav>
       </div>
 
-      <div class="flex items-center gap-md">
-        <a href="../nityabloom_home_orders/code.html" class="min-h-touch-min px-md py-sm bg-surface text-on-surface rounded-button shadow-raised-sm btn-tactile focus-ring inline-flex items-center gap-xs">
-          <i data-lucide="arrow-left" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
-          <span data-design-text-token="tabular-md" class="font-tabular text-tabular-md">All orders</span>
-        </a>
+      <div class="hidden lg:flex items-center gap-sm">
+        <button type="button" data-zone-trigger="true" data-nb-local="true" class="min-h-touch-min px-md py-xs rounded-full bg-surface-card border border-border-hairline inline-flex items-center gap-xs cursor-pointer focus-ring">
+          <i data-lucide="map-pin" class="w-4 h-4 text-primary" stroke-width="2" aria-hidden="true"></i>
+          <span data-zone-label class="font-label text-label-sm text-on-surface">Malur, 563130</span>
+        </button>
       </div>
-    </header>
 
-    <!-- Title + State Switcher -->
-    <div class="flex flex-wrap items-center justify-between gap-md">
-      <div>
-        <h1 id="track-order-title" data-design-text-token="display-lg" class="font-display text-display-lg-mobile md:text-display-lg text-on-surface tabular-nums">Order NB-10482</h1>
-        <p id="track-order-sub" data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">30-40 min Express · 12th Main, Indiranagar, Bengaluru 560038</p>
-      </div>
-      <div class="flex flex-wrap items-center gap-xs" role="tablist" aria-label="Tracking state view">
-        <button type="button" data-track="out" class="track-tab min-h-touch-min px-md py-xs rounded-pill shadow-pressed bg-marigold-tint text-on-marigold-tint font-label text-label-sm focus-ring cursor-pointer">Out for delivery</button>
-        <button type="button" data-track="waiting" class="track-tab min-h-touch-min px-md py-xs rounded-pill shadow-raised-sm bg-surface text-on-surface font-label text-label-sm focus-ring cursor-pointer">Waiting (no map)</button>
-        <button type="button" data-track="delivered" class="track-tab min-h-touch-min px-md py-xs rounded-pill shadow-raised-sm bg-surface text-on-surface font-label text-label-sm focus-ring cursor-pointer">Delivered</button>
+      <div class="flex items-center gap-sm">
+        <a href="../nityabloom_home_orders/code.html" class="min-h-touch-min px-sm md:px-md py-xs rounded-button bg-surface-card border border-border-hairline text-on-surface focus-ring inline-flex items-center gap-xs">
+          <i data-lucide="arrow-left" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
+          <span class="hidden sm:inline font-tabular text-tabular-md">All orders</span>
+        </a>
+        <a id="header-cart-btn" href="../nityabloom_home_cart_drawer/code.html" class="min-h-touch-min px-md py-xs rounded-button bg-surface-card border border-border-hairline text-on-surface focus-ring inline-flex items-center gap-xs">
+          <i data-lucide="shopping-basket" class="w-4 h-4 text-primary" stroke-width="2" aria-hidden="true"></i>
+          <span id="header-cart-count" data-header-cart-count="true" class="px-sm py-xs rounded-full bg-primary text-on-primary font-label text-label-sm tabular-nums leading-none">0</span>
+        </a>
+        <button type="button" data-portal-logout="true" data-nb-local="true" onclick="if(window.NityaBloomState&&window.NityaBloomState.logoutAll){window.NityaBloomState.logoutAll();}" class="min-h-touch-min px-sm py-xs rounded-button text-on-surface-variant hover:text-primary hover:bg-surface-secondary focus-ring inline-flex items-center gap-xs cursor-pointer" title="Log out to switch portal">
+          <i data-lucide="log-out" class="w-3.5 h-3.5" stroke-width="2" aria-hidden="true"></i>
+          <span class="hidden sm:inline font-label text-label-sm">Log out</span>
+        </button>
+        <button type="button" data-admin-access="true" data-nb-local="true" aria-label="Admin portal" class="min-h-touch-min px-sm py-xs rounded-button text-on-surface-variant hover:text-on-surface focus-ring inline-flex items-center gap-xs cursor-pointer">
+          <i data-lucide="shield" class="w-3.5 h-3.5" stroke-width="2" aria-hidden="true"></i>
+          <span class="font-label text-label-sm">Admin</span>
+        </button>
       </div>
     </div>
+  </header>
+
+  <div class="w-full max-w-[1200px] mx-auto px-md md:px-xl py-lg flex-1 flex flex-col gap-xl">
+
+    <!-- Pinned Active Order Pill + Title + State Switcher + 1-Tap WhatsApp Share/Save Placeholder -->
+    <div class="flex flex-col gap-md">
+      <div class="flex flex-wrap items-center justify-between gap-sm">
+        <div id="track-pinned-pill" class="nb-pinned-order-bar" data-active-order-pill="true">
+          <span style="width:8px;height:8px;border-radius:9999px;background:#4F7A3A;flex-shrink:0;" aria-hidden="true"></span>
+          <span id="track-pinned-label" class="tabular-nums">Pinned Order NB-10482 Â· Out for delivery</span>
+        </div>
+
+        <button id="wa-share-order-btn" type="button" data-nb-local="true" data-whatsapp-share-btn="true" data-whatsapp-placeholder="WHATSAPP_SHARE_PLACEHOLDER" class="min-h-touch-min px-md py-xs rounded-full bg-success text-on-success font-tabular text-tabular-md btn-tactile focus-ring inline-flex items-center gap-xs cursor-pointer">
+          <i data-lucide="share-2" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
+          <span>Share / Save via WhatsApp</span>
+        </button>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-md">
+        <div>
+          <h1 id="track-order-title" data-design-text-token="display-lg" class="font-display text-display-lg-mobile md:text-display-lg text-on-surface tabular-nums">Order NB-10482</h1>
+          <p id="track-order-sub" data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">30-40 min Express Â· 12th Main, Indiranagar, Bengaluru 560038</p>
+          <p id="wa-share-feedback" class="hidden font-label text-label-sm text-success pt-xs" role="status"></p>
+        </div>
+        <div class="flex flex-wrap items-center gap-xs" role="tablist" aria-label="Tracking state view">
+          <button type="button" data-track="out" class="track-tab nb-pill-switch is-active min-h-touch-min px-md py-xs rounded-pill shadow-raised-sm bg-surface text-on-surface font-label text-label-sm focus-ring cursor-pointer">Out for delivery</button>
+          <button type="button" data-track="waiting" class="track-tab nb-pill-switch min-h-touch-min px-md py-xs rounded-pill shadow-raised-sm bg-surface text-on-surface font-label text-label-sm focus-ring cursor-pointer">Waiting (no map)</button>
+          <button type="button" data-track="delivered" class="track-tab nb-pill-switch min-h-touch-min px-md py-xs rounded-pill shadow-raised-sm bg-surface text-on-surface font-label text-label-sm focus-ring cursor-pointer">Delivered</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Order Confirmation Summary Card (Name, Items, Total, Status, Address) -->
+    <section id="order-confirmation-card" aria-label="Order confirmation summary" data-portal-vibe="marigold" class="section-tactile bg-surface rounded-card shadow-raised p-lg grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-md">
+      <div class="flex flex-col gap-xs">
+        <span class="font-label text-label-sm text-on-surface-variant">Customer &amp; Order</span>
+        <span id="summary-customer-name" class="font-title text-body-lg text-on-surface">Customer</span>
+        <span id="summary-order-id" class="font-label text-label-sm text-on-surface-variant tabular-nums">Order NB-10482</span>
+      </div>
+      <div class="flex flex-col gap-xs sm:col-span-2 lg:col-span-2">
+        <span class="font-label text-label-sm text-on-surface-variant">Ordered items &amp; delivery address</span>
+        <span id="summary-order-items" class="font-body text-body-md text-on-surface">Fresh Morning Selection</span>
+        <span id="summary-order-address" class="font-label text-label-sm text-on-surface-variant">12th Main, Indiranagar, Bengaluru 560038</span>
+      </div>
+      <div class="flex flex-col sm:items-end justify-between gap-xs">
+        <span id="summary-order-status" class="self-start sm:self-end px-md py-xs rounded-pill bg-success text-on-success font-label text-label-sm">Paid · Confirmed</span>
+        <div class="flex items-baseline gap-xs">
+          <span class="font-label text-label-sm text-on-surface-variant">Total</span>
+          <span id="summary-order-total" class="font-price text-title-lg text-on-surface tabular-nums">₹149</span>
+        </div>
+      </div>
+    </section>
 
     <main class="grid grid-cols-1 lg:grid-cols-12 gap-xl items-start">
       <!-- Left Column: Stepper, Partner Card, Delivery OTP Card -->
@@ -167,25 +218,25 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               <span class="w-8 h-8 rounded-full bg-success text-on-success inline-flex items-center justify-center shrink-0">
                 <i data-lucide="check" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
               </span>
-              <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Confirmed · 6:15 AM</span>
+              <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Confirmed Â· 6:15 AM</span>
             </li>
             <li class="step-item flex items-center gap-md" data-step="2">
               <span class="w-8 h-8 rounded-full bg-success text-on-success inline-flex items-center justify-center shrink-0">
                 <i data-lucide="check" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
               </span>
-              <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Assigned · 6:17 AM</span>
+              <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Assigned Â· 6:17 AM</span>
             </li>
             <li class="step-item flex items-center gap-md" data-step="3">
               <span class="w-8 h-8 rounded-full bg-success text-on-success inline-flex items-center justify-center shrink-0">
                 <i data-lucide="check" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
               </span>
-              <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Accepted · 6:19 AM</span>
+              <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Accepted Â· 6:19 AM</span>
             </li>
             <li class="step-item flex items-center gap-md" data-step="4">
               <span class="w-8 h-8 rounded-full bg-marigold-tint text-on-marigold-tint inline-flex items-center justify-center shrink-0">
                 <i data-lucide="bike" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
               </span>
-              <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Out for delivery · ETA 6:34 AM</span>
+              <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Out for delivery Â· ETA 6:34 AM</span>
             </li>
             <li class="step-item flex items-center gap-md" data-step="5">
               <span class="w-8 h-8 rounded-full bg-surface-secondary shadow-pressed text-on-surface-variant inline-flex items-center justify-center shrink-0">
@@ -204,7 +255,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             </span>
             <div>
               <p data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Manjunath K.</p>
-              <p data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant tabular-nums">KA-03-HK-4821 · Indiranagar Hub</p>
+              <p data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant tabular-nums">KA-03-HK-4821 Â· Indiranagar Hub</p>
             </div>
           </div>
           <a href="tel:+919845099881" class="min-h-touch-min px-lg py-sm bg-surface text-on-surface rounded-button shadow-raised-sm btn-tactile focus-ring inline-flex items-center gap-xs shrink-0">
@@ -240,7 +291,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <section id="panel-map" aria-label="Live delivery map" data-portal-vibe="marigold" class="section-tactile card-wake bg-surface rounded-card shadow-raised p-lg flex flex-col gap-md">
           <div class="flex items-center justify-between gap-sm">
             <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Live route</h2>
-            <span id="track-eta-pill" data-design-text-token="label-sm" class="px-md py-xs rounded-pill bg-marigold-tint text-on-marigold-tint font-label text-label-sm tabular-nums">12 min away · 1.4 km</span>
+            <span id="track-eta-pill" data-design-text-token="label-sm" class="px-md py-xs rounded-pill bg-marigold-tint text-on-marigold-tint font-label text-label-sm tabular-nums">12 min away Â· 1.4 km</span>
           </div>
           <div class="relative rounded-well shadow-pressed bg-surface-secondary p-sm overflow-hidden">
             <img src="../../images/map_route.jpg" alt="Live delivery route map through Indiranagar" class="w-full h-64 sm:h-80 lg:h-96 object-cover rounded-well">
@@ -288,7 +339,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       const etaPill = document.getElementById('track-eta-pill');
       const riderDot = document.getElementById('rider-dot');
 
-      const urlOrderId = new URLSearchParams(window.location.search).get('orderId');
+      const pathMatch = (window.location.pathname || '').match(/\/track\/([^/?#]+)/i);
+      const urlOrderId = new URLSearchParams(window.location.search).get('orderId') || (pathMatch ? decodeURIComponent(pathMatch[1]) : null);
       if (urlOrderId && window.NityaBloomState) {
         window.NityaBloomState.setSelectedOrder(urlOrderId);
       }
@@ -311,9 +363,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         const t = Array.from(tabs).find((b) => b.getAttribute('data-track') === mode) || tabs[0];
         if (!t) return;
         tabs.forEach((b) => {
-          b.className = 'track-tab min-h-touch-min px-md py-xs rounded-pill shadow-raised-sm bg-surface text-on-surface font-label text-label-sm focus-ring cursor-pointer';
+          b.classList.toggle('is-active', b === t);
+          b.setAttribute('aria-selected', b === t ? 'true' : 'false');
         });
-        t.className = 'track-tab min-h-touch-min px-md py-xs rounded-pill shadow-pressed bg-marigold-tint text-on-marigold-tint font-label text-label-sm focus-ring cursor-pointer';
         mapPanel.classList.toggle('hidden', mode !== 'out');
         waitPanel.classList.toggle('hidden', mode !== 'waiting');
         delivPanel.classList.toggle('hidden', mode !== 'delivered');
@@ -324,8 +376,31 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       function hydrateOrderUI(order) {
         if (!order) return;
         const zone = window.NityaBloomState.getZone();
+        const user = window.NityaBloomState.getUser ? window.NityaBloomState.getUser() : null;
         document.getElementById('track-order-title').textContent = 'Order ' + order.id;
         document.getElementById('track-order-sub').textContent = (order.address || (zone && zone.address) || '12th Main, Indiranagar, Bengaluru 560038');
+        const pinnedLabel = document.getElementById('track-pinned-label');
+        if (pinnedLabel) {
+          pinnedLabel.textContent = 'Pinned Order ' + order.id + ' · ' + (order.badge || 'Out for delivery');
+        }
+
+        const sumCust = document.getElementById('summary-customer-name');
+        const sumId = document.getElementById('summary-order-id');
+        const sumItems = document.getElementById('summary-order-items');
+        const sumAddr = document.getElementById('summary-order-address');
+        const sumStatus = document.getElementById('summary-order-status');
+        const sumTotal = document.getElementById('summary-order-total');
+        if (sumCust) sumCust.textContent = order.customerName || (user && user.name) || 'NityaBloom Customer';
+        if (sumId) sumId.textContent = 'Order ' + order.id + (order.deliveryOtp ? ' · OTP ' + order.deliveryOtp : '');
+        if (sumItems) {
+          const itemLine = Array.isArray(order.items) && order.items.length
+            ? order.items.map((it) => (it.qty || 1) + ' × ' + (it.name || it.id) + (it.pack ? ' (' + it.pack + ')' : '')).join(', ')
+            : (order.summary || order.meta || 'Fresh flowers & produce');
+          sumItems.textContent = itemLine;
+        }
+        if (sumAddr) sumAddr.textContent = order.address || (zone && zone.address) || 'Bengaluru Delivery Address';
+        if (sumStatus) sumStatus.textContent = (order.paymentStatus ? order.paymentStatus + ' · ' : '') + (order.badge || order.status || 'Confirmed');
+        if (sumTotal) sumTotal.textContent = window.NityaBloomState.formatINR(order.total || 0);
 
         const riderTitle = partnerCard && partnerCard.querySelector('[data-design-text-token="title-lg"]');
         if (riderTitle && order.rider && order.rider !== 'Unassigned') {
@@ -342,7 +417,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         if (order.riderLocation) {
           const loc = order.riderLocation;
           if (etaPill) {
-            etaPill.textContent = (loc.etaMin || 12) + ' min away · ' + (loc.distanceKm || 1.4) + ' km';
+            etaPill.textContent = (loc.etaMin || 12) + ' min away Â· ' + (loc.distanceKm || 1.4) + ' km';
           }
           if (riderDot && typeof loc.progress === 'number') {
             const p = Math.max(0.05, Math.min(0.95, loc.progress));
@@ -362,14 +437,54 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       window.addEventListener('nb:rider-location', (ev) => {
         if (ev && ev.detail && ev.detail.order) hydrateOrderUI(ev.detail.order);
       });
+      window.addEventListener('nb:state-hydrated', () => hydrateOrderUI(getCurrentOrder()));
       window.addEventListener('storage', () => hydrateOrderUI(getCurrentOrder()));
 
       tabs.forEach((t) => {
         t.addEventListener('click', () => activateTrackMode(t.getAttribute('data-track')));
       });
+
+      const waBtn = document.getElementById('wa-share-order-btn');
+      const waFeedback = document.getElementById('wa-share-feedback');
+      if (waBtn) {
+        waBtn.addEventListener('click', () => {
+          const order = getCurrentOrder();
+          const oid = (order && order.id) || 'NB-10482';
+          const otp = (order && order.deliveryOtp) || '7392';
+          const trackPath = window.location.origin + '/track/' + encodeURIComponent(oid);
+          const msg = 'NityaBloom Order ' + oid + ' (' + ((order && order.badge) || 'Out for delivery') + ') Â· Delivery OTP: ' + otp + ' Â· Track: ' + trackPath;
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(msg).catch(() => {});
+          }
+          if (waFeedback) {
+            waFeedback.textContent = 'WhatsApp share/save placeholder ready: "' + trackPath + '" (copied to clipboard).';
+            waFeedback.classList.remove('hidden');
+          }
+        });
+      }
     })();
   </script>
 
-
+  <!-- Mobile Bottom Navigation (Home Portal Only: Shop, Orders, Cart, Account) -->
+  <div class="md:hidden fixed bottom-0 inset-x-0 z-30 px-sm pb-sm pointer-events-none">
+    <nav aria-label="Primary mobile navigation" class="nb-bottom-nav pointer-events-auto rounded-card px-xs py-xs grid grid-cols-4 gap-xs">
+      <a href="../nityabloom_home_shop/code.html" class="nb-bottom-nav-item min-h-[48px] flex flex-col items-center justify-center gap-xs py-xs focus-ring">
+        <i data-lucide="store" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
+        <span class="font-label text-label-sm">Shop</span>
+      </a>
+      <a href="../nityabloom_home_orders/code.html" aria-current="page" class="nb-bottom-nav-item is-active min-h-[48px] flex flex-col items-center justify-center gap-xs py-xs focus-ring">
+        <i data-lucide="package" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
+        <span class="font-label text-label-sm">Orders</span>
+      </a>
+      <a href="../nityabloom_home_cart_drawer/code.html" class="nb-bottom-nav-item min-h-[48px] flex flex-col items-center justify-center gap-xs py-xs focus-ring">
+        <i data-lucide="shopping-basket" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
+        <span class="font-label text-label-sm">Cart</span>
+      </a>
+      <a href="../nityabloom_home_account/code.html" class="nb-bottom-nav-item min-h-[48px] flex flex-col items-center justify-center gap-xs py-xs focus-ring">
+        <i data-lucide="user" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
+        <span class="font-label text-label-sm">Account</span>
+      </a>
+    </nav>
+  </div>
 
 </body></html>

@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="en"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>NityaBloom — Verify OTP</title>
+  <title>NityaBloom â€” Verify OTP</title>
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
   <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
 globalThis.tailwind = globalThis.tailwind || {};
@@ -110,8 +110,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   <div class="w-full max-w-[1200px] mx-auto px-md md:px-xl py-lg flex-1 flex flex-col">
     <!-- Minimal Auth Header -->
     <header class="flex items-center justify-between gap-md">
-      <a href="../nityabloom_landing/code.html" class="focus-ring rounded-well inline-flex items-center">
-        <img src="../../images/logo.svg" alt="NityaBloom" class="h-10 md:h-12 w-auto object-contain">
+      <a href="../nityabloom_landing/code.html" class="focus-ring rounded-well inline-flex items-center gap-sm">
+        <img src="../../images/logo-brand.png" alt="NityaBloom" class="nb-logo-img h-10 md:h-11 w-auto" onerror="this.style.display='none';this.nextElementSibling.classList.remove('hidden');">
+        <span class="hidden font-display text-[22px] font-semibold text-on-surface">Nitya<span class="text-primary">Bloom</span></span>
       </a>
       <a href="../nityabloom_login/code.html" class="min-h-touch-min px-md py-sm bg-surface text-on-surface rounded-button shadow-raised-sm btn-tactile focus-ring inline-flex items-center gap-xs">
         <i data-lucide="arrow-left" class="w-4 h-4" stroke-width="2" aria-hidden="true"></i>
@@ -125,7 +126,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <div class="flex flex-col gap-xs">
           <h1 id="otp-heading" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Enter WhatsApp OTP</h1>
           <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant tabular-nums">
-            Sent to <span id="otp-phone-display" class="text-on-surface">+91 98••• ••345</span>
+            Sent to <span id="otp-phone-display" class="text-on-surface">+91 98â€¢â€¢â€¢ â€¢â€¢345</span>
           </p>
         </div>
 
@@ -190,12 +191,12 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       var user = window.NityaBloomState ? window.NityaBloomState.getUser() : null;
       var expectedCode = (user && user.otpCode) || '';
       if (user && user.phone && user.phone.length === 10) {
-        phoneDisplay.textContent = '+91 ' + user.phone.slice(0, 2) + '••• ••' + user.phone.slice(7);
+        phoneDisplay.textContent = '+91 ' + user.phone.slice(0, 2) + 'â€¢â€¢â€¢ â€¢â€¢' + user.phone.slice(7);
       }
       if (expectedCode) {
         demoHint.textContent = expectedCode;
       } else {
-        demoHint.textContent = (user && user.whatsappConfigured === false) ? 'WhatsApp OTP not configured — use Direct Entry below' : 'Sent via WhatsApp';
+        demoHint.textContent = (user && user.whatsappConfigured === false) ? 'WhatsApp OTP not configured â€” use Direct Entry below' : 'Sent via WhatsApp';
         if (autofillBtn) autofillBtn.classList.add('hidden');
         if (directEntryBtn && (!user || user.whatsappConfigured !== true)) {
           directEntryBtn.classList.remove('hidden');

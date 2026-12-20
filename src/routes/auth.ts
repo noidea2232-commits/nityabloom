@@ -1,7 +1,7 @@
 import { Hono, type Context } from 'hono';
 import { constantTimeEqual, generateFourDigitOtp, generateRandomToken, getSessionSecret, sha256Hex } from '../lib/crypto';
 import { normalizeIndianPhone, parseAdminPhones } from '../lib/phone';
-import { createSession, requireAuth, revokeSession } from '../lib/session';
+import { createSession, requireAuth, resolveSessionUser, revokeSession } from '../lib/session';
 import { sendLoginOtpWhatsApp } from '../lib/whatsapp';
 import type { AppVariables, AuthUser, Env } from '../types';
 
@@ -237,6 +237,10 @@ authRoutes.get('/me', requireAuth, async (c) => {
 });
 
 authRoutes.post('/logout', async (c) => {
+  const user = await resolveSessionUser(c);
+  if (user) {
+    await c.env.DB.prepare(`UPDATE users SET active_portal = NULL WHERE id = ?`).bind(user.id).run();
+  }
   await revokeSession(c);
   return c.json({ ok: true });
 });

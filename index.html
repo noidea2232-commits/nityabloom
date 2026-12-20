@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>NityaBloom — Fresh flowers and produce, delivered</title>
-  <link rel="icon" type="image/svg+xml" href="./images/logo.svg">
+  <link rel="icon" type="image/svg+xml" href="/images/logo.svg">
   <style>
     :root {
       --bar: #2b2622;
@@ -177,7 +177,7 @@
   </main>
 
   <script>
-    const BASE = "./stitch_ntiyabloom_2.0";
+    const BASE = location.protocol.startsWith("http") ? "/stitch_ntiyabloom_2.0" : "./stitch_ntiyabloom_2.0";
 
     const SCREENS = [
       { id: "nityabloom_landing", name: "Landing", group: "Onboarding" },
@@ -333,8 +333,10 @@
       });
     }
 
-    function screenUrl(id) {
-      return BASE + "/" + id + "/code.html";
+    function screenUrl(id, query) {
+      const base = BASE + "/" + id + "/code.html";
+      if (!query) return base;
+      return base + "?" + String(query).replace(/^\?/, "");
     }
 
     function normalize(text) {
@@ -434,18 +436,23 @@
       return normalize(labelled || own).slice(0, 120);
     }
 
-    function go(id, { push = true, forceMobile } = {}) {
+    function go(id, { push = true, forceMobile, query = "" } = {}) {
       if (!id || !SCREENS.some((s) => s.id === id)) return;
 
-      if (id === "nityabloom_choose_portal" || id === "nityabloom_login" || id === "nityabloom_landing") {
-        setActivePortal(null);
-      } else {
-        const locked = getActivePortal();
-        const targetPortal = screenPortal(id);
-        if (locked && targetPortal && targetPortal !== locked) {
-          id = "nityabloom_choose_portal";
-          setActivePortal(null);
-        }
+      const locked = getActivePortal();
+      const targetPortal = screenPortal(id);
+      if (locked && targetPortal && targetPortal !== locked) {
+        id = locked === "home"
+          ? "nityabloom_home_shop"
+          : locked === "hotel"
+            ? "nityabloom_hotel_canteen_bulk_shop"
+            : "nityabloom_custom_new_request";
+      } else if (locked && id === "nityabloom_choose_portal") {
+        id = locked === "home"
+          ? "nityabloom_home_shop"
+          : locked === "hotel"
+            ? "nityabloom_hotel_canteen_bulk_shop"
+            : "nityabloom_custom_new_request";
       }
 
       if (push && currentId && currentId !== id) historyStack.push(currentId);
@@ -458,13 +465,28 @@
       }
 
       iframe.classList.add("switching");
-      iframe.src = screenUrl(id);
+      iframe.src = screenUrl(id, query);
       syncChrome();
       syncPortalLock();
-      history.replaceState(null, "", "#screen=" + id);
+
+      if (location.protocol.startsWith("http")) {
+        if (isAdmin(id)) {
+          history.replaceState(null, "", "/admin" + (id === "nityabloom_admin_orders" ? "" : "#screen=" + id));
+        } else if (id === "nityabloom_home_order_tracking_nb_10482" || id === "nityabloom_home_mobile_order_tracking_nb_10482") {
+          const m = String(query || "").match(/orderId=([^&]+)/i);
+          const oid = m ? decodeURIComponent(m[1]) : (localStorage.getItem("nb_selected_order_v1") || "NB-10482");
+          history.replaceState(null, "", "/track/" + encodeURIComponent(oid));
+        } else {
+          history.replaceState(null, "", "/#screen=" + id);
+        }
+      } else {
+        history.replaceState(null, "", "#screen=" + id);
+      }
     }
 
     window.nbGo = go;
+    window.nbAdmin = () => go("nityabloom_admin_orders");
+    window.nbTrack = (orderId) => go("nityabloom_home_order_tracking_nb_10482", { query: orderId ? "orderId=" + encodeURIComponent(orderId) : "" });
     window.nbSyncPortalLock = syncPortalLock;
 
     function goBack() {
@@ -501,7 +523,7 @@
         ["route", "../../images/map_route.jpg"],
         ["harvest", "../../images/marigold_hero.jpg"],
         ["basket", "../../images/landing_hero.jpg"],
-        ["nityabloom", "../../images/logo.svg"]
+        ["nityabloom", "../../images/logo-brand.png"]
       ];
       const style = doc.createElement("style");
       style.textContent = "img{background:#efebe4;object-fit:cover} img[alt='NityaBloom']{object-fit:contain;background:transparent}";
@@ -544,7 +566,34 @@
         const href = el.getAttribute("href") || "";
         if (/^(tel:|mailto:)/i.test(href)) return;
 
-        let target = resolveHref(href) || resolveLabel(clickText(el), currentId);
+        const labelText = clickText(el);
+        const isLogoutAction = el.getAttribute("data-portal-logout") === "true" || labelText === "log out" || labelText === "logout";
+        if (isLogoutAction) {
+          event.preventDefault();
+          event.stopPropagation();
+          try {
+            const win = doc.defaultView;
+            if (win && win.NityaBloomState && typeof win.NityaBloomState.logoutAll === "function") {
+              win.NityaBloomState.logoutAll();
+              return;
+            }
+          } catch (e) {}
+          try {
+            localStorage.removeItem("nb_active_portal_v1");
+            localStorage.removeItem("nb_user_v1");
+            localStorage.removeItem("nb_zone_v1");
+            localStorage.removeItem("nb_return_to_v1");
+            localStorage.removeItem("nb_selected_order_v1");
+          } catch (e) {}
+          syncPortalLock();
+          Promise.race([
+            fetch("/api/v1/auth/logout", { method: "POST", credentials: "include" }).catch(() => {}),
+            new Promise((r) => setTimeout(r, 800))
+          ]).then(() => go("nityabloom_login"));
+          return;
+        }
+
+        let target = resolveHref(href) || resolveLabel(labelText, currentId);
 
         if (el.id === "header-cart-btn" || normalize(clickText(el)) === "cart") {
           if (isMobileHome(currentId)) target = "nityabloom_home_mobile_cart";
@@ -601,7 +650,15 @@
     if (switchPortalBtn) {
       switchPortalBtn.addEventListener("click", () => {
         setActivePortal(null);
-        go("nityabloom_choose_portal");
+        Promise.race([
+          fetch("/api/v1/user/portal", {
+            method: "POST",
+            credentials: "include",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ portal: null })
+          }).catch(() => {}),
+          new Promise((r) => setTimeout(r, 600))
+        ]).then(() => go("nityabloom_choose_portal"));
       });
     }
     backBtn.addEventListener("click", goBack);
@@ -615,8 +672,18 @@
     });
 
     const fromHash = (location.hash.match(/screen=([^&]+)/) || [])[1];
+    const pathAdmin = /^\/admin/i.test(location.pathname);
+    const pathTrack = location.pathname.match(/^\/track\/([^/]+)/i);
     syncPortalLock();
-    go(fromHash || SCREENS[0].id, { push: false });
+    if (fromHash) {
+      go(fromHash, { push: false });
+    } else if (pathAdmin) {
+      go("nityabloom_admin_orders", { push: false });
+    } else if (pathTrack) {
+      go("nityabloom_home_order_tracking_nb_10482", { push: false, query: "orderId=" + encodeURIComponent(decodeURIComponent(pathTrack[1])) });
+    } else {
+      go(SCREENS[0].id, { push: false });
+    }
   </script>
 </body>
 </html>

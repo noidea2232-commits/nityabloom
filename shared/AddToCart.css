@@ -1,7 +1,6 @@
-/* NityaBloom Soft 3D Tactile Add-to-Cart Micro-Interaction
-   Strictly follows: #C74A17 primary, #FFFFFF on-primary, #E8E4DD/#EFEBE4 surfaces,
-   #CBC5BA/#FFFFFF shadows, 22px button radius, 28px toast card radius, 44px+ touch targets.
-   NO gradients, NO glass blur, NO borders, NO neon, NO glow.
+/* NityaBloom Add-to-Cart Micro-Interaction
+   Palette: #C74A17 primary, #FFFFFF on-primary, #E8E4DD/#F7F4EE surfaces,
+   1px #E2DDD3 crisp borders, subtle modern elevation, 44px+ touch targets.
 */
 
 .nb-atc-slot {
@@ -21,7 +20,7 @@
   height: 44px;
   width: 100%;
   padding: 0 20px;
-  border: 0;
+  border: 1px solid #C74A17;
   border-radius: 22px;
   background-color: #C74A17;
   color: #FFFFFF;
@@ -31,7 +30,7 @@
   line-height: 20px;
   cursor: pointer;
   user-select: none;
-  box-shadow: 8px 8px 18px #CBC5BA, -8px -8px 18px #FFFFFF;
+  box-shadow: 0 3px 10px rgba(199, 74, 23, 0.22);
   transition: transform 150ms ease, box-shadow 150ms ease, background-color 150ms ease, color 150ms ease;
   overflow: visible;
 }
@@ -58,30 +57,28 @@
   outline-offset: 2px;
 }
 
-/* 2. Hover: lift softly 150ms ease with slightly stronger raised shadow */
 .nb-atc-btn:hover:not(:disabled):not(.is-animating):not(.is-loading) {
   transform: translateY(-1px);
-  box-shadow: 10px 10px 22px #CBC5BA, -9px -9px 20px #FFFFFF;
+  background-color: #B44113;
+  box-shadow: 0 6px 16px rgba(199, 74, 23, 0.28);
 }
 
-/* 3. Click / Active: press-in immediately 150ms ease, Pressed inset shadow + 1px depress */
 .nb-atc-btn:active:not(:disabled),
 .nb-atc-btn.is-pressing {
   transform: translateY(1px);
-  box-shadow: inset 4px 4px 9px rgba(43, 38, 34, 0.45), inset -4px -4px 9px rgba(255, 255, 255, 0.2);
+  box-shadow: 0 1px 4px rgba(43, 38, 34, 0.22);
 }
 
-/* Disabled State */
 .nb-atc-btn:disabled,
 .nb-atc-btn.is-disabled {
   background-color: #EFEBE4;
   color: #5C554D;
-  box-shadow: inset 4px 4px 9px #CBC5BA, inset -4px -4px 9px #FFFFFF;
+  border-color: #E2DDD3;
+  box-shadow: none;
   cursor: not-allowed;
   transform: none;
 }
 
-/* Loading State */
 .nb-atc-btn.is-loading {
   cursor: wait;
   pointer-events: none;
@@ -97,7 +94,6 @@
   to { transform: rotate(360deg); }
 }
 
-/* Default inner content */
 .nb-atc-default,
 .nb-atc-success,
 .nb-atc-loading-wrap {
@@ -122,11 +118,15 @@
   display: inline-flex;
 }
 
+.nb-atc-btn.is-added {
+  background-color: #4F7A3A;
+  border-color: #4F7A3A;
+}
+
 .nb-atc-btn.is-added .nb-atc-success {
   display: inline-flex;
 }
 
-/* 4. Fly Animation (800ms, cubic-bezier(0.2, 0, 1, 0.4), CSS keyframes only, zero layout shift) */
 .nb-atc-stage {
   position: absolute;
   inset: 0;
@@ -165,48 +165,21 @@
 }
 
 @keyframes nbBagDetach {
-  0% {
-    transform: translate3d(-14px, 0, 0) rotate(0deg) scale(1);
-    opacity: 1;
-  }
-  32% {
-    transform: translate3d(-6px, -24px, 0) rotate(-8deg) scale(1.04);
-    opacity: 0.72;
-  }
-  62% {
-    transform: translate3d(10px, -12px, 0) rotate(-4deg) scale(0.75);
-    opacity: 0.6;
-  }
-  78% {
-    transform: translate3d(18px, 0, 0) rotate(0deg) scale(0.22);
-    opacity: 0;
-  }
-  100% {
-    transform: translate3d(18px, 0, 0) scale(0);
-    opacity: 0;
-  }
+  0% { transform: translate3d(-14px, 0, 0) rotate(0deg) scale(1); opacity: 1; }
+  32% { transform: translate3d(-6px, -24px, 0) rotate(-8deg) scale(1.04); opacity: 0.72; }
+  62% { transform: translate3d(10px, -12px, 0) rotate(-4deg) scale(0.75); opacity: 0.6; }
+  78% { transform: translate3d(18px, 0, 0) rotate(0deg) scale(0.22); opacity: 0; }
+  100% { transform: translate3d(18px, 0, 0) scale(0); opacity: 0; }
 }
 
 @keyframes nbCartCatch {
-  0% {
-    transform: translate3d(-34px, 0, 0);
-    opacity: 0;
-  }
-  26% {
-    transform: translate3d(-10px, 0, 0);
-    opacity: 1;
-  }
-  66% {
-    transform: translate3d(12px, 0, 0);
-    opacity: 1;
-  }
-  100% {
-    transform: translate3d(48px, 0, 0);
-    opacity: 0;
-  }
+  0% { transform: translate3d(-34px, 0, 0); opacity: 0; }
+  26% { transform: translate3d(-10px, 0, 0); opacity: 1; }
+  66% { transform: translate3d(12px, 0, 0); opacity: 1; }
+  100% { transform: translate3d(48px, 0, 0); opacity: 0; }
 }
 
-/* 8. Quantity Stepper (- 1 +) in Pressed style, Small Raised +/- buttons */
+/* Quantity Stepper (- 1 +) with crisp 1px #E2DDD3 border */
 .nb-atc-stepper {
   display: flex;
   align-items: center;
@@ -214,10 +187,11 @@
   min-height: 44px;
   height: 44px;
   width: 100%;
-  padding: 2px 6px;
+  padding: 2px 4px;
   border-radius: 22px;
-  background-color: #E8E4DD;
-  box-shadow: inset 4px 4px 9px #CBC5BA, inset -4px -4px 9px #FFFFFF;
+  background-color: #EFEBE4;
+  border: 1px solid #E2DDD3;
+  box-shadow: inset 0 1px 2px rgba(43, 38, 34, 0.05);
 }
 
 .nb-atc-stepper.nb-atc-compact {
@@ -239,33 +213,33 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 44px;
-  min-height: 44px;
-  width: 44px;
-  height: 40px;
-  border: 0;
-  border-radius: 22px;
-  background-color: #E8E4DD;
+  min-width: 38px;
+  min-height: 38px;
+  width: 38px;
+  height: 38px;
+  border: 1px solid #E2DDD3;
+  border-radius: 9999px;
+  background-color: #F7F4EE;
   color: #2B2622;
-  box-shadow: 4px 4px 9px #CBC5BA, -4px -4px 9px #FFFFFF;
+  box-shadow: 0 1px 2px rgba(43, 38, 34, 0.06);
   cursor: pointer;
-  transition: transform 150ms ease, box-shadow 150ms ease;
+  transition: transform 150ms ease, background-color 150ms ease, border-color 150ms ease;
 }
 
 .nb-atc-stepper.nb-atc-compact .nb-atc-step-btn {
-  min-width: 36px;
-  width: 36px;
-  min-height: 36px;
-  height: 36px;
+  min-width: 34px;
+  width: 34px;
+  min-height: 34px;
+  height: 34px;
 }
 
 .nb-atc-step-btn:hover:not(:disabled) {
-  transform: translateY(-1px);
+  background-color: #FFFFFF;
+  border-color: #C74A17;
 }
 
 .nb-atc-step-btn:active:not(:disabled) {
-  transform: translateY(1px);
-  box-shadow: inset 4px 4px 9px #CBC5BA, inset -4px -4px 9px #FFFFFF;
+  transform: scale(0.95);
 }
 
 .nb-atc-step-btn:focus-visible {
@@ -275,7 +249,7 @@
 
 .nb-atc-step-qty {
   font-family: "Nunito", sans-serif;
-  font-weight: 700;
+  font-weight: 800;
   font-size: 14px;
   line-height: 20px;
   color: #2B2622;
@@ -284,7 +258,6 @@
   text-align: center;
 }
 
-/* Error & Empty inline feedback */
 .nb-atc-error {
   display: inline-flex;
   align-items: center;
@@ -314,10 +287,9 @@
   outline-offset: 2px;
 }
 
-/* 6. Header Cart Soft Bounce & Count Pop */
 @keyframes nbHeaderCartBounce {
   0% { transform: translateY(0) scale(1); }
-  45% { transform: translateY(-3px) scale(1.04); }
+  45% { transform: translateY(-2px) scale(1.03); }
   100% { transform: translateY(0) scale(1); }
 }
 
@@ -327,7 +299,7 @@
 
 @keyframes nbBadgePop {
   0% { transform: scale(1); }
-  50% { transform: scale(1.3); }
+  50% { transform: scale(1.24); }
   100% { transform: scale(1); }
 }
 
@@ -336,11 +308,11 @@
   animation: nbBadgePop 220ms ease;
 }
 
-/* 7. Floating Toast Notification */
+/* Floating Toast Notification */
 .nb-toast-region {
   position: fixed;
   right: 16px;
-  bottom: 20px;
+  bottom: 76px;
   left: 16px;
   z-index: 60;
   display: flex;
@@ -354,7 +326,7 @@
   .nb-toast-region {
     left: auto;
     right: 24px;
-    bottom: 24px;
+    bottom: 84px;
   }
 }
 
@@ -368,10 +340,11 @@
   width: 100%;
   min-height: 56px;
   padding: 12px 18px;
-  border-radius: 28px;
-  background-color: #EFEBE4;
+  border-radius: 22px;
+  background-color: #F7F4EE;
   color: #2B2622;
-  box-shadow: 16px 16px 36px rgba(120, 110, 95, 0.35), -8px -8px 24px #FFFFFF;
+  border: 1px solid #E2DDD3;
+  box-shadow: 0 12px 30px rgba(43, 38, 34, 0.14);
   font-family: "Nunito", sans-serif;
   font-weight: 700;
   font-size: 14px;
@@ -392,31 +365,27 @@
 }
 
 .nb-toast-action {
-  min-height: 44px;
+  min-height: 40px;
   padding: 0 14px;
-  border: 0;
+  border: 1px solid #E2DDD3;
   border-radius: 22px;
-  background-color: #E8E4DD;
+  background-color: #FFFFFF;
   color: #C74A17;
   font-family: "Nunito", sans-serif;
   font-weight: 800;
-  font-size: 14px;
+  font-size: 13px;
   white-space: nowrap;
   cursor: pointer;
-  box-shadow: 4px 4px 9px #CBC5BA, -4px -4px 9px #FFFFFF;
+  box-shadow: 0 1px 3px rgba(43, 38, 34, 0.06);
   display: inline-flex;
   align-items: center;
   text-decoration: none;
-  transition: transform 150ms ease, box-shadow 150ms ease;
+  transition: transform 150ms ease, border-color 150ms ease, background-color 150ms ease;
 }
 
 .nb-toast-action:hover {
-  transform: translateY(-1px);
-}
-
-.nb-toast-action:active {
-  transform: translateY(1px);
-  box-shadow: inset 4px 4px 9px #CBC5BA, inset -4px -4px 9px #FFFFFF;
+  border-color: #C74A17;
+  background-color: #F7F4EE;
 }
 
 .nb-toast-action:focus-visible {
@@ -434,13 +403,12 @@
   100% { opacity: 0; transform: translateY(10px); }
 }
 
-/* Reduced Motion: disable transforms and fly animation, keep color/shadow state changes */
 @media (prefers-reduced-motion: reduce) {
   .nb-atc-btn,
   .nb-atc-step-btn,
   .nb-toast,
   .nb-toast-action {
-    transition: background-color 150ms ease, box-shadow 150ms ease, color 150ms ease !important;
+    transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease !important;
   }
   .nb-atc-btn:hover:not(:disabled),
   .nb-atc-btn:active:not(:disabled),
@@ -463,4 +431,3 @@
     animation-duration: 1.5s;
   }
 }
-
