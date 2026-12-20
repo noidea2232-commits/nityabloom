@@ -167,11 +167,17 @@ Required environment secrets/vars for production (see `.dev.vars.example`):
 ---
 
 ## 7. Admin Dashboard Entry & Role Setup
-- **Direct Entry URLs:**
-  - `/#screen=nityabloom_admin_orders` — Orders & Dispatch Queue
-  - `/#screen=nityabloom_admin_catalog` — Catalog & Stock Management
-  - `/#screen=nityabloom_admin_pricing_slots` — Dynamic Pricing, Zones (Malur, Chikka Tirupathi, Varthur, Yeshwanthpur, Jayanagar & JP Nagar) & Delivery Slots
-  - `/#screen=nityabloom_admin_quotes_dispatch` — Custom Quotes & Rider Assignment
-  - `/#screen=nityabloom_admin_customers` — Customer Directory
+- **Direct Entry URLs & SPA Routes:**
+  - `/admin` (or `/admin/orders`) -> `nityabloom_admin_orders`
+  - `/admin/catalog` -> `nityabloom_admin_catalog`
+  - `/admin/pricing` -> `nityabloom_admin_pricing_slots`
+  - `/admin/quotes` -> `nityabloom_admin_quotes_dispatch`
+  - `/admin/customers` -> `nityabloom_admin_customers`
+  - `/track/:orderId` -> `nityabloom_home_order_tracking_nb_10482` (also PhonePe Home return target)
+  - `#screen=nityabloom_admin_*` hash routing is also supported directly without customer portal-lock interference.
+- **Merged UI/UX & Auth Behavior:**
+  - Sticky header includes `data-admin-access="true"` Admin trigger; `nityabloom_choose_portal` displays **Open Admin Operations Portal** when `role === 'admin'`.
+  - `POST /api/v1/auth/logout` clears `users.active_portal = NULL` alongside session revocation so re-login starts fresh at portal choice.
+  - Configurable hooks in `shared/nityabloom-state.js`: `WHATSAPP_*` (auto-switches OTP UI vs demo-entry), `PHONEPE_*`, `GOOGLE_MAPS_API_KEY`, `CONTACT_CTA_HREF` (`[data-contact-cta]`), and `WHATSAPP_SHARE_PLACEHOLDER` (`[data-whatsapp-share-btn]`).
 - **Portal Navigation:** `nityabloom_choose_portal` displays an **Open Admin Operations Portal** button when signed in with `role: 'admin'`, plus a discreet **Staff / Admin Portal** link in the footer.
 - **Role Gating (`401`/`403`):** Opening any `nityabloom_admin_*` screen while unauthenticated (`401`) or signed in as a non-admin (`403`) renders an inline Admin Sign-In Gate (`renderAdminAuthGate` in `shared/nityabloom-state.js`) requiring a phone number listed in `ADMIN_PHONES` (e.g. `+919900111222` in local dev, or configured via `npx wrangler secret put ADMIN_PHONES --env production`).

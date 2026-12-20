@@ -672,13 +672,23 @@
     });
 
     const fromHash = (location.hash.match(/screen=([^&]+)/) || [])[1];
-    const pathAdmin = /^\/admin/i.test(location.pathname);
+    const pathAdminMatch = location.pathname.match(/^\/admin(?:\/([^/?#]+))?/i);
     const pathTrack = location.pathname.match(/^\/track\/([^/]+)/i);
+    const adminSubMap = {
+      orders: "nityabloom_admin_orders",
+      catalog: "nityabloom_admin_catalog",
+      pricing: "nityabloom_admin_pricing_slots",
+      pricing_slots: "nityabloom_admin_pricing_slots",
+      quotes: "nityabloom_admin_quotes_dispatch",
+      quotes_dispatch: "nityabloom_admin_quotes_dispatch",
+      customers: "nityabloom_admin_customers"
+    };
     syncPortalLock();
     if (fromHash) {
       go(fromHash, { push: false });
-    } else if (pathAdmin) {
-      go("nityabloom_admin_orders", { push: false });
+    } else if (pathAdminMatch) {
+      const sub = (pathAdminMatch[1] || "orders").toLowerCase();
+      go(adminSubMap[sub] || "nityabloom_admin_orders", { push: false });
     } else if (pathTrack) {
       go("nityabloom_home_order_tracking_nb_10482", { push: false, query: "orderId=" + encodeURIComponent(decodeURIComponent(pathTrack[1])) });
     } else {

@@ -419,4 +419,33 @@ test('6. Admin Dashboard End-to-End: Role Auth, D1 Admin Endpoints, Zones 1-5 & 
   assert.ok(idxHtml.includes('nityabloom_admin_orders'));
   assert.ok(portalHtml.includes('admin-portal-entry'));
   assert.ok(stateJs.includes('renderAdminAuthGate'));
+
+  // SPA passthrough routes /admin, /admin/catalog, /track/:orderId
+  for (const spaPath of ['/admin', '/admin/catalog', '/track/NB-TEST']) {
+    const spaRes = await fetch(`${BASE_URL}${spaPath}`);
+    assert.equal(spaRes.status, 200, `${spaPath} should serve index.html`);
+    const spaHtml = await spaRes.text();
+    assert.ok(spaHtml.includes('nityabloom_admin_orders'), `${spaPath} should return SPA shell`);
+  }
+
+  // Portal set + logout resets active_portal to NULL
+  const cust = await loginAs('9845099887', 'Logout Test');
+  const setP = await fetch(`${BASE_URL}/api/v1/user/portal`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Cookie: cust.cookie },
+    body: JSON.stringify({ portal: 'hotel' })
+  });
+  assert.equal(setP.status, 200);
+  const logoutRes = await fetch(`${BASE_URL}/api/v1/auth/logout`, {
+    method: 'POST',
+    headers: { Cookie: cust.cookie }
+  });
+  assert.equal(logoutRes.status, 200);
+  const meAfterLogout = await fetch(`${BASE_URL}/api/v1/auth/me`, { headers: { Cookie: cust.cookie } });
+  assert.equal(meAfterLogout.status, 401);
+  const custRe = await loginAs('9845099887', 'Logout Test');
+  const meRe = await fetch(`${BASE_URL}/api/v1/auth/me`, { headers: { Cookie: custRe.cookie } });
+  assert.equal(meRe.status, 200);
+  const meReData = (await meRe.json()) as { user: { active_portal: string | null } };
+  assert.equal(meReData.user.active_portal, null, 'logout should reset active_portal to NULL');
 });
