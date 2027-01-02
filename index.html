@@ -84,14 +84,34 @@
     .toggle button.active { background: #efebe4; color: #2b2622; }
 
     .stage {
-      flex: 0 0 100dvh;
-      height: 100dvh;
-      min-height: 640px;
+      flex: 0 0 calc(100dvh - 40px);
+      height: calc(100dvh - 40px);
+      min-height: 540px;
       width: 100%;
       display: flex;
       justify-content: center;
       align-items: stretch;
       padding: 0;
+    }
+
+    .legal-top-strip {
+      min-height: 40px;
+      background: #E8E4DD;
+      color: #2B2622;
+      border-top: 1px solid #E2DDD3;
+      padding: 8px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 13px;
+    }
+    .legal-top-strip a {
+      color: #2B2622;
+      text-decoration: underline;
+      margin-left: 12px;
+      font-weight: 600;
     }
 
     .legal-shell {
@@ -226,12 +246,20 @@
     </div>
   </main>
 
+  <div class="legal-top-strip">
+    <span><strong>Nityabloom</strong> by <strong>Eternity agrotech llp</strong> — Fresh flowers, vegetables, fruits, and pooja essentials.</span>
+    <nav aria-label="Legal quick links">
+      <a href="#about-us">About Us</a>
+      <a href="#contact-us">Contact</a>
+    </nav>
+  </div>
+
   <div class="legal-shell">
     <div class="legal-inner">
       <div class="legal-grid">
         <section id="about-us" class="legal-card" aria-labelledby="root-about-heading">
           <h2 id="root-about-heading">About Us</h2>
-          <p><strong>Nityabloom</strong> is the consumer brand of <strong>Eternity agrotech llp</strong>, offering fresh flowers, vegetables, fruits, and pooja essentials.</p>
+          <p><strong>Nityabloom</strong> is the consumer brand of <strong>Eternity agrotech llp</strong>, offering fresh flowers, vegetables, fruits, and pooja essentials. Operated by Eternity agrotech llp.</p>
         </section>
 
         <section id="contact-us" class="legal-card" aria-labelledby="root-contact-heading">
