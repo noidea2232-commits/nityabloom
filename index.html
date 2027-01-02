@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>NityaBloom — Fresh flowers and produce, delivered</title>
+  <title>Nityabloom — Fresh Flowers, Produce &amp; Pooja Essentials by Eternity agrotech llp</title>
   <link rel="icon" type="image/svg+xml" href="/images/logo.svg">
   <style>
     :root {
@@ -18,9 +18,7 @@
     * { box-sizing: border-box; }
     html, body {
       margin: 0;
-      height: 100dvh;
       min-height: 100dvh;
-      overflow: hidden;
       display: flex;
       flex-direction: column;
       background: #d9d2c7;
@@ -86,13 +84,65 @@
     .toggle button.active { background: #efebe4; color: #2b2622; }
 
     .stage {
-      flex: 1;
-      min-height: 0;
+      flex: 0 0 100dvh;
+      height: 100dvh;
+      min-height: 640px;
       width: 100%;
       display: flex;
       justify-content: center;
       align-items: stretch;
       padding: 0;
+    }
+
+    .legal-shell {
+      background: #E8E4DD;
+      color: #2B2622;
+      border-top: 1px solid #E2DDD3;
+      padding: 32px 24px;
+    }
+    .legal-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: grid;
+      gap: 24px;
+    }
+    .legal-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px;
+    }
+    .legal-card {
+      background: #F7F4EE;
+      border: 1px solid #E2DDD3;
+      border-radius: 16px;
+      padding: 20px;
+    }
+    .legal-card h2 {
+      margin: 0 0 8px;
+      font-size: 18px;
+      color: #2B2622;
+    }
+    .legal-card p {
+      margin: 0 0 6px;
+      font-size: 14px;
+      line-height: 1.55;
+      color: #5C554D;
+    }
+    .legal-footer {
+      border-top: 1px solid #E2DDD3;
+      padding-top: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 14px;
+      color: #5C554D;
+    }
+    .legal-footer a {
+      color: #2B2622;
+      text-decoration: underline;
+      margin-left: 14px;
     }
 
     .frame-wrap {
@@ -172,9 +222,36 @@
 
   <main class="stage">
     <div class="frame-wrap" id="frame-wrap">
-      <iframe id="screen" title="Prototype screen"></iframe>
+      <iframe id="screen" title="Nityabloom app"></iframe>
     </div>
   </main>
+
+  <div class="legal-shell">
+    <div class="legal-inner">
+      <div class="legal-grid">
+        <section id="about-us" class="legal-card" aria-labelledby="root-about-heading">
+          <h2 id="root-about-heading">About Us</h2>
+          <p><strong>Nityabloom</strong> is the consumer brand of <strong>Eternity agrotech llp</strong>, offering fresh flowers, vegetables, fruits, and pooja essentials.</p>
+        </section>
+
+        <section id="contact-us" class="legal-card" aria-labelledby="root-contact-heading">
+          <h2 id="root-contact-heading">Contact</h2>
+          <p><strong>Legal Owner:</strong> Eternity agrotech llp</p>
+          <p><strong>Business Address:</strong> [Placeholder: Registered Business Address, Bengaluru, Karnataka]</p>
+          <p><strong>Phone Number:</strong> [Placeholder: +91 XXXXX XXXXX — must match WhatsApp Business Account]</p>
+          <p><strong>Email:</strong> [Placeholder: contact@nityabloom.in — must match WhatsApp Business Account]</p>
+        </section>
+      </div>
+
+      <footer class="legal-footer">
+        <span>© Eternity agrotech llp — Nityabloom by Eternity agrotech llp</span>
+        <nav aria-label="Company information">
+          <a href="#about-us">About Us</a>
+          <a href="#contact-us">Contact</a>
+        </nav>
+      </footer>
+    </div>
+  </div>
 
   <script>
     const BASE = location.protocol.startsWith("http") ? "/stitch_ntiyabloom_2.0" : "./stitch_ntiyabloom_2.0";

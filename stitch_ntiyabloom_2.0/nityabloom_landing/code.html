@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="en"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>NityaBloom — Fresh flowers and produce, delivered</title>
+  <title>Nityabloom — Fresh flowers and produce, delivered</title>
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
   <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
 globalThis.tailwind = globalThis.tailwind || {};
@@ -282,6 +282,27 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           </article>
         </div>
       </section>
+      <!-- Public About Us & Contact Sections (Eternity agrotech llp) -->
+      <section id="about-us" aria-labelledby="about-heading" class="grid grid-cols-1 md:grid-cols-2 gap-lg">
+        <article class="bg-surface-card rounded-card border border-border-hairline shadow-raised-sm p-lg flex flex-col gap-sm">
+          <span class="font-label text-label-sm uppercase tracking-wider text-on-surface-variant">About Us</span>
+          <h2 id="about-heading" class="font-headline text-headline-lg text-on-surface">Nityabloom by Eternity agrotech llp</h2>
+          <p class="font-body text-body-md text-on-surface-variant leading-relaxed">
+            Nityabloom is the consumer brand of Eternity agrotech llp, offering fresh flowers, vegetables, fruits, and pooja essentials.
+          </p>
+        </article>
+
+        <article id="contact-us" aria-labelledby="contact-heading" class="bg-surface-card rounded-card border border-border-hairline shadow-raised-sm p-lg flex flex-col gap-sm">
+          <span class="font-label text-label-sm uppercase tracking-wider text-on-surface-variant">Contact</span>
+          <h2 id="contact-heading" class="font-headline text-headline-lg text-on-surface">Eternity agrotech llp</h2>
+          <ul class="flex flex-col gap-xs font-body text-body-md text-on-surface-variant">
+            <li><strong class="text-on-surface">Legal Owner:</strong> Eternity agrotech llp</li>
+            <li><strong class="text-on-surface">Business Address:</strong> [Placeholder: Registered Business Address, Bengaluru, Karnataka]</li>
+            <li><strong class="text-on-surface">Phone Number:</strong> [Placeholder: +91 XXXXX XXXXX — must match WhatsApp Business Account]</li>
+            <li><strong class="text-on-surface">Email:</strong> [Placeholder: contact@nityabloom.in — must match WhatsApp Business Account]</li>
+          </ul>
+        </article>
+      </section>
     </main>
 
     <!-- Full Footer with Policy Links & Contact Placeholder Slot -->
@@ -289,7 +310,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       <div class="grid grid-cols-1 md:grid-cols-12 gap-lg">
         <div class="md:col-span-5 flex flex-col gap-sm">
           <div class="inline-flex items-center gap-sm">
-            <img src="../../images/logo-brand.png" alt="NityaBloom" class="nb-logo-img h-8 w-auto" onerror="this.style.display='none';">
+            <img src="../../images/logo-brand.png" alt="Nityabloom" class="nb-logo-img h-8 w-auto" onerror="this.style.display='none';">
           </div>
           <p class="font-body text-body-md text-on-surface-variant max-w-sm">Morning-harvested flowers, pooja essentials, and farm produce delivered across Bengaluru zones (Malur, Chikka Tirupathi, Varthur, Yeshwanthpur, Jayanagar &amp; JP Nagar).</p>
         </div>
@@ -315,8 +336,12 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       </div>
 
       <div class="pt-md border-t border-border-hairline flex flex-col sm:flex-row items-center justify-between gap-sm text-on-surface-variant">
-        <p data-design-text-token="body-md" class="font-body text-body-md">© 2026 NityaBloom Agro &amp; Florals Pvt. Ltd.</p>
-        <p data-design-text-token="label-sm" class="font-label text-label-sm">Serving Bengaluru · 5:30 AM morning dispatch</p>
+        <p data-design-text-token="body-md" class="font-body text-body-md">© Eternity agrotech llp — Nityabloom by Eternity agrotech llp</p>
+        <div class="flex items-center gap-md font-label text-label-sm">
+          <a href="#about-us" class="text-on-surface hover:text-primary underline focus-ring">About Us</a>
+          <a href="#contact-us" class="text-on-surface hover:text-primary underline focus-ring">Contact</a>
+          <span>Serving Bengaluru · 5:30 AM morning dispatch</span>
+        </div>
       </div>
     </footer>
 
@@ -537,7 +562,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       var POLICIES = {
         privacy: {
           title: 'Privacy Policy',
-          body: 'NityaBloom Agro & Florals Pvt. Ltd. collects only the phone number, delivery address, and order preferences required to dispatch your morning flowers and produce. Doorstep GPS coordinates are cleared automatically after delivery verification.'
+          body: 'Eternity agrotech llp (brand: Nityabloom) collects only the phone number, delivery address, and order preferences required to dispatch your morning flowers and produce. Doorstep GPS coordinates are cleared automatically after delivery verification.'
         },
         terms: {
           title: 'Terms of Service',
