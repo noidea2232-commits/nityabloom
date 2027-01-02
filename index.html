@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Nityabloom — Fresh Flowers, Produce &amp; Pooja Essentials by Eternity agrotech llp</title>
   <link rel="icon" type="image/svg+xml" href="/images/logo.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
       --bar: #2b2622;
@@ -21,9 +24,9 @@
       min-height: 100dvh;
       display: flex;
       flex-direction: column;
-      background: #d9d2c7;
-      font-family: "Segoe UI", system-ui, sans-serif;
-      color: var(--on-bar);
+      background: #E8E4DD;
+      font-family: "Nunito", "Segoe UI", system-ui, sans-serif;
+      color: #2B2622;
     }
 
     .proto-bar {
@@ -84,9 +87,9 @@
     .toggle button.active { background: #efebe4; color: #2b2622; }
 
     .stage {
-      flex: 0 0 calc(100dvh - 40px);
-      height: calc(100dvh - 40px);
-      min-height: 540px;
+      flex: 0 0 calc(100dvh - 48px);
+      height: calc(100dvh - 48px);
+      min-height: 520px;
       width: 100%;
       display: flex;
       justify-content: center;
@@ -95,30 +98,79 @@
     }
 
     .legal-top-strip {
-      min-height: 40px;
-      background: #E8E4DD;
+      background: #F7F4EE;
       color: #2B2622;
       border-top: 1px solid #E2DDD3;
-      padding: 8px 20px;
+      border-bottom: 1px solid #E2DDD3;
+      padding: 8px 16px;
+    }
+    .legal-top-strip-inner {
+      max-width: 1120px;
+      margin: 0 auto;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 10px 16px;
       font-size: 13px;
     }
-    .legal-top-strip a {
-      color: #2B2622;
-      text-decoration: underline;
-      margin-left: 12px;
+    .legal-top-brand {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 10px;
+      min-width: 0;
+    }
+    .legal-owner-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: #FFF3EC;
+      border: 1px solid #F0CFC0;
+      color: #C74A17;
+      font-weight: 700;
+      line-height: 1.3;
+      max-width: 100%;
+    }
+    .legal-verified-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: #4F7A3A;
+      flex: 0 0 auto;
+    }
+    .legal-top-tagline {
+      color: #5C554D;
       font-weight: 600;
+      line-height: 1.35;
+    }
+    .legal-top-nav {
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .legal-top-nav a {
+      color: #2B2622;
+      text-decoration: none;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid #E2DDD3;
+      background: #FFFFFF;
+      transition: border-color 150ms ease, color 150ms ease;
+    }
+    .legal-top-nav a:hover {
+      border-color: #C74A17;
+      color: #C74A17;
     }
 
     .legal-shell {
       background: #E8E4DD;
       color: #2B2622;
-      border-top: 1px solid #E2DDD3;
-      padding: 32px 24px;
+      padding: 36px 20px;
     }
     .legal-inner {
       max-width: 1120px;
@@ -134,35 +186,81 @@
     .legal-card {
       background: #F7F4EE;
       border: 1px solid #E2DDD3;
-      border-radius: 16px;
-      padding: 20px;
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: 0 4px 16px rgba(43, 38, 34, 0.04);
+    }
+    .legal-card-eyebrow {
+      display: inline-block;
+      margin-bottom: 6px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #4F7A3A;
     }
     .legal-card h2 {
-      margin: 0 0 8px;
-      font-size: 18px;
+      margin: 0 0 10px;
+      font-family: "Fraunces", Georgia, serif;
+      font-weight: 600;
+      font-size: 21px;
+      line-height: 1.25;
       color: #2B2622;
     }
     .legal-card p {
-      margin: 0 0 6px;
+      margin: 0 0 8px;
       font-size: 14px;
-      line-height: 1.55;
+      line-height: 1.6;
       color: #5C554D;
     }
+    .legal-card p:last-child {
+      margin-bottom: 0;
+    }
+    .legal-card strong {
+      color: #2B2622;
+    }
     .legal-footer {
-      border-top: 1px solid #E2DDD3;
-      padding-top: 16px;
+      background: #F7F4EE;
+      border: 1px solid #E2DDD3;
+      border-radius: 16px;
+      padding: 16px 20px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
       font-size: 14px;
+      font-weight: 600;
       color: #5C554D;
     }
     .legal-footer a {
       color: #2B2622;
       text-decoration: underline;
+      text-underline-offset: 3px;
       margin-left: 14px;
+      font-weight: 700;
+    }
+    .legal-footer a:hover {
+      color: #C74A17;
+    }
+    @media (max-width: 640px) {
+      .legal-top-strip-inner {
+        justify-content: center;
+        text-align: center;
+      }
+      .legal-top-brand {
+        justify-content: center;
+      }
+      .legal-top-nav {
+        justify-content: center;
+      }
+      .legal-footer {
+        justify-content: center;
+        text-align: center;
+      }
+      .legal-footer a:first-child {
+        margin-left: 0;
+      }
     }
 
     .frame-wrap {
@@ -247,27 +345,37 @@
   </main>
 
   <div class="legal-top-strip">
-    <span><strong>Nityabloom</strong> by <strong>Eternity agrotech llp</strong> — Fresh flowers, vegetables, fruits, and pooja essentials.</span>
-    <nav aria-label="Legal quick links">
-      <a href="#about-us">About Us</a>
-      <a href="#contact-us">Contact</a>
-    </nav>
+    <div class="legal-top-strip-inner">
+      <div class="legal-top-brand">
+        <span class="legal-owner-pill">
+          <span class="legal-verified-dot" aria-hidden="true"></span>
+          <span>Nityabloom by Eternity agrotech llp</span>
+        </span>
+        <span class="legal-top-tagline">Fresh flowers, vegetables, fruits, and pooja essentials.</span>
+      </div>
+      <nav class="legal-top-nav" aria-label="Legal quick links">
+        <a href="#about-us">About Us</a>
+        <a href="#contact-us">Contact</a>
+      </nav>
+    </div>
   </div>
 
   <div class="legal-shell">
     <div class="legal-inner">
       <div class="legal-grid">
         <section id="about-us" class="legal-card" aria-labelledby="root-about-heading">
+          <span class="legal-card-eyebrow">Official Brand</span>
           <h2 id="root-about-heading">About Us</h2>
           <p><strong>Nityabloom</strong> is the consumer brand of <strong>Eternity agrotech llp</strong>, offering fresh flowers, vegetables, fruits, and pooja essentials. Operated by Eternity agrotech llp.</p>
         </section>
 
         <section id="contact-us" class="legal-card" aria-labelledby="root-contact-heading">
+          <span class="legal-card-eyebrow">Registered Entity</span>
           <h2 id="root-contact-heading">Contact</h2>
           <p><strong>Legal Owner:</strong> Eternity agrotech llp</p>
           <p><strong>Business Address:</strong> KH NO 164, G FLOOR, HAROHALLI VILLAGE, MALUR, Madivala, Malur, Kolar - 563130, Karnataka, India</p>
-          <p><strong>Phone Number:</strong> <a href="tel:+918861983863" style="color:#2B2622;text-decoration:underline;">+91 8861983863</a></p>
-          <p><strong>Email:</strong> <a href="mailto:ks.jagadeesh2@gmail.com" style="color:#2B2622;text-decoration:underline;">ks.jagadeesh2@gmail.com</a></p>
+          <p><strong>Phone Number:</strong> <a href="tel:+918861983863" style="color:#C74A17;font-weight:700;text-decoration:underline;">+91 8861983863</a></p>
+          <p><strong>Email:</strong> <a href="mailto:ks.jagadeesh2@gmail.com" style="color:#C74A17;font-weight:700;text-decoration:underline;">ks.jagadeesh2@gmail.com</a></p>
         </section>
       </div>
 
